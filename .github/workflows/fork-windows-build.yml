@@ -115,7 +115,7 @@ jobs:
 
           & (Join-Path $env:GITHUB_WORKSPACE 'scripts\verify-windows-runtime.ps1') -AppDir $appDir -Objdump (Join-Path $bin 'objdump.exe')
 
-          $zip = Join-Path $env:RUNNER_TEMP 'nuvio-htpc-fork-windows-x64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'Nuvio.zip'
           if (Test-Path $zip) { Remove-Item $zip -Force }
           Compress-Archive -Path (Join-Path $appDir '*') -DestinationPath $zip -CompressionLevel Optimal
           if (-not (Test-Path $zip)) { throw 'Portable ZIP was not created.' }
@@ -126,7 +126,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nuvio-htpc-fork-windows-x64
-          path: ${{ runner.temp }}\nuvio-htpc-fork-windows-x64.zip
+          path: ${{ runner.temp }}\Nuvio.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -146,4 +146,4 @@ jobs:
             Source commit: ${{ github.sha }}
 
             This is a personal fork build, not an official Nuvio release.
-          files: ${{ runner.temp }}\nuvio-htpc-fork-windows-x64.zip
+          files: ${{ runner.temp }}\Nuvio.zip
