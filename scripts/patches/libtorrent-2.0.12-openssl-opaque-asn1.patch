@@ -1,11 +1,8 @@
 diff --git a/src/torrent.cpp b/src/torrent.cpp
 --- a/src/torrent.cpp
 +++ b/src/torrent.cpp
-@@ -119,3 +119,4 @@
- #ifdef TORRENT_SSL_PEERS
+@@ -119,0 +120 @@
 +#include <openssl/asn1.h>
- #include "libtorrent/ssl_stream.hpp"
- #endif // TORRENT_SSL_PEERS
 @@ -1628,4 +1629,7 @@
 -			ASN1_IA5STRING* domain = gen->d.dNSName;
 -			if (domain->type != V_ASN1_IA5STRING || !domain->data || !domain->length) continue;
