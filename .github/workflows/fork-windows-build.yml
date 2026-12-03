@@ -25,7 +25,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Java 25
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -119,11 +119,13 @@ jobs:
           retention-days: 30
 
       - name: Publish fork pre-release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: fork-windows-${{ github.run_number }}
-          name: Nuvio HTPC fork - Windows build #${{ github.run_number }}
+          tag_name: Nightly
+          name: Nightly
           prerelease: true
+          target_commitish: windows-tv-adaptive
+          make_latest: false
           generate_release_notes: false
           fail_on_unmatched_files: true
           body: |
