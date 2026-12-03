@@ -107,19 +107,20 @@ jobs:
           $ucrt64 = Join-Path $msys2Root 'ucrt64'
           $bin = Join-Path $ucrt64 'bin'
 
-          # MSYS2 sets MSYSTEM=UCRT64. That leaks into Git for Windows when CMake's
-          # FetchContent initializes libtorrent's submodules, making git --exec-path
-          # point at a nonexistent Git/ucrt64 tree and breaking git-submodule's
-          # git-sh-setup lookup. Resolve the installed Git helper directory explicitly.
+          # Git for Windows normally selects its MINGW64 helper tree. MSYS2's action
+          # exports MSYSTEM=UCRT64, which makes Git look in a nonexistent
+          # <Git>\\ucrt64\\libexec\\git-core tree when CMake FetchContent updates
+          # libtorrent's try_signal submodule. Launch Git through its wrapper with the
+          # matching MINGW64 environment and keep its Unix tools on PATH.
           $gitExe = (Get-Command git.exe -ErrorAction Stop).Source
           $gitRoot = Split-Path (Split-Path $gitExe -Parent) -Parent
-          $gitCore = @(
-            (Join-Path $gitRoot 'mingw64\libexec\git-core'),
-            (Join-Path $gitRoot 'usr\libexec\git-core')
-          ) | Where-Object { Test-Path (Join-Path $_ 'git-sh-setup') } | Select-Object -First 1
-          if (-not $gitCore) { throw "Git helper scripts (git-sh-setup) not found under $gitRoot" }
+          $env:MSYSTEM = 'MINGW64'
+          $env:PATH = "$(Join-Path $gitRoot 'cmd');$(Join-Path $gitRoot 'mingw64\bin');$(Join-Path $gitRoot 'usr\bin');$env:PATH"
+          $gitCore = (& (Join-Path $gitRoot 'cmd\git.exe') --exec-path).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $gitCore 'git-sh-setup'))) {
+            throw "Git for Windows helper scripts unavailable at $gitCore"
+          }
           $env:GIT_EXEC_PATH = $gitCore
-          Remove-Item Env:MSYSTEM -ErrorAction SilentlyContinue
 
           $gradleArgs = @(
             '--no-daemon',
