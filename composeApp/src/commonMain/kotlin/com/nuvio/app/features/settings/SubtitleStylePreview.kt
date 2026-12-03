@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -85,7 +84,11 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
         val hasBox = style.backgroundColor.alpha > 0f
         // mpv draws the shadow only without an opaque box (sub-shadow-color aliases sub-back-color).
         val shadow = if (style.shadowEnabled && !hasBox && shadowPx > 0f) {
-            Shadow(color = style.shadowColor, offset = Offset(shadowPx, shadowPx), blurRadius = 0f)
+            Shadow(
+                color = style.shadowColor,
+                offset = Offset(shadowPx, shadowPx),
+                blurRadius = style.blur.coerceAtLeast(0) * unit,
+            )
         } else {
             null
         }
@@ -102,8 +105,7 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
                         placeable.place((constraints.maxWidth - placeable.width) / 2, y)
                     }
                 }
-                .padding(horizontal = 12.dp)
-                .then(if (style.blur > 0) Modifier.blur(with(density) { (style.blur * unit).toDp() }) else Modifier),
+                .padding(horizontal = 12.dp),
         ) {
             Box(
                 modifier = Modifier
