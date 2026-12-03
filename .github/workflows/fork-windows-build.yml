@@ -106,6 +106,21 @@ jobs:
           }
           $ucrt64 = Join-Path $msys2Root 'ucrt64'
           $bin = Join-Path $ucrt64 'bin'
+
+          # MSYS2 sets MSYSTEM=UCRT64. That leaks into Git for Windows when CMake's
+          # FetchContent initializes libtorrent's submodules, making git --exec-path
+          # point at a nonexistent Git/ucrt64 tree and breaking git-submodule's
+          # git-sh-setup lookup. Resolve the installed Git helper directory explicitly.
+          $gitExe = (Get-Command git.exe -ErrorAction Stop).Source
+          $gitRoot = Split-Path (Split-Path $gitExe -Parent) -Parent
+          $gitCore = @(
+            (Join-Path $gitRoot 'mingw64\libexec\git-core'),
+            (Join-Path $gitRoot 'usr\libexec\git-core')
+          ) | Where-Object { Test-Path (Join-Path $_ 'git-sh-setup') } | Select-Object -First 1
+          if (-not $gitCore) { throw "Git helper scripts (git-sh-setup) not found under $gitRoot" }
+          $env:GIT_EXEC_PATH = $gitCore
+          Remove-Item Env:MSYSTEM -ErrorAction SilentlyContinue
+
           $gradleArgs = @(
             '--no-daemon',
             '--no-configuration-cache',
