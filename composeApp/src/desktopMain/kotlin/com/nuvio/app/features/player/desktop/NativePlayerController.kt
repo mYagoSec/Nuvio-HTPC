@@ -2621,8 +2621,9 @@ internal class NativePlayerController(
     }
 
     private fun applySubtitleStyle(current: Long, style: SubtitleStyleState) {
-        // Drop shadow, blur, and italic are driven purely through mpv properties (no native-signature
-        // change). The shadow only renders in the "outline-and-shadow" border style that
+        // Drop shadow, edge blur, and italic are driven purely through mpv properties (no native-signature
+        // change). mpv's sub-blur softens the border/shadow layer; the primary glyph fill remains sharp.
+        // The shadow only renders in the "outline-and-shadow" border style that
         // applySubtitleStyle selects for a transparent background, and only when the offset is
         // non-zero. Set these before the native call so the redraw it triggers also flushes them
         // while paused; applySubtitleStyle does not touch sub-blur / sub-italic, so they persist.
