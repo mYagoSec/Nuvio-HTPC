@@ -411,6 +411,8 @@ private val homePosterClickLog = co.touchlab.kermit.Logger.withTag("HomePosterCl
 fun HomeScreen(
     modifier: Modifier = Modifier,
     topChromePadding: Dp? = null,
+    /** True while the floating navbar search is open over Home; native trailer surfaces must yield to it. */
+    topBarSearchOverlayActive: Boolean = false,
     contentMode: HomeContentMode = HomeContentMode.Normal,
     searchQuery: String = "",
     searchSubmitRequests: Flow<String> = emptyFlow(),
@@ -2292,7 +2294,8 @@ fun HomeScreen(
     val heroTrailerShowing by HomeHeroTrailerManualTrigger.active.collectAsStateWithLifecycle()
     val playerTrailerSettings by PlayerSettingsRepository.uiState.collectAsStateWithLifecycle()
     val trailersEnabledForCurrentMode =
-        displayMode !is HomeContentMode.Search || playerTrailerSettings.heroTvTrailerSearchEnabled
+        (displayMode !is HomeContentMode.Search || playerTrailerSettings.heroTvTrailerSearchEnabled) &&
+            !topBarSearchOverlayActive
     // Basic's hero is a static rotation the user pages themselves, so it can host a trailer
     // too. Full screen only: it lives inside the rows list, and a viewport-tall list item is
     // as close to a full-screen surface as it gets without reparenting the hero mid-playback

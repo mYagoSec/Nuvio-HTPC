@@ -10,9 +10,8 @@ import com.nuvio.app.features.locallibrary.LocalTitlePlayback
  * the timeout pick, the per-response pick, the final pick) asks exactly the same question. Built from Settings >
  * Playback > What plays ([PlaybackPickSettings]); see `Docs/plans/playback-priority.md`.
  *
- * A pick runs four steps: the remembered release first (when [bingeGroup] is set), then the filters (each source's
- * auto-play switch, the regex filter, the score minimum), then the order ([mode]: the source priority order as the
- * stream list arrives, or best score), then the first stream that is ready.
+ * A pick first tries the remembered binge group and release. When an addon omits bingeGroup, next-episode picks can
+ * retain the active provider instead. Filters and the chosen order then apply as usual.
  */
 data class PlaybackPickRules(
     /** [StreamAutoPlayMode.FIRST_STREAM] (priority order), [StreamAutoPlayMode.SCORED] or MANUAL (no pick). */
@@ -26,12 +25,17 @@ data class PlaybackPickRules(
     val bingeGroup: String? = null,
     /** Within [bingeGroup], the release watched last. */
     val release: BingeReleaseHint? = null,
+    /** Provider identity to keep when the addon does not publish a bingeGroup. */
+    val preferredAddonId: String? = null,
+    val preferredAddonName: String? = null,
     val debridEnabled: Boolean = true,
     val activeResolverProviderId: String? = null,
     val scoreProfile: StreamScoreProfile = StreamScoreProfile(),
     val scoreContext: StreamScoreContext = StreamScoreContext.MOVIE,
 ) {
     val preferBingeGroup: Boolean get() = !bingeGroup.isNullOrBlank()
+    val preferCurrentSourceAffinity: Boolean
+        get() = preferBingeGroup || !preferredAddonId.isNullOrBlank() || !preferredAddonName.isNullOrBlank()
 
     private val regexMatcher: ((StreamItem) -> Boolean)? by lazy {
         regexFilter.takeIf { StreamAutoPlayPolicy.isRegexSelectionConfigured(it) }?.let(StreamAutoPlaySelector::regexMatcher)
@@ -57,7 +61,7 @@ data class PlaybackPickRules(
             selectedAddons = emptySet(),
             selectedPlugins = emptySet(),
             preferredBingeGroup = bingeGroup,
-            preferBingeGroupInSelection = preferBingeGroup,
+            preferBingeGroupInSelection = preferCurrentSourceAffinity,
             bingeGroupOnly = bingeGroupOnly,
             debridEnabled = debridEnabled,
             activeResolverProviderId = activeResolverProviderId,
@@ -65,6 +69,8 @@ data class PlaybackPickRules(
             scoreProfile = if (mode == StreamAutoPlayMode.SCORED) scoreProfile.copy(useForFirstStream = true) else StreamScoreProfile(),
             scoreContext = scoreContext,
             preferredRelease = release,
+            preferredAddonId = preferredAddonId,
+            preferredAddonName = preferredAddonName,
         )
 
     fun select(streams: List<StreamItem>, bingeGroupOnly: Boolean = false): StreamItem? =
@@ -75,6 +81,12 @@ data class PlaybackPickRules(
         val group = bingeGroup?.trim().orEmpty()
         if (group.isNotEmpty() && stream.behaviorHints.bingeGroup == group) {
             return if (release != null && release.rank(stream) < 2) "same release" else "same binge group"
+        }
+        val fromPreferredAddon =
+            (!preferredAddonId.isNullOrBlank() && stream.addonId == preferredAddonId) ||
+                (!preferredAddonName.isNullOrBlank() && stream.addonName.equals(preferredAddonName, ignoreCase = true))
+        if (fromPreferredAddon) {
+            return if (release != null && release.rank(stream) < 2) "same release from same provider" else "same provider"
         }
         if (stream.streamType.equals("local", ignoreCase = true)) return "local file"
         return when (mode) {
@@ -173,15 +185,22 @@ object PlaybackPick {
         debridSettings: DebridSettings,
         scoreProfile: StreamScoreProfile,
         scoreContext: StreamScoreContext,
+        preferredAddonId: String? = null,
+        preferredAddonName: String? = null,
     ): PlaybackPickRules {
-        val binge = currentStreamBingeGroup?.takeIf { !localAffinity && settings.nextEpisode == NextEpisodePick.SAME_RELEASE_FIRST }
+        val sameReleaseFirst = !localAffinity && settings.nextEpisode == NextEpisodePick.SAME_RELEASE_FIRST
+        val binge = currentStreamBingeGroup?.takeIf { sameReleaseFirst && it.isNotBlank() }
+        val addonId = preferredAddonId?.takeIf { sameReleaseFirst && it.isNotBlank() }
+        val addonName = preferredAddonName?.takeIf { sameReleaseFirst && it.isNotBlank() }
         return PlaybackPickRules(
             mode = if (localAffinity) StreamAutoPlayMode.FIRST_STREAM else autoMode(settings),
             regexFilter = if (localAffinity) "" else settings.regexFilter,
             installedAddonNames = installedAddonNames,
             sources = settings.takeUnless { localAffinity },
             bingeGroup = binge,
-            release = release.takeIf { binge != null },
+            release = release.takeIf { binge != null || addonId != null || addonName != null },
+            preferredAddonId = addonId,
+            preferredAddonName = addonName,
             debridEnabled = debridSettings.canResolvePlayableLinks,
             activeResolverProviderId = debridSettings.activeResolverProviderId,
             scoreProfile = if (localAffinity) StreamScoreProfile() else scoreProfile,
@@ -254,11 +273,17 @@ object PlaybackPick {
     ): StreamItem? {
         if (streams.isEmpty()) return null
         if (waitOver) return rules.select(streams)
-        return rules.takeIf { it.preferBingeGroup }?.select(streams, bingeGroupOnly = true)
-            // Not while a remembered release is sought: a lower source may still bring it.
-            ?: rules.takeIf { it.mode == StreamAutoPlayMode.FIRST_STREAM && !it.preferBingeGroup }
-                ?.select(streams)
-                ?.takeIf { outranksPending(groups, it) }
+        if (rules.preferCurrentSourceAffinity) {
+            val preferred = rules.evaluate(streams, bingeGroupOnly = true)
+            // A debrid candidate may still become playable without the provider itself loading.
+            // Do not jump to another addon while that current-source candidate is being checked.
+            if (preferred.hasPendingDebridCandidate) return null
+            preferred.stream?.let { return it }
+        }
+        // Not while the preferred release/provider is sought: a lower source may still bring it.
+        return rules.takeIf { it.mode == StreamAutoPlayMode.FIRST_STREAM && !it.preferCurrentSourceAffinity }
+            ?.select(streams)
+            ?.takeIf { outranksPending(groups, it) }
     }
 
     /**

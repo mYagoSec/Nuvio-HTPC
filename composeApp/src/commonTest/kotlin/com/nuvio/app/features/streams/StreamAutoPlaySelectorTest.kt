@@ -270,11 +270,67 @@ class StreamAutoPlaySelectorTest {
         assertNull(selected)
     }
 
+    @Test
+    fun `current provider is preferred when its addon omits bingeGroup`() {
+        val otherProvider = stream("OtherAddon", "https://example.com/other.m3u8", name = "Series 1080p")
+        val currentProvider = stream("CurrentAddon", "https://example.com/current.m3u8", name = "Series 1080p")
+        val selected = StreamAutoPlaySelector.selectAutoPlayStream(
+            streams = listOf(otherProvider, currentProvider),
+            mode = StreamAutoPlayMode.FIRST_STREAM,
+            regexPattern = "",
+            source = StreamAutoPlaySource.ALL_SOURCES,
+            installedAddonNames = setOf("OtherAddon", "CurrentAddon"),
+            selectedAddons = emptySet(),
+            selectedPlugins = emptySet(),
+            preferBingeGroupInSelection = true,
+            preferredAddonId = "addon:CurrentAddon",
+            preferredAddonName = "CurrentAddon",
+        )
+        assertEquals(currentProvider, selected)
+    }
+
+    @Test
+    fun `current provider release hint preserves the same filename variant`() {
+        val wrongVariant = stream(
+            addonName = "CurrentAddon",
+            url = "https://example.com/2160.m3u8",
+            name = "Series 2160p",
+            filename = "Series.S01E02.2160p.WEB-DL.mkv",
+        )
+        val sameVariant = stream(
+            addonName = "CurrentAddon",
+            url = "https://example.com/1080.m3u8",
+            name = "Series 1080p",
+            filename = "Series.S01E02.1080p.WEB-DL.mkv",
+        )
+        val releaseHint = BingeReleaseHint.forEpisode(
+            lastFilename = "Series.S01E01.1080p.WEB-DL.mkv",
+            lastInfoHash = null,
+            season = 1,
+            episode = 2,
+        )
+        val selected = StreamAutoPlaySelector.selectAutoPlayStream(
+            streams = listOf(wrongVariant, sameVariant),
+            mode = StreamAutoPlayMode.FIRST_STREAM,
+            regexPattern = "",
+            source = StreamAutoPlaySource.ALL_SOURCES,
+            installedAddonNames = setOf("CurrentAddon"),
+            selectedAddons = emptySet(),
+            selectedPlugins = emptySet(),
+            preferBingeGroupInSelection = true,
+            preferredAddonId = "addon:CurrentAddon",
+            preferredAddonName = "CurrentAddon",
+            preferredRelease = releaseHint,
+        )
+        assertEquals(sameVariant, selected)
+    }
+
     private fun stream(
         addonName: String,
         url: String? = null,
         externalUrl: String? = null,
         name: String? = null,
+        filename: String? = null,
         bingeGroup: String? = null,
         directDebrid: Boolean = false,
         directDebridService: String = "torbox",
@@ -305,6 +361,7 @@ class StreamAutoPlaySelectorTest {
             )
         },
         behaviorHints = StreamBehaviorHints(
+            filename = filename,
             bingeGroup = bingeGroup,
         ),
     )

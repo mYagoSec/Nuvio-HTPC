@@ -7001,6 +7001,7 @@ private fun AppTabHost(
                     HomeScreen(
                         modifier = Modifier.fillMaxSize(),
                         topChromePadding = topChromePadding,
+                        topBarSearchOverlayActive = searchOverlayActive,
                         contentMode = when {
                             isSearch -> com.nuvio.app.features.home.HomeContentMode.Search(
                                 autoFocusCount = searchFocusRequestCount,

@@ -89,7 +89,7 @@ internal class NextEpisodeAutoPlayPicker(val rules: PlaybackPickRules) {
 
     /** The early pick autoplay takes while providers are still answering: the current binge group. */
     fun selectBingeGroupOnly(streams: List<StreamItem>): StreamItem? {
-        if (!rules.preferBingeGroup) return null
+        if (!rules.preferCurrentSourceAffinity) return null
         // A binge-group-only pick reads nothing but the group, the release and the auto-play switches.
         return rules.select(streams, bingeGroupOnly = true)
     }
@@ -118,28 +118,32 @@ internal fun nextEpisodeAutoPlayPicker(
         }
     }
     val localAffinity = sourceAffinity == PlayerSourceAffinity.Local
-    val preferredBingeGroup = currentStreamBingeGroup.takeIf {
-        shouldPreferNextEpisodeBingeGroup(
-            sourceAffinity = sourceAffinity,
-            preferenceEnabled = pickSettings.nextEpisode == NextEpisodePick.SAME_RELEASE_FIRST,
-        )
-    }
-    val preferredRelease = if (preferredBingeGroup != null && currentStream?.behaviorHints?.bingeGroup == preferredBingeGroup) {
+    val preferCurrentSource = shouldPreferNextEpisodeBingeGroup(
+        sourceAffinity = sourceAffinity,
+        preferenceEnabled = pickSettings.nextEpisode == NextEpisodePick.SAME_RELEASE_FIRST,
+    )
+    val preferredBingeGroup = (currentStreamBingeGroup ?: currentStream?.behaviorHints?.bingeGroup)
+        .takeIf { preferCurrentSource && !it.isNullOrBlank() }
+    // Filename/infohash is useful even when the addon omits bingeGroup. In that case, provider
+    // identity becomes the fallback affinity and this hint ranks the same episode/release first.
+    val preferredRelease = currentStream?.takeIf { preferCurrentSource }?.let { stream ->
         BingeReleaseHint.forEpisode(
-            lastFilename = currentStream.behaviorHints.filename,
-            lastInfoHash = currentStream.p2pInfoHash,
+            lastFilename = stream.behaviorHints.filename,
+            lastInfoHash = stream.p2pInfoHash,
             season = nextSeasonNumber,
             episode = nextEpisodeNumber,
         )
-    } else {
-        null
     }
+    val preferredAddonId = currentStream?.addonId?.takeIf { preferCurrentSource && it.isNotBlank() }
+    val preferredAddonName = currentStream?.addonName?.takeIf { preferCurrentSource && it.isNotBlank() }
     return NextEpisodeAutoPlayPicker(
         PlaybackPick.nextEpisode(
             settings = pickSettings,
             localAffinity = localAffinity,
             currentStreamBingeGroup = preferredBingeGroup,
             release = preferredRelease,
+            preferredAddonId = preferredAddonId,
+            preferredAddonName = preferredAddonName,
             installedAddonNames = AddonRepository.uiState.value.addons
                 .enabledAddons()
                 .map { it.displayTitle }
