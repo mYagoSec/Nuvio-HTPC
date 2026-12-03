@@ -57,6 +57,10 @@ jobs:
           dotnet add $csproj package Microsoft.Web.WebView2
           dotnet restore $csproj
 
+      - name: Disable Git line-ending conversion for native sources
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
       - name: Check out Nuvio Engine
         uses: actions/checkout@v4
         with:
