@@ -1,0 +1,135 @@
+name: Fork Windows build
+
+on:
+  push:
+    branches:
+      - windows-tv-adaptive
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-windows-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build portable Windows app
+    runs-on: windows-2025
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Install MSYS2 native build tools and MPV runtime
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-mpv
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-go
+            mingw-w64-ucrt-x86_64-binutils
+
+      - name: Install WebView2 SDK into the NuGet package cache
+        shell: pwsh
+        run: |
+          $project = Join-Path $env:RUNNER_TEMP 'WebView2Bootstrap'
+          dotnet new classlib --framework net8.0 --output $project
+          $csproj = Join-Path $project 'WebView2Bootstrap.csproj'
+          dotnet add $csproj package Microsoft.Web.WebView2
+          dotnet restore $csproj
+
+      - name: Check out Nuvio Engine
+        uses: actions/checkout@v4
+        with:
+          repository: NuvioMedia/nuvio-engine
+          ref: main
+          path: build-deps/nuvio-engine
+          submodules: recursive
+
+      - name: Check out whisper.cpp
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: v1.9.5
+          path: build-deps/whisper.cpp
+
+      - name: Build portable Nuvio HTPC
+        shell: pwsh
+        run: |
+          $gradleArgs = @(
+            '--no-daemon',
+            ':composeApp:createReleaseDistributable',
+            '-Pnuvio.desktop.channel=nightly',
+            "-Pnuvio.engine.sourceDir=$env:GITHUB_WORKSPACE\build-deps\nuvio-engine",
+            "-Pnuvio.whisper.sourceDir=$env:GITHUB_WORKSPACE\build-deps\whisper.cpp",
+            '-Pnuvio.windows.msys2.ucrt64=C:/msys64/ucrt64',
+            '-Pnuvio.windows.cmake=C:/msys64/ucrt64/bin/cmake.exe',
+            '-Pnuvio.windows.libmpv.runtimeDir=C:/msys64/ucrt64/bin',
+            '-Pnuvio.windows.python.libDir=C:/msys64/ucrt64/lib/python3.14',
+            '-Pnuvio.windows.allowWhisperAvfilter=true',
+            '-Pnuvio.windows.bundleFullRuntime=true'
+          )
+          & .\gradlew.bat @gradleArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify native player runtime and package ZIP
+        shell: pwsh
+        run: |
+          $appDir = Join-Path $env:GITHUB_WORKSPACE 'composeApp\build\compose\binaries\main-release\app\Nuvio'
+          $required = @('Nuvio.exe', 'player_bridge.dll', 'libmpv-2.dll')
+          foreach ($file in $required) {
+            if (-not (Test-Path (Join-Path $appDir $file))) {
+              throw "Build output is incomplete: missing $file in $appDir"
+            }
+          }
+
+          & (Join-Path $env:GITHUB_WORKSPACE 'scripts\verify-windows-runtime.ps1') -AppDir $appDir -Objdump 'C:\msys64\ucrt64\bin\objdump.exe'
+
+          $zip = Join-Path $env:RUNNER_TEMP 'nuvio-htpc-fork-windows-x64.zip'
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path (Join-Path $appDir '*') -DestinationPath $zip -CompressionLevel Optimal
+          if (-not (Test-Path $zip)) { throw 'Portable ZIP was not created.' }
+          Write-Host "Portable package created: $zip"
+          Write-Host "ZIP size: $([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuvio-htpc-fork-windows-x64
+          path: ${{ runner.temp }}\nuvio-htpc-fork-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish fork pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fork-windows-${{ github.run_number }}
+          name: Nuvio HTPC fork - Windows build #${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          body: |
+            Portable Windows build from branch windows-tv-adaptive.
+
+            Source commit: ${{ github.sha }}
+
+            This is a personal fork build, not an official Nuvio release.
+          files: ${{ runner.temp }}\nuvio-htpc-fork-windows-x64.zip
