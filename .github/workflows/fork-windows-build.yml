@@ -61,9 +61,24 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: NuvioMedia/nuvio-engine
-          ref: main
+          ref: v0.1.6
           path: build-deps/nuvio-engine
           submodules: recursive
+
+      - name: Apply desktop patches to Nuvio Engine
+        shell: pwsh
+        run: |
+          $engineDir = Join-Path $env:GITHUB_WORKSPACE 'build-deps\nuvio-engine'
+          $patchDir = Join-Path $env:GITHUB_WORKSPACE 'composeApp\src\desktopMain\native\nuvio-engine\patches'
+          $patches = @(Get-ChildItem -Path $patchDir -Filter '*.patch' -File | Sort-Object Name | ForEach-Object { $_.FullName })
+          if ($patches.Count -ne 5) {
+            throw "Expected 5 desktop engine patches in $patchDir; found $($patches.Count)."
+          }
+          git -C $engineDir config core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Could not configure line endings for Nuvio Engine.' }
+          & git -C $engineDir am @patches
+          if ($LASTEXITCODE -ne 0) { throw 'Applying the desktop Nuvio Engine patches failed.' }
+          git -C $engineDir log -5 --oneline
 
       - name: Check out whisper.cpp
         uses: actions/checkout@v4
