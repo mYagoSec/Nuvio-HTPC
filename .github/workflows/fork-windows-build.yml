@@ -119,7 +119,7 @@ jobs:
           }
           $env:MSYSTEM = 'UCRT64'
           $env:GIT_EXEC_PATH = $gitCore
-          $env:PATH = "$bin;$msysUsrBin;$env:PATH"
+          $env:PATH = "$gitCore;$bin;$msysUsrBin;$env:PATH"
           Write-Host "Git executable: $gitExe"
           Write-Host "Git exec path: $env:GIT_EXEC_PATH"
 
