@@ -82,6 +82,10 @@ jobs:
           git -C $engineDir config core.autocrlf false
           if ($LASTEXITCODE -ne 0) { throw 'Could not configure line endings for Nuvio Engine.' }
           git -C $engineDir config user.name 'Nuvio HTPC Build'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the patch committer name.' }
+          git -C $engineDir config user.email 'nuvio-htpc-build@users.noreply.github.com'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the patch committer email.' }
+          git -C $engineDir config user.name 'Nuvio HTPC Build'
           if ($LASTEXITCODE -ne 0) { throw 'Could not configure the engine patch committer name.' }
           git -C $engineDir config user.email 'nuvio-htpc-build@users.noreply.github.com'
           if ($LASTEXITCODE -ne 0) { throw 'Could not configure the engine patch committer email.' }
