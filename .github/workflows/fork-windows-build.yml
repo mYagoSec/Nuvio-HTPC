@@ -33,6 +33,7 @@ jobs:
           cache: gradle
 
       - name: Install MSYS2 native build tools and MPV runtime
+        id: msys2
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -73,17 +74,25 @@ jobs:
 
       - name: Build portable Nuvio HTPC
         shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
         run: |
+          $msys2Root = $env:MSYS2_ROOT
+          if (-not (Test-Path (Join-Path $msys2Root 'ucrt64\bin\g++.exe'))) {
+            throw "MSYS2 UCRT64 toolchain not found under $msys2Root"
+          }
+          $ucrt64 = Join-Path $msys2Root 'ucrt64'
+          $bin = Join-Path $ucrt64 'bin'
           $gradleArgs = @(
             '--no-daemon',
             ':composeApp:createReleaseDistributable',
             '-Pnuvio.desktop.channel=nightly',
             "-Pnuvio.engine.sourceDir=$env:GITHUB_WORKSPACE\build-deps\nuvio-engine",
             "-Pnuvio.whisper.sourceDir=$env:GITHUB_WORKSPACE\build-deps\whisper.cpp",
-            '-Pnuvio.windows.msys2.ucrt64=C:/msys64/ucrt64',
-            '-Pnuvio.windows.cmake=C:/msys64/ucrt64/bin/cmake.exe',
-            '-Pnuvio.windows.libmpv.runtimeDir=C:/msys64/ucrt64/bin',
-            '-Pnuvio.windows.python.libDir=C:/msys64/ucrt64/lib/python3.14',
+            "-Pnuvio.windows.msys2.ucrt64=$ucrt64",
+            "-Pnuvio.windows.cmake=$(Join-Path $bin 'cmake.exe')",
+            "-Pnuvio.windows.libmpv.runtimeDir=$bin",
+            "-Pnuvio.windows.python.libDir=$(Join-Path $ucrt64 'lib\python3.14')",
             '-Pnuvio.windows.allowWhisperAvfilter=true',
             '-Pnuvio.windows.bundleFullRuntime=true'
           )
@@ -92,7 +101,10 @@ jobs:
 
       - name: Verify native player runtime and package ZIP
         shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
         run: |
+          $bin = Join-Path $env:MSYS2_ROOT 'ucrt64\bin'
           $appDir = Join-Path $env:GITHUB_WORKSPACE 'composeApp\build\compose\binaries\main-release\app\Nuvio'
           $required = @('Nuvio.exe', 'player_bridge.dll', 'libmpv-2.dll')
           foreach ($file in $required) {
@@ -101,7 +113,7 @@ jobs:
             }
           }
 
-          & (Join-Path $env:GITHUB_WORKSPACE 'scripts\verify-windows-runtime.ps1') -AppDir $appDir -Objdump 'C:\msys64\ucrt64\bin\objdump.exe'
+          & (Join-Path $env:GITHUB_WORKSPACE 'scripts\verify-windows-runtime.ps1') -AppDir $appDir -Objdump (Join-Path $bin 'objdump.exe')
 
           $zip = Join-Path $env:RUNNER_TEMP 'nuvio-htpc-fork-windows-x64.zip'
           if (Test-Path $zip) { Remove-Item $zip -Force }
