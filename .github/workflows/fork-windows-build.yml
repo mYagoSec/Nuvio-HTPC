@@ -100,7 +100,7 @@ jobs:
 
           $deps = [System.IO.File]::ReadAllText($dependencyFile)
           if (-not $deps.Contains($libtorrentPatch)) {
-            $nl = [Environment]::NewLine
+            $nl = [string][char]10
             $patchMarker = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-evict-pieces.patch"' + $nl + '    )'
             $patchReplacement = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-evict-pieces.patch"' + $nl +
               '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/' + $libtorrentPatch + '"' + $nl + '    )'
