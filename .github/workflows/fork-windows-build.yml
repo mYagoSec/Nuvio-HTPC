@@ -118,6 +118,12 @@ jobs:
             $sentinelReplacement = '        "nuvio_metadata_pipeline"' + $nl + '        "ASN1_STRING_get0_data(domain)"' + $nl + '        "nuvio_hedge_blocks"'
             if (-not $deps.Contains($sentinelMarker)) { throw 'Could not locate the upstream libtorrent patch sentinels.' }
             $deps = $deps.Replace($sentinelMarker, $sentinelReplacement)
+
+            # Keep git apply diagnostics visible in the CI log if a pinned patch drifts.
+            $quietMarker = '                ERROR_QUIET' + $nl
+            if (-not $deps.Contains($quietMarker)) { throw 'Could not locate the libtorrent patch diagnostic setting.' }
+            $deps = $deps.Replace($quietMarker, '')
+
             [System.IO.File]::WriteAllText($dependencyFile, $deps, [System.Text.UTF8Encoding]::new($false))
           }
 
