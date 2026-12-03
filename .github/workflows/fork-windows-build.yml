@@ -47,6 +47,7 @@ jobs:
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-go
             mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-git
 
       - name: Install WebView2 SDK into the NuGet package cache
         shell: pwsh
@@ -107,24 +108,18 @@ jobs:
           $ucrt64 = Join-Path $msys2Root 'ucrt64'
           $bin = Join-Path $ucrt64 'bin'
 
-          # Git for Windows normally selects its MINGW64 helper tree. MSYS2's action
-          # exports MSYSTEM=UCRT64, which makes Git look in a nonexistent
-          # <Git>\\ucrt64\\libexec\\git-core tree when CMake FetchContent updates
-          # libtorrent's try_signal submodule. Launch Git through its wrapper with the
-          # matching MINGW64 environment and keep its Unix tools on PATH.
-          # Pin Git for Windows' own MINGW64 helper scripts. Do not ask git --exec-path:
-          # setup-msys2 can inject GIT_EXEC_PATH/MSYSTEM=UCRT64, making Git for Windows
-          # select a nonexistent ucrt64 helper directory when FetchContent updates submodules.
-          $gitRoot = 'C:\Program Files\Git'
-          $gitExe = Join-Path $gitRoot 'cmd\git.exe'
-          $gitCore = Join-Path $gitRoot 'mingw64\libexec\git-core'
-          $gitUsrBin = Join-Path $gitRoot 'usr\bin'
-          foreach ($requiredPath in @($gitExe, (Join-Path $gitCore 'git-sh-setup'), (Join-Path $gitCore 'git-submodule'), (Join-Path $gitUsrBin 'sh.exe'))) {
-            if (-not (Test-Path $requiredPath)) { throw "Git for Windows helper file not found: $requiredPath" }
+          # Use the MSYS2 UCRT64 Git build and its matching shell helper directory.
+          # CMake FetchContent invokes git-submodule while downloading libtorrent; the
+          # runner's Git for Windows helpers are not laid out in a matching prefix.
+          $gitExe = Join-Path $ucrt64 'bin\git.exe'
+          $gitCore = Join-Path $ucrt64 'libexec\git-core'
+          $msysUsrBin = Join-Path $msys2Root 'usr\bin'
+          foreach ($requiredPath in @($gitExe, (Join-Path $gitCore 'git-sh-setup'), (Join-Path $gitCore 'git-submodule'), (Join-Path $msysUsrBin 'sh.exe'))) {
+            if (-not (Test-Path $requiredPath)) { throw "MSYS2 UCRT64 Git helper file not found: $requiredPath" }
           }
-          $env:MSYSTEM = 'MINGW64'
+          $env:MSYSTEM = 'UCRT64'
           $env:GIT_EXEC_PATH = $gitCore
-          $env:PATH = "$(Join-Path $gitRoot 'cmd');$(Join-Path $gitRoot 'mingw64\bin');$gitUsrBin;$env:PATH"
+          $env:PATH = "$bin;$msysUsrBin;$env:PATH"
           Write-Host "Git executable: $gitExe"
           Write-Host "Git exec path: $env:GIT_EXEC_PATH"
 
