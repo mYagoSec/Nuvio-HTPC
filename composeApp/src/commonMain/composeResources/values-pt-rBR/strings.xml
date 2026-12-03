@@ -628,7 +628,7 @@
     <string name="compose_player_shadow_intensity">Intensidade da sombra</string>
     <string name="compose_player_outline_color">Cor do contorno</string>
     <string name="compose_player_background_color">Cor de fundo</string>
-    <string name="compose_player_blur">Desfoque</string>
+    <string name="compose_player_blur">Suavidade da sombra</string>
     <string name="compose_player_italic">Itálico</string>
     <string name="compose_player_panel_episodes">Episódios</string>
     <string name="compose_player_panel_sources">Fontes</string>
