@@ -627,7 +627,7 @@
     <string name="compose_player_shadow_intensity">Shadow Intensity</string>
     <string name="compose_player_outline_color">Outline Color</string>
     <string name="compose_player_background_color">Background Color</string>
-    <string name="compose_player_blur">Blur</string>
+    <string name="compose_player_blur">Shadow softness</string>
     <string name="compose_player_italic">Italic</string>
     <string name="compose_player_panel_episodes">Episodes</string>
     <string name="compose_player_panel_sources">Sources</string>
