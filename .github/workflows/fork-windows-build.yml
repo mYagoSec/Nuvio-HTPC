@@ -89,41 +89,23 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Applying the desktop Nuvio Engine patches failed.' }
           git -C $engineDir log -5 --oneline
 
-          # Register the OpenSSL 3 compatibility patch with Nuvio Engine's libtorrent build.
+          # Apply the OpenSSL 3 compatibility changes after upstream libtorrent patches.
           $dependencyFile = Join-Path $engineDir 'cmake\Dependencies.cmake'
-          $libtorrentPatch = 'libtorrent-2.0.12-nuvio-openssl-opaque-asn1.patch'
-          $sourcePatch = Join-Path $env:GITHUB_WORKSPACE 'scripts\patches\libtorrent-2.0.12-openssl-opaque-asn1.patch'
           $enginePatchDir = Join-Path $engineDir 'cmake\patches'
-          if (-not (Test-Path $sourcePatch)) { throw "Missing compatibility patch: $sourcePatch" }
+          $sourcePatch = Join-Path $env:GITHUB_WORKSPACE 'scripts\patches\nuvio-openssl-opaque-asn1.cmake'
+          if (-not (Test-Path $sourcePatch)) { throw "Missing compatibility script: $sourcePatch" }
           New-Item -ItemType Directory -Path $enginePatchDir -Force | Out-Null
-          Copy-Item -Path $sourcePatch -Destination (Join-Path $enginePatchDir $libtorrentPatch) -Force
+          Copy-Item -Path $sourcePatch -Destination (Join-Path $enginePatchDir 'nuvio-openssl-opaque-asn1.cmake') -Force
 
           $deps = [System.IO.File]::ReadAllText($dependencyFile)
-          if (-not $deps.Contains($libtorrentPatch)) {
-            $nl = [string][char]10
-            $patchMarker = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-metadata-pipeline.patch"' + $nl +
-              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-urgent-hedge.patch"'
-            $patchReplacement = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-metadata-pipeline.patch"' + $nl +
-              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/' + $libtorrentPatch + '"' + $nl +
-              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-urgent-hedge.patch"'
-            if (-not $deps.Contains($patchMarker)) { throw 'Could not locate the upstream libtorrent patch list.' }
-            $deps = $deps.Replace($patchMarker, $patchReplacement)
-
-            $filesMarker = '        "src/ut_metadata.cpp"' + $nl + '        "src/torrent.cpp"'
-            $filesReplacement = '        "src/ut_metadata.cpp"' + $nl + '        "src/torrent.cpp"' + $nl + '        "src/torrent.cpp"'
-            if (-not $deps.Contains($filesMarker)) { throw 'Could not locate the upstream libtorrent patch-file list.' }
-            $deps = $deps.Replace($filesMarker, $filesReplacement)
-
-            $sentinelMarker = '        "nuvio_metadata_pipeline"' + $nl + '        "nuvio_hedge_blocks"'
-            $sentinelReplacement = '        "nuvio_metadata_pipeline"' + $nl + '        "ASN1_STRING_get0_data(domain)"' + $nl + '        "nuvio_hedge_blocks"'
-            if (-not $deps.Contains($sentinelMarker)) { throw 'Could not locate the upstream libtorrent patch sentinels.' }
-            $deps = $deps.Replace($sentinelMarker, $sentinelReplacement)
-
-            # Keep git apply diagnostics visible in the CI log if a pinned patch drifts.
-            $quietMarker = '                ERROR_QUIET' + $nl
-            if (-not $deps.Contains($quietMarker)) { throw 'Could not locate the libtorrent patch diagnostic setting.' }
-            $deps = $deps.Replace($quietMarker, '')
-
+          $nl = [string][char]10
+          $marker = '    endforeach()' + $nl + $nl + '    set(BUILD_SHARED_LIBS OFF)'
+          $inserted = '    endforeach()' + $nl + $nl +
+            '    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/nuvio-openssl-opaque-asn1.cmake")' + $nl + $nl +
+            '    set(BUILD_SHARED_LIBS OFF)'
+          if (-not $deps.Contains($marker)) { throw 'Could not find the end of the native libtorrent patch loop.' }
+          if (-not $deps.Contains('nuvio-openssl-opaque-asn1.cmake')) {
+            $deps = $deps.Replace($marker, $inserted)
             [System.IO.File]::WriteAllText($dependencyFile, $deps, [System.Text.UTF8Encoding]::new($false))
           }
 
