@@ -92,7 +92,7 @@ jobs:
           # Register the OpenSSL 3 compatibility patch with Nuvio Engine's libtorrent build.
           $dependencyFile = Join-Path $engineDir 'cmake\Dependencies.cmake'
           $libtorrentPatch = 'libtorrent-2.0.12-nuvio-openssl-opaque-asn1.patch'
-          $sourcePatch = Join-Path $env:GITHUB_WORKSPACE ('scripts\patches\' + $libtorrentPatch)
+          $sourcePatch = Join-Path $env:GITHUB_WORKSPACE 'scripts\patches\libtorrent-2.0.12-openssl-opaque-asn1.patch'
           $enginePatchDir = Join-Path $engineDir 'cmake\patches'
           if (-not (Test-Path $sourcePatch)) { throw "Missing compatibility patch: $sourcePatch" }
           New-Item -ItemType Directory -Path $enginePatchDir -Force | Out-Null
