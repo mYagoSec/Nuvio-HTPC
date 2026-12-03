@@ -1,7 +1,7 @@
 diff --git a/src/torrent.cpp b/src/torrent.cpp
 --- a/src/torrent.cpp
 +++ b/src/torrent.cpp
-@@ -1628,4 +1628,6 @@
+@@ -1628,4 +1628,7 @@
 -			ASN1_IA5STRING* domain = gen->d.dNSName;
 -			if (domain->type != V_ASN1_IA5STRING || !domain->data || !domain->length) continue;
 -			auto const* torrent_name = reinterpret_cast<char const*>(domain->data);
@@ -13,7 +13,7 @@ diff --git a/src/torrent.cpp b/src/torrent.cpp
 +			if (!domain_data || domain_length <= 0) continue;
 +			auto const* torrent_name = reinterpret_cast<char const*>(domain_data);
 +			auto const name_length = aux::numeric_cast<std::size_t>(domain_length);
-@@ -1653,12 +1655,28 @@
+@@ -1653,12 +1655,26 @@
 -		X509_NAME* name = X509_get_subject_name(cert);
 +		#if OPENSSL_VERSION_NUMBER >= 0x30000000L && !defined(LIBRESSL_VERSION_NUMBER)
 +		const X509_NAME* name = X509_get_subject_name(cert);
