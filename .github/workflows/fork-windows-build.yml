@@ -101,19 +101,21 @@ jobs:
           $deps = [System.IO.File]::ReadAllText($dependencyFile)
           if (-not $deps.Contains($libtorrentPatch)) {
             $nl = [string][char]10
-            $patchMarker = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-evict-pieces.patch"' + $nl + '    )'
-            $patchReplacement = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-evict-pieces.patch"' + $nl +
-              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/' + $libtorrentPatch + '"' + $nl + '    )'
+            $patchMarker = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-metadata-pipeline.patch"' + $nl +
+              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-urgent-hedge.patch"'
+            $patchReplacement = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-metadata-pipeline.patch"' + $nl +
+              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/' + $libtorrentPatch + '"' + $nl +
+              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-urgent-hedge.patch"'
             if (-not $deps.Contains($patchMarker)) { throw 'Could not locate the upstream libtorrent patch list.' }
             $deps = $deps.Replace($patchMarker, $patchReplacement)
 
-            $filesMarker = '        "src/torrent.cpp"' + $nl + '    )' + $nl + '    set(' + $nl + '        nuvio_libtorrent_patch_sentinels'
-            $filesReplacement = '        "src/torrent.cpp"' + $nl + '        "src/torrent.cpp"' + $nl + '    )' + $nl + '    set(' + $nl + '        nuvio_libtorrent_patch_sentinels'
+            $filesMarker = '        "src/ut_metadata.cpp"' + $nl + '        "src/torrent.cpp"'
+            $filesReplacement = '        "src/ut_metadata.cpp"' + $nl + '        "src/torrent.cpp"' + $nl + '        "src/torrent.cpp"'
             if (-not $deps.Contains($filesMarker)) { throw 'Could not locate the upstream libtorrent patch-file list.' }
             $deps = $deps.Replace($filesMarker, $filesReplacement)
 
-            $sentinelMarker = '        "nuvio_evict_pieces"' + $nl + '    )' + $nl + '    list(LENGTH nuvio_libtorrent_patches'
-            $sentinelReplacement = '        "nuvio_evict_pieces"' + $nl + '        "ASN1_STRING_get0_data(domain)"' + $nl + '    )' + $nl + '    list(LENGTH nuvio_libtorrent_patches'
+            $sentinelMarker = '        "nuvio_metadata_pipeline"' + $nl + '        "nuvio_hedge_blocks"'
+            $sentinelReplacement = '        "nuvio_metadata_pipeline"' + $nl + '        "ASN1_STRING_get0_data(domain)"' + $nl + '        "nuvio_hedge_blocks"'
             if (-not $deps.Contains($sentinelMarker)) { throw 'Could not locate the upstream libtorrent patch sentinels.' }
             $deps = $deps.Replace($sentinelMarker, $sentinelReplacement)
             [System.IO.File]::WriteAllText($dependencyFile, $deps, [System.Text.UTF8Encoding]::new($false))
