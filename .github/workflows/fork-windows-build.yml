@@ -76,6 +76,10 @@ jobs:
           }
           git -C $engineDir config core.autocrlf false
           if ($LASTEXITCODE -ne 0) { throw 'Could not configure line endings for Nuvio Engine.' }
+          git -C $engineDir config user.name 'Nuvio HTPC Build'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the engine patch committer name.' }
+          git -C $engineDir config user.email 'nuvio-htpc-build@users.noreply.github.com'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the engine patch committer email.' }
           & git -C $engineDir am @patches
           if ($LASTEXITCODE -ne 0) { throw 'Applying the desktop Nuvio Engine patches failed.' }
           git -C $engineDir log -5 --oneline
@@ -100,6 +104,7 @@ jobs:
           $bin = Join-Path $ucrt64 'bin'
           $gradleArgs = @(
             '--no-daemon',
+            '--no-configuration-cache',
             ':composeApp:createReleaseDistributable',
             '-Pnuvio.desktop.channel=nightly',
             "-Pnuvio.engine.sourceDir=$env:GITHUB_WORKSPACE\build-deps\nuvio-engine",
