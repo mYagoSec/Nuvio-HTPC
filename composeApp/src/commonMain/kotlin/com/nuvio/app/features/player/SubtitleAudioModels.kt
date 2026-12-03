@@ -132,7 +132,7 @@ data class SubtitleStyleState(
     val shadowColor: Color = Color(0x66000000),
     // Shadow offset in tenths of a scaled pixel (15 = 1.5 px). Divided by 10 for mpv sub-shadow-offset.
     val shadowOffset: Int = SUBTITLE_SHADOW_OFFSET_DEFAULT,
-    // Gaussian edge blur (mpv sub-blur). 0 = crisp edges.
+    // Gaussian blur for mpv/libass subtitle border and shadow edges; the primary text fill stays sharp. 0 = crisp.
     val blur: Int = 0,
     val bold: Boolean = false,
     val italic: Boolean = false,
