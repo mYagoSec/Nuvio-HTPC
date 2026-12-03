@@ -4603,6 +4603,7 @@ private fun MainAppContent(
                                                 .padding(innerPadding)
                                                 .padding(start = if (showDesktopSidebar) DesktopSidebarCollapsedWidth else 0.dp),
                                             selectedTab = selectedTab,
+                                            searchOverlayActive = searchOverlayActive,
                                             topChromePadding = topChromePadding,
                                             searchFocusRequestCount = searchFocusRequestCount,
                                             navigateToContentCount = navigateToContentCount,
@@ -6885,6 +6886,7 @@ private inline fun <reified T : Any> NavBackStackEntry.routeOrNull(): T? =
 @Composable
 private fun AppTabHost(
     selectedTab: AppScreenTab,
+    searchOverlayActive: Boolean = false,
     modifier: Modifier = Modifier,
     topChromePadding: Dp? = null,
     searchFocusRequestCount: Int = 0,
