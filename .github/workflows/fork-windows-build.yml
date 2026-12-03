@@ -85,13 +85,39 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not configure the patch committer name.' }
           git -C $engineDir config user.email 'nuvio-htpc-build@users.noreply.github.com'
           if ($LASTEXITCODE -ne 0) { throw 'Could not configure the patch committer email.' }
-          git -C $engineDir config user.name 'Nuvio HTPC Build'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the engine patch committer name.' }
-          git -C $engineDir config user.email 'nuvio-htpc-build@users.noreply.github.com'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the engine patch committer email.' }
           & git -C $engineDir am @patches
           if ($LASTEXITCODE -ne 0) { throw 'Applying the desktop Nuvio Engine patches failed.' }
           git -C $engineDir log -5 --oneline
+
+          # Register the OpenSSL 3 compatibility patch with Nuvio Engine's libtorrent build.
+          $dependencyFile = Join-Path $engineDir 'cmake\Dependencies.cmake'
+          $libtorrentPatch = 'libtorrent-2.0.12-nuvio-openssl-opaque-asn1.patch'
+          $sourcePatch = Join-Path $env:GITHUB_WORKSPACE ('scripts\patches\' + $libtorrentPatch)
+          $enginePatchDir = Join-Path $engineDir 'cmake\patches'
+          if (-not (Test-Path $sourcePatch)) { throw "Missing compatibility patch: $sourcePatch" }
+          New-Item -ItemType Directory -Path $enginePatchDir -Force | Out-Null
+          Copy-Item -Path $sourcePatch -Destination (Join-Path $enginePatchDir $libtorrentPatch) -Force
+
+          $deps = [System.IO.File]::ReadAllText($dependencyFile)
+          if (-not $deps.Contains($libtorrentPatch)) {
+            $nl = [Environment]::NewLine
+            $patchMarker = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-evict-pieces.patch"' + $nl + '    )'
+            $patchReplacement = '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/libtorrent-2.0.12-nuvio-evict-pieces.patch"' + $nl +
+              '        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/' + $libtorrentPatch + '"' + $nl + '    )'
+            if (-not $deps.Contains($patchMarker)) { throw 'Could not locate the upstream libtorrent patch list.' }
+            $deps = $deps.Replace($patchMarker, $patchReplacement)
+
+            $filesMarker = '        "src/torrent.cpp"' + $nl + '    )' + $nl + '    set(' + $nl + '        nuvio_libtorrent_patch_sentinels'
+            $filesReplacement = '        "src/torrent.cpp"' + $nl + '        "src/torrent.cpp"' + $nl + '    )' + $nl + '    set(' + $nl + '        nuvio_libtorrent_patch_sentinels'
+            if (-not $deps.Contains($filesMarker)) { throw 'Could not locate the upstream libtorrent patch-file list.' }
+            $deps = $deps.Replace($filesMarker, $filesReplacement)
+
+            $sentinelMarker = '        "nuvio_evict_pieces"' + $nl + '    )' + $nl + '    list(LENGTH nuvio_libtorrent_patches'
+            $sentinelReplacement = '        "nuvio_evict_pieces"' + $nl + '        "ASN1_STRING_get0_data(domain)"' + $nl + '    )' + $nl + '    list(LENGTH nuvio_libtorrent_patches'
+            if (-not $deps.Contains($sentinelMarker)) { throw 'Could not locate the upstream libtorrent patch sentinels.' }
+            $deps = $deps.Replace($sentinelMarker, $sentinelReplacement)
+            [System.IO.File]::WriteAllText($dependencyFile, $deps, [System.Text.UTF8Encoding]::new($false))
+          }
 
       - name: Check out whisper.cpp
         uses: actions/checkout@v4
