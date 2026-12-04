@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -65,7 +66,7 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
         val unit = heightPx / MPV_REFERENCE_HEIGHT
         val fontSizePx = (style.fontSizeSp * 3f).coerceIn(18f, 96f) * unit
         val outlinePx = if (style.outlineEnabled) style.outlineWidth * unit * 2f else 0f
-        val shadowMarginPx = style.shadowOffset.coerceAtLeast(0) / 10f * unit
+        val shadowOffsetPx = style.shadowOffset.coerceAtLeast(0) / 10f * unit
         val shadowBlurPx = style.blur.coerceAtLeast(0) * unit
         val subPos = (100 - (style.bottomOffset / 2)).coerceIn(0, 100)
         val bottomEdgePx = heightPx * subPos / 100f - MPV_DEFAULT_SUB_MARGIN_Y * unit
@@ -87,7 +88,7 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
         // The native player uses libass background-box mode: one softly blurred backdrop for
         // the whole event, rather than a separate drop shadow for every character.
         val showGlobalShadow = style.shadowEnabled && !hasBox
-        val shadowMargin = with(density) { shadowMarginPx.toDp() }
+        val shadowOffset = with(density) { shadowOffsetPx.toDp() }
         val shadowBlur = with(density) { shadowBlurPx.toDp() }
 
         Box(
@@ -106,26 +107,25 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
         ) {
             Box {
                 if (showGlobalShadow) {
-                    Box(
+                    // Blur the complete multiline text layer once; do not attach shadows to glyphs.
+                    Text(
+                        text = PREVIEW_LINE,
                         modifier = Modifier
-                            .matchParentSize()
+                            .offset(x = shadowOffset, y = shadowOffset)
                             .then(
                                 if (shadowBlur > 0.dp) {
                                     Modifier.blur(shadowBlur, BlurredEdgeTreatment.Unbounded)
                                 } else {
                                     Modifier
                                 },
-                            )
-                            .background(style.shadowColor, RoundedCornerShape(4.dp)),
+                            ),
+                        style = baseStyle.copy(color = style.shadowColor),
                     )
                 }
                 Box(
                     modifier = Modifier
                         .then(if (hasBox) Modifier.background(style.backgroundColor) else Modifier)
-                        .padding(
-                            horizontal = maxOf(with(density) { (4f * unit).toDp() }, shadowMargin),
-                            vertical = shadowMargin,
-                        ),
+                        .padding(horizontal = with(density) { (4f * unit).toDp() }),
                 ) {
                     if (outlinePx > 0f) {
                         Text(
