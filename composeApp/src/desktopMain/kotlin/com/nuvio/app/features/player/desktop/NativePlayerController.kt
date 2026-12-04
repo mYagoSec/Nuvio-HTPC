@@ -2621,9 +2621,8 @@ internal class NativePlayerController(
     }
 
     private fun applySubtitleStyle(current: Long, style: SubtitleStyleState) {
-        // The whole-event background-box shadow uses sub-shadow-offset as margin around the
-        // subtitle block. The fork's libass build applies sub-blur to that shared box while
-        // leaving the subtitle glyphs sharp.
+        // The whole-event shadow shifts one combined text-and-outline mask by sub-shadow-offset.
+        // The fork's libass build applies sub-blur to that mask once, leaving the foreground glyphs sharp.
         val useGlobalShadow = style.shadowEnabled && style.backgroundColor.alpha <= 0f
         NativePlayerBridge.setMpvProperty(
             current,
