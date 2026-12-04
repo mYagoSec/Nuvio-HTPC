@@ -78,15 +78,15 @@ data class PlaybackPickRules(
 
     /** Which rule chose [stream], for the pick log. */
     fun reasonFor(stream: StreamItem): String {
-        val group = bingeGroup?.trim().orEmpty()
-        if (group.isNotEmpty() && stream.behaviorHints.bingeGroup == group) {
-            return if (release != null && release.rank(stream) < 2) "same release" else "same binge group"
-        }
         val fromPreferredAddon =
             (!preferredAddonId.isNullOrBlank() && stream.addonId == preferredAddonId) ||
                 (!preferredAddonName.isNullOrBlank() && stream.addonName.equals(preferredAddonName, ignoreCase = true))
         if (fromPreferredAddon) {
             return if (release != null && release.rank(stream) < 2) "same release from same provider" else "same provider"
+        }
+        val group = bingeGroup?.trim().orEmpty()
+        if (group.isNotEmpty() && stream.behaviorHints.bingeGroup == group) {
+            return if (release != null && release.rank(stream) < 2) "same release" else "same binge group"
         }
         if (stream.streamType.equals("local", ignoreCase = true)) return "local file"
         return when (mode) {
@@ -278,7 +278,26 @@ object PlaybackPick {
             // A debrid candidate may still become playable without the provider itself loading.
             // Do not jump to another addon while that current-source candidate is being checked.
             if (preferred.hasPendingDebridCandidate) return null
-            preferred.stream?.let { return it }
+
+            val preferredStream = preferred.stream
+            val isCurrentProviderStream = preferredStream != null && (
+                (!rules.preferredAddonId.isNullOrBlank() && preferredStream.addonId == rules.preferredAddonId) ||
+                    (!rules.preferredAddonName.isNullOrBlank() &&
+                        preferredStream.addonName.equals(rules.preferredAddonName, ignoreCase = true))
+            )
+            if (isCurrentProviderStream) return preferredStream
+
+            // A matching bingeGroup from another addon is only a fallback after the active addon
+            // has finished answering. Otherwise an early answer from another source would win.
+            val currentProviderStillLoading = groups.any { group ->
+                group.isLoading && (
+                    (!rules.preferredAddonId.isNullOrBlank() && group.addonId == rules.preferredAddonId) ||
+                        (!rules.preferredAddonName.isNullOrBlank() &&
+                            group.addonName.equals(rules.preferredAddonName, ignoreCase = true))
+                )
+            }
+            if (currentProviderStillLoading) return null
+            preferredStream?.let { return it }
         }
         // Not while the preferred release/provider is sought: a lower source may still bring it.
         return rules.takeIf { it.mode == StreamAutoPlayMode.FIRST_STREAM && !it.preferCurrentSourceAffinity }
