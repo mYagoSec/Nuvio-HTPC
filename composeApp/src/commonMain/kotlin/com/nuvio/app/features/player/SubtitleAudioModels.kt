@@ -133,7 +133,7 @@ data class SubtitleStyleState(
     // Offset of the single shared text silhouette, in tenths of a scaled pixel.
     val shadowOffset: Int = SUBTITLE_SHADOW_OFFSET_DEFAULT,
     // Gaussian softness for the shared shadow behind the whole subtitle event. 0 = hard-edged.
-    val blur: Int = 0,
+    val blur: Int = 3,
     val bold: Boolean = false,
     val italic: Boolean = false,
     val fontSizeSp: Int = 18,
@@ -199,7 +199,7 @@ const val SUBTITLE_SHADOW_OFFSET_MAX = 60
 const val SUBTITLE_SHADOW_OFFSET_STEP = 5
 const val SUBTITLE_OUTLINE_WIDTH_MIN = 0
 const val SUBTITLE_OUTLINE_WIDTH_MAX = 6
-const val SUBTITLE_BLUR_MIN = 0
+const val SUBTITLE_BLUR_MIN = 1
 const val SUBTITLE_BLUR_MAX = 10
 
 /** Formats a tenths-of-a-pixel shadow offset (15 -> "1.5") for display and for mpv. */
