@@ -122,6 +122,27 @@ static void add_background(RenderContext *state, EventImages *event_images)
 '@
 
 $updated = $source.Substring(0, $match.Index) + $replacement + $source.Substring($match.Index + $match.Length)
+
+# libass normally applies sub-blur to glyph and outline bitmaps before rendering them.
+# In background-box mode that same blur is reserved for the combined shadow mask above.
+$glyphBlurAnchor = @'
+                double blur_scale_x = state->blur_scale_x * blur_radius_scale;
+                double blur_scale_y = state->blur_scale_y * blur_radius_scale;
+                filter->blur_x = quantize_blur(info->blur * blur_scale_x, &shadow_mask_x);
+                filter->blur_y = quantize_blur(info->blur * blur_scale_y, &shadow_mask_y);
+'@
+$glyphBlurReplacement = @'
+                double blur_scale_x = state->blur_scale_x * blur_radius_scale;
+                double blur_scale_y = state->blur_scale_y * blur_radius_scale;
+                double glyph_blur = info->border_style == 4 ? 0.0 : info->blur;
+                filter->blur_x = quantize_blur(glyph_blur * blur_scale_x, &shadow_mask_x);
+                filter->blur_y = quantize_blur(glyph_blur * blur_scale_y, &shadow_mask_y);
+'@
+if (($updated.Split($glyphBlurAnchor).Length - 1) -ne 1) {
+    throw 'Could not locate libass glyph-blur setup; refusing a partial shadow-only patch.'
+}
+$updated = $updated.Replace($glyphBlurAnchor, $glyphBlurReplacement)
+
 if (-not $updated.Contains('Nuvio: combine every visible glyph in this event into one alpha mask')) {
     throw 'The patched libass source did not contain its verification marker.'
 }
