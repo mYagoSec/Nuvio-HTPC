@@ -14,10 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -64,7 +65,8 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
         val unit = heightPx / MPV_REFERENCE_HEIGHT
         val fontSizePx = (style.fontSizeSp * 3f).coerceIn(18f, 96f) * unit
         val outlinePx = if (style.outlineEnabled) style.outlineWidth * unit * 2f else 0f
-        val shadowPx = style.shadowOffset / 10f * unit
+        val shadowMarginPx = style.shadowOffset.coerceAtLeast(0) / 10f * unit
+        val shadowBlurPx = style.blur.coerceAtLeast(0) * unit
         val subPos = (100 - (style.bottomOffset / 2)).coerceIn(0, 100)
         val bottomEdgePx = heightPx * subPos / 100f - MPV_DEFAULT_SUB_MARGIN_Y * unit
 
@@ -82,16 +84,11 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
             textAlign = TextAlign.Center,
         )
         val hasBox = style.backgroundColor.alpha > 0f
-        // mpv draws the shadow only without an opaque box (sub-shadow-color aliases sub-back-color).
-        val shadow = if (style.shadowEnabled && !hasBox && shadowPx > 0f) {
-            Shadow(
-                color = style.shadowColor,
-                offset = Offset(shadowPx, shadowPx),
-                blurRadius = style.blur.coerceAtLeast(0) * unit,
-            )
-        } else {
-            null
-        }
+        // The native player uses libass background-box mode: one softly blurred backdrop for
+        // the whole event, rather than a separate drop shadow for every character.
+        val showGlobalShadow = style.shadowEnabled && !hasBox
+        val shadowMargin = with(density) { shadowMarginPx.toDp() }
+        val shadowBlur = with(density) { shadowBlurPx.toDp() }
 
         Box(
             modifier = Modifier
@@ -107,28 +104,43 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
                 }
                 .padding(horizontal = 12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .then(if (hasBox) Modifier.background(style.backgroundColor) else Modifier)
-                    .padding(horizontal = with(density) { (4f * unit).toDp() }),
-            ) {
-                if (outlinePx > 0f) {
-                    Text(
-                        text = PREVIEW_LINE,
-                        style = baseStyle.copy(
-                            color = style.outlineColor,
-                            drawStyle = Stroke(width = outlinePx),
-                            shadow = shadow,
-                        ),
+            Box {
+                if (showGlobalShadow) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .then(
+                                if (shadowBlur > 0.dp) {
+                                    Modifier.blur(shadowBlur, BlurredEdgeTreatment.Unbounded)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .background(style.shadowColor, RoundedCornerShape(4.dp)),
                     )
                 }
-                Text(
-                    text = PREVIEW_LINE,
-                    style = baseStyle.copy(
-                        color = style.textColor,
-                        shadow = if (outlinePx > 0f) null else shadow,
-                    ),
-                )
+                Box(
+                    modifier = Modifier
+                        .then(if (hasBox) Modifier.background(style.backgroundColor) else Modifier)
+                        .padding(
+                            horizontal = maxOf(with(density) { (4f * unit).toDp() }, shadowMargin),
+                            vertical = shadowMargin,
+                        ),
+                ) {
+                    if (outlinePx > 0f) {
+                        Text(
+                            text = PREVIEW_LINE,
+                            style = baseStyle.copy(
+                                color = style.outlineColor,
+                                drawStyle = Stroke(width = outlinePx),
+                            ),
+                        )
+                    }
+                    Text(
+                        text = PREVIEW_LINE,
+                        style = baseStyle.copy(color = style.textColor),
+                    )
+                }
             }
         }
     }
