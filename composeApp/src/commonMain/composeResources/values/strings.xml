@@ -622,7 +622,7 @@
     <string name="compose_player_outline">Outline</string>
     <string name="compose_player_outline_width">Outline Width</string>
     <string name="compose_player_shadow">Shadow</string>
-    <string name="compose_player_shadow_offset">Shadow Offset</string>
+    <string name="compose_player_shadow_offset">Shadow margin</string>
     <string name="compose_player_shadow_color">Shadow Color</string>
     <string name="compose_player_shadow_intensity">Shadow Intensity</string>
     <string name="compose_player_outline_color">Outline Color</string>
