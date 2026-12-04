@@ -113,6 +113,7 @@ static void add_background(RenderContext *state, EventImages *event_images)
                                     (int) background.stride,
                                     background.left, background.top, clr, NULL);
     if (img) {
+        img->type = IMAGE_TYPE_SHADOW;
         img->next = event_images->imgs;
         event_images->imgs = img;
     }
@@ -121,7 +122,7 @@ static void add_background(RenderContext *state, EventImages *event_images)
 '@
 
 $updated = $source.Substring(0, $match.Index) + $replacement + $source.Substring($match.Index + $match.Length)
-if (-not $updated.Contains('Nuvio: blur the background-box as one subtitle event')) {
+if (-not $updated.Contains('Nuvio: combine every visible glyph in this event into one alpha mask')) {
     throw 'The patched libass source did not contain its verification marker.'
 }
 [System.IO.File]::WriteAllText($renderSource, $updated, [System.Text.UTF8Encoding]::new($false))
