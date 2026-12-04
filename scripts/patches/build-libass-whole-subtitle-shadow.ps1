@@ -24,7 +24,7 @@ $match = [regex]::Match($source, $pattern, [System.Text.RegularExpressions.Regex
 if (-not $match.Success) {
     throw 'Could not locate libass 0.17.5 add_background() implementation.'
 }
-if ($source.Contains('Nuvio: combine glyph masks and blur one event shadow')) {
+if ($source.Contains('Nuvio: combine every visible glyph in this event into one alpha mask')) {
     throw 'The whole-event shadow patch is already present; refusing to patch twice.'
 }
 
