@@ -2621,21 +2621,23 @@ internal class NativePlayerController(
     }
 
     private fun applySubtitleStyle(current: Long, style: SubtitleStyleState) {
-        // Drop shadow, edge blur, and italic are driven purely through mpv properties (no native-signature
-        // change). mpv's sub-blur softens the border/shadow layer; the primary glyph fill remains sharp.
-        // The shadow only renders in the "outline-and-shadow" border style that
-        // applySubtitleStyle selects for a transparent background, and only when the offset is
-        // non-zero. Set these before the native call so the redraw it triggers also flushes them
-        // while paused; applySubtitleStyle does not touch sub-blur / sub-italic, so they persist.
+        // The whole-event background-box shadow uses sub-shadow-offset as margin around the
+        // subtitle block. The fork's libass build applies sub-blur to that shared box while
+        // leaving the subtitle glyphs sharp.
+        val useGlobalShadow = style.shadowEnabled && style.backgroundColor.alpha <= 0f
         NativePlayerBridge.setMpvProperty(
             current,
             "sub-shadow-offset",
-            if (style.shadowEnabled) subtitleShadowOffsetLabel(style.shadowOffset) else "0",
+            if (useGlobalShadow) subtitleShadowOffsetLabel(style.shadowOffset) else "0",
         )
         NativePlayerBridge.setMpvProperty(
             current,
             "sub-blur",
-            style.blur.coerceIn(SUBTITLE_BLUR_MIN, SUBTITLE_BLUR_MAX).toString(),
+            if (useGlobalShadow) {
+                style.blur.coerceIn(SUBTITLE_BLUR_MIN, SUBTITLE_BLUR_MAX).toString()
+            } else {
+                "0"
+            },
         )
         NativePlayerBridge.setMpvProperty(current, "sub-italic", if (style.italic) "yes" else "no")
         // ASS/SSA tracks: the override level decides how much of everything else below reaches
@@ -2657,17 +2659,23 @@ internal class NativePlayerController(
             subPos = effectiveSubtitlePosition(style),
             fontName = style.fontFamily,
         )
-        // mpv's sub-shadow-color is an alias of sub-back-color. applySubtitleStyle writes the
-        // user's (usually transparent) background to that property, so the shadow colour must be
-        // applied afterwards or it is immediately overwritten and the offset appears to do
-        // nothing. In outline-and-shadow mode sub-back-color is used for the shadow itself.
-        // No forceVideoRedraw here: the bridge's paused subtitle nudge, scheduled by the
-        // applySubtitleStyle call above, runs after this write on the same queue. The full redraw
-        // hides and re-shows the video window, which flashed black on paused subtitle changes.
-        if (style.shadowEnabled && style.backgroundColor.alpha <= 0f) {
-            NativePlayerBridge.setMpvProperty(current, "sub-back-color", style.shadowColor.toMpvColorString())
-        }
+        // Reapply user mpv options first, then enforce the chosen subtitle presentation.
+        // In background-box mode, sub-back-color is one shared backdrop for the entire event.
         reapplyCustomSubtitleOverrides(current)
+        NativePlayerBridge.setMpvProperty(
+            current,
+            "sub-back-color",
+            if (useGlobalShadow) style.shadowColor.toMpvColorString() else style.backgroundColor.toMpvColorString(),
+        )
+        NativePlayerBridge.setMpvProperty(
+            current,
+            "sub-border-style",
+            when {
+                useGlobalShadow -> "background-box"
+                style.backgroundColor.alpha > 0f -> "opaque-box"
+                else -> "outline-and-shadow"
+            },
+        )
     }
 
     /**
