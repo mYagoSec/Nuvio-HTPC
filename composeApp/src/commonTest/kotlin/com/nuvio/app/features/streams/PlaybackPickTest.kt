@@ -279,6 +279,34 @@ class PlaybackPickTest {
         assertEquals(listOf("servers", "debrid"), migrate(serversFirst = true).order)
     }
 
+    @Test
+    fun `a foreign binge-group result waits for the current provider to finish loading`() {
+        val rules = PlaybackPickRules(
+            mode = StreamAutoPlayMode.FIRST_STREAM,
+            installedAddonNames = setOf("CurrentAddon", "OtherAddon"),
+            bingeGroup = "remembered-group",
+            preferredAddonId = "addon:CurrentAddon",
+            preferredAddonName = "CurrentAddon",
+        )
+        val foreignMatch = stream("OtherAddon", "remembered-group")
+        val groups = listOf(
+            AddonStreamGroup(
+                addonName = "CurrentAddon",
+                addonId = "addon:CurrentAddon",
+                streams = emptyList(),
+                isLoading = true,
+            ),
+            AddonStreamGroup(
+                addonName = "OtherAddon",
+                addonId = "addon:OtherAddon",
+                streams = listOf(foreignMatch),
+                isLoading = false,
+            ),
+        )
+        assertNull(PlaybackPick.pickOnResponse(rules, groups, listOf(foreignMatch), waitOver = false))
+        assertEquals(foreignMatch, PlaybackPick.pickOnResponse(rules, groups, listOf(foreignMatch), waitOver = true))
+    }
+
     private fun stream(addon: String, bingeGroup: String?, name: String = "x", filename: String? = null) = StreamItem(
         name = name,
         url = "https://example.com/$addon/${name.replace(' ', '_')}/${filename.orEmpty()}",
