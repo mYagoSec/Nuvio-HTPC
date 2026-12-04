@@ -1724,15 +1724,14 @@ private fun DesktopHomeHeroFrame(
         currentItem.description?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
     }
     val heroTrailerFullscreen = playerSettings.heroTvTrailerFullscreen
-    // The heavyweight native trailer surface paints over the Compose navbar. When the trailer is
-    // full-bleed in the hero (not fullscreen — nobody navigates during a fullscreen trailer), tell
-    // the overlay which edge the navbar sits on so moving the pointer there dismisses the trailer
-    // and uncovers it. TV/immersive and adaptive-hero both cover the top/left chrome.
+    // Floating navigation is rendered in its own Compose popup above the heavyweight native
+    // trailer surface. Keep the trailer playing while the top bar appears on hover; only the
+    // sidebar layout still needs its left-edge dismiss behavior.
     val desktopNavLayout by ThemeSettingsRepository.desktopNavigationLayout.collectAsState()
     val heroTrailerNavDismissEdge = when {
         heroTrailerFullscreen -> "none"
         desktopNavLayout == DesktopNavigationLayout.Sidebar -> "left"
-        else -> "top"
+        else -> "none"
     }
     // The overlay surface tracks the hero, so the dismiss band is a fraction of that surface. TV
     // mode's hero fills the viewport (a modest fraction is a small top slice); the adaptive hero is
@@ -2009,8 +2008,8 @@ private fun DesktopHomeHeroFrame(
                         heroTrailerPlaybackRequested = false
                         heroTrailerFinished = true
                     },
-                    // Pointer reached the navbar edge: stop the trailer so the navbar is usable.
-                    // Stays stopped (heroTrailerFinished) until focus moves to another hero item.
+                    // Sidebar navigation still uses its left-edge dismiss gesture. The floating
+                    // top bar is a popup above the native surface and no longer reaches this path.
                     onNavChromeDismiss = {
                         heroTrailerLog.i { "trailer dismissed from the nav edge for $heroTrailerFocusKey" }
                         heroTrailerSurfaceReady = false
