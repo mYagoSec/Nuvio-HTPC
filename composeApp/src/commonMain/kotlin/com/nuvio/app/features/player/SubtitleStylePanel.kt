@@ -429,8 +429,22 @@ private fun StyleControlsCard(
             )
             StepperControl(
                 value = style.blur.coerceAtLeast(SUBTITLE_BLUR_MIN).toString(),
-                onMinus = { onStyleChanged(style.copy(blur = (style.blur - 1).coerceAtLeast(SUBTITLE_BLUR_MIN))) },
-                onPlus = { onStyleChanged(style.copy(blur = (style.blur + 1).coerceAtMost(SUBTITLE_BLUR_MAX))) },
+                onMinus = {
+                    onStyleChanged(
+                        style.copy(
+                            blur = (style.blur.coerceAtLeast(SUBTITLE_BLUR_MIN) - 1)
+                                .coerceAtLeast(SUBTITLE_BLUR_MIN),
+                        ),
+                    )
+                },
+                onPlus = {
+                    onStyleChanged(
+                        style.copy(
+                            blur = (style.blur.coerceAtLeast(SUBTITLE_BLUR_MIN) + 1)
+                                .coerceAtMost(SUBTITLE_BLUR_MAX),
+                        ),
+                    )
+                },
                 buttonSize = btnSize,
                 buttonRadius = btnRadius,
                 minWidth = 46.dp,
