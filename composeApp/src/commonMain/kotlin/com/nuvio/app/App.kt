@@ -7995,17 +7995,8 @@ private fun TabletFloatingTopBar(
             }
         }
         val navEdgeColor = androidx.compose.ui.graphics.lerp(dividerColor, glowColor, (glowStrength * 2f).coerceAtMost(1f))
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(
-            color = floatingSearchSurfaceColor,
-            shape = if (attachedPanelVisible) androidx.compose.foundation.shape.RoundedCornerShape(topStartPercent = 50, topEndPercent = 50) else tokens.shapes.chip,
-            tonalElevation = 0.dp,
-            shadowElevation = if (attachedPanelVisible) 0.dp else tokens.elevation.overlay,
-            border = BorderStroke(1.dp, navEdgeColor),
+        Column(
             modifier = Modifier
-                .height(NavBarHeight)
-                .width(topBarWidth)
-                .then(navGlowModifier)
                 .onPointerEvent(PointerEventType.Enter) {
                     activationZoneHovered = true
                 }
@@ -8015,6 +8006,18 @@ private fun TabletFloatingTopBar(
                 .onPointerEvent(PointerEventType.Exit) {
                     activationZoneHovered = false
                 },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Surface(
+            color = floatingSearchSurfaceColor,
+            shape = if (attachedPanelVisible) androidx.compose.foundation.shape.RoundedCornerShape(topStartPercent = 50, topEndPercent = 50) else tokens.shapes.chip,
+            tonalElevation = 0.dp,
+            shadowElevation = if (attachedPanelVisible) 0.dp else tokens.elevation.overlay,
+            border = BorderStroke(1.dp, navEdgeColor),
+            modifier = Modifier
+                .height(NavBarHeight)
+                .width(topBarWidth)
+                .then(navGlowModifier),
         ) {
             AnimatedContent(
                 targetState = isSearchActive,
