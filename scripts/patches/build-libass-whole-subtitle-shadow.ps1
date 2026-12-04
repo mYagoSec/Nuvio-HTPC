@@ -24,7 +24,7 @@ $match = [regex]::Match($source, $pattern, [System.Text.RegularExpressions.Regex
 if (-not $match.Success) {
     throw 'Could not locate libass 0.17.5 add_background() implementation.'
 }
-if ($source.Contains('Nuvio: blur the background-box as one subtitle event')) {
+if ($source.Contains('Nuvio: combine glyph masks and blur one event shadow')) {
     throw 'The whole-event shadow patch is already present; refusing to patch twice.'
 }
 
@@ -33,20 +33,18 @@ static void add_background(RenderContext *state, EventImages *event_images)
 {
     ASS_Renderer *render_priv = state->renderer;
 
-    // Nuvio: blur the background-box as one subtitle event. This is one rectangle for the
-    // whole ASS event: expand it by the configured margin, then blur this bitmap alone.
-    // Glyph bitmaps remain sharp and are not given individual drop shadows.
+    // Nuvio: combine every visible glyph in this event into one alpha mask, then
+    // blur that mask once. This gives the complete phrase a single connected shadow
+    // silhouette instead of separate shadows behind each character.
     int size_x = state->shadow_x > 0 ?
         lround(state->shadow_x * state->border_scale_x) : 0;
     int size_y = state->shadow_y > 0 ?
         lround(state->shadow_y * state->border_scale_y) : 0;
-    int raw_left = event_images->left - size_x;
-    int raw_top = event_images->top - size_y;
+    int raw_left = event_images->left + size_x;
+    int raw_top = event_images->top + size_y;
     int raw_right = event_images->left + event_images->width + size_x;
     int raw_bottom = event_images->top + event_images->height + size_y;
 
-    // Use libass blur quantization and scale so sub-blur behaves like the rest of
-    // its renderer. Three sigma keeps the soft edge inside the allocated bitmap.
     const double blur_radius_scale = 2.0 / sqrt(log(256.0));
     int32_t blur_mask_x = 0, blur_mask_y = 0;
     double blur_r2x = restore_blur(quantize_blur(
@@ -71,17 +69,39 @@ static void add_background(RenderContext *state, EventImages *event_images)
     background.left = left;
     background.top = top;
 
-    int fill_left = FFMAX(raw_left, left);
-    int fill_top = FFMAX(raw_top, top);
-    int fill_right = FFMIN(raw_right, right);
-    int fill_bottom = FFMIN(raw_bottom, bottom);
-    for (int y = fill_top; y < fill_bottom; y++) {
-        uint8_t *row = background.buffer + (y - top) * background.stride;
-        memset(row + (fill_left - left), 0xFF, fill_right - fill_left);
+    // Union the alpha of the character and outline images. The individual shadow
+    // images are deliberately excluded; the single combined bitmap below is the only
+    // shadow this event receives.
+    for (ASS_Image *glyph = event_images->imgs; glyph; glyph = glyph->next) {
+        if (glyph->type == IMAGE_TYPE_SHADOW || !glyph->bitmap || glyph->w <= 0 || glyph->h <= 0)
+            continue;
+
+        for (int y = 0; y < glyph->h; y++) {
+            int dst_y = glyph->dst_y + size_y + y - top;
+            if (dst_y < 0 || dst_y >= h)
+                continue;
+
+            const uint8_t *src_row = glyph->bitmap + y * glyph->stride;
+            uint8_t *dst_row = background.buffer + dst_y * background.stride;
+            for (int x = 0; x < glyph->w; x++) {
+                int dst_x = glyph->dst_x + size_x + x - left;
+                if (dst_x < 0 || dst_x >= w)
+                    continue;
+
+                unsigned int src_alpha = src_row[x];
+                unsigned int dst_alpha = dst_row[dst_x];
+                dst_row[dst_x] = (uint8_t)(src_alpha + dst_alpha -
+                    ((src_alpha * dst_alpha + 127) / 255));
+            }
+        }
     }
 
-    if (blur_r2x > 0.0 || blur_r2y > 0.0)
-        ass_gaussian_blur(&render_priv->engine, &background, blur_r2x, blur_r2y);
+    if (blur_r2x > 0.0 || blur_r2y > 0.0) {
+        if (!ass_gaussian_blur(&render_priv->engine, &background, blur_r2x, blur_r2y)) {
+            ass_free_bitmap(&background);
+            return;
+        }
+    }
 
     uint32_t clr = state->c[3];
     ass_apply_fade(&clr, state->fade);
