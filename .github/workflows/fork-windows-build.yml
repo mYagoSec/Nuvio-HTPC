@@ -42,6 +42,7 @@ jobs:
             mingw-w64-ucrt-x86_64-toolchain
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-meson
             mingw-w64-ucrt-x86_64-openssl
             mingw-w64-ucrt-x86_64-mpv
             mingw-w64-ucrt-x86_64-python
@@ -109,6 +110,21 @@ jobs:
             [System.IO.File]::WriteAllText($dependencyFile, $deps, [System.Text.UTF8Encoding]::new($false))
           }
 
+      - name: Check out libass
+        uses: actions/checkout@v4
+        with:
+          repository: libass/libass
+          ref: 0.17.5
+          path: build-deps/libass
+
+      - name: Build libass with whole-subtitle shadow blur
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          & (Join-Path $env:GITHUB_WORKSPACE 'scripts\patches\build-libass-whole-subtitle-shadow.ps1') -Msys2Root $env:MSYS2_ROOT
+          if ($LASTEXITCODE -ne 0) { throw 'Building patched libass failed.' }
+
       - name: Check out whisper.cpp
         uses: actions/checkout@v4
         with:
@@ -146,6 +162,7 @@ jobs:
           $gradleArgs = @(
             '--no-daemon',
             '--no-configuration-cache',
+            ':composeApp:desktopTest',
             ':composeApp:createReleaseDistributable',
             '-Pnuvio.desktop.channel=nightly',
             "-Pnuvio.engine.sourceDir=$env:GITHUB_WORKSPACE\build-deps\nuvio-engine",
@@ -167,7 +184,7 @@ jobs:
         run: |
           $bin = Join-Path $env:MSYS2_ROOT 'ucrt64\bin'
           $appDir = Join-Path $env:GITHUB_WORKSPACE 'composeApp\build\compose\binaries\main-release\app\Nuvio'
-          $required = @('Nuvio.exe', 'player_bridge.dll', 'libmpv-2.dll')
+          $required = @('Nuvio.exe', 'player_bridge.dll', 'libmpv-2.dll', 'libass-9.dll')
           foreach ($file in $required) {
             if (-not (Test-Path (Join-Path $appDir $file))) {
               throw "Build output is incomplete: missing $file in $appDir"
