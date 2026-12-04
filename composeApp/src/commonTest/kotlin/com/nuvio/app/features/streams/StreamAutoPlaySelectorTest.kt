@@ -271,6 +271,36 @@ class StreamAutoPlaySelectorTest {
     }
 
     @Test
+    fun `current provider outranks a matching bingeGroup from another addon`() {
+        val otherProvider = stream(
+            addonName = "OtherAddon",
+            url = "https://example.com/other.m3u8",
+            name = "Series 1080p",
+            bingeGroup = "remembered-group",
+        )
+        val currentProvider = stream(
+            addonName = "CurrentAddon",
+            url = "https://example.com/current.m3u8",
+            name = "Series 1080p",
+            bingeGroup = "different-group",
+        )
+        val selected = StreamAutoPlaySelector.selectAutoPlayStream(
+            streams = listOf(otherProvider, currentProvider),
+            mode = StreamAutoPlayMode.FIRST_STREAM,
+            regexPattern = "",
+            source = StreamAutoPlaySource.ALL_SOURCES,
+            installedAddonNames = setOf("OtherAddon", "CurrentAddon"),
+            selectedAddons = emptySet(),
+            selectedPlugins = emptySet(),
+            preferredBingeGroup = "remembered-group",
+            preferBingeGroupInSelection = true,
+            preferredAddonId = "addon:CurrentAddon",
+            preferredAddonName = "CurrentAddon",
+        )
+        assertEquals(currentProvider, selected)
+    }
+
+    @Test
     fun `current provider is preferred when its addon omits bingeGroup`() {
         val otherProvider = stream("OtherAddon", "https://example.com/other.m3u8", name = "Series 1080p")
         val currentProvider = stream("CurrentAddon", "https://example.com/current.m3u8", name = "Series 1080p")
