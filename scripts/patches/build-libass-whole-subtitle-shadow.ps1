@@ -163,7 +163,7 @@ $env:CPPFLAGS = (($env:CPPFLAGS + ' -DFRIBIDI_LIB_STATIC').Trim())
 if (Test-Path $buildDir) {
     Remove-Item $buildDir -Recurse -Force
 }
-& $meson setup $buildDir $sourceDir "--prefix=$ucrt64" '--libdir=lib' '--wrap-mode=nodownload' '--auto-features=enabled' '--buildtype=plain' '--default-library=shared' '-Dcoretext=disabled' '-Dasm=disabled' '-Dtest=disabled'
+& $meson setup $buildDir $sourceDir "--prefix=$ucrt64" '--libdir=lib' '--wrap-mode=nodownload' '--auto-features=enabled' '--buildtype=release' '--default-library=shared' '-Dcoretext=disabled' '-Dasm=disabled' '-Dtest=disabled'
 if ($LASTEXITCODE -ne 0) {
     throw 'Meson configuration of the patched libass failed.'
 }
