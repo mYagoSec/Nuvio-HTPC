@@ -18,7 +18,7 @@ foreach ($required in @($meson, $renderSource, (Join-Path $bin 'gcc.exe'), (Join
     }
 }
 
-$source = [System.IO.File]::ReadAllText($renderSource)
+$source = [System.IO.File]::ReadAllText($renderSource).Replace("`r`n", "`n")
 $pattern = 'static void add_background\(RenderContext \*state, EventImages \*event_images\)\s*\{.*?\n\}'
 $match = [regex]::Match($source, $pattern, [System.Text.RegularExpressions.RegexOptions]::Singleline)
 if (-not $match.Success) {
@@ -121,6 +121,7 @@ static void add_background(RenderContext *state, EventImages *event_images)
 }
 '@
 
+$replacement = $replacement.Replace("`r`n", "`n")
 $updated = $source.Substring(0, $match.Index) + $replacement + $source.Substring($match.Index + $match.Length)
 
 # libass normally applies sub-blur to glyph and outline bitmaps before rendering them.
@@ -138,6 +139,8 @@ $glyphBlurReplacement = @'
                 filter->blur_x = quantize_blur(glyph_blur * blur_scale_x, &shadow_mask_x);
                 filter->blur_y = quantize_blur(glyph_blur * blur_scale_y, &shadow_mask_y);
 '@
+$glyphBlurAnchor = $glyphBlurAnchor.Replace("`r`n", "`n")
+$glyphBlurReplacement = $glyphBlurReplacement.Replace("`r`n", "`n")
 $glyphBlurIndex = $updated.IndexOf($glyphBlurAnchor, [System.StringComparison]::Ordinal)
 if ($glyphBlurIndex -lt 0 -or $updated.IndexOf(
     $glyphBlurAnchor,
