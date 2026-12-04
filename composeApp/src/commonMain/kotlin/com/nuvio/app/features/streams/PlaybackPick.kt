@@ -10,8 +10,8 @@ import com.nuvio.app.features.locallibrary.LocalTitlePlayback
  * the timeout pick, the per-response pick, the final pick) asks exactly the same question. Built from Settings >
  * Playback > What plays ([PlaybackPickSettings]); see `Docs/plans/playback-priority.md`.
  *
- * A pick first tries the remembered binge group and release. When an addon omits bingeGroup, next-episode picks can
- * retain the active provider instead. Filters and the chosen order then apply as usual.
+ * A next-episode pick first retains the active addon/provider and its remembered release. A matching binge group
+ * from another provider is only a fallback after the current provider has finished without a playable stream.
  */
 data class PlaybackPickRules(
     /** [StreamAutoPlayMode.FIRST_STREAM] (priority order), [StreamAutoPlayMode.SCORED] or MANUAL (no pick). */
@@ -21,11 +21,11 @@ data class PlaybackPickRules(
     val installedAddonNames: Set<String> = emptySet(),
     /** Each source's auto-play switch; null lets every source auto-play (a local-file binge). */
     val sources: PlaybackPickSettings? = null,
-    /** The binge group to try first, or null when "same release first" does not apply to this pick. */
+    /** The remembered release group used as a cross-provider fallback when the active provider has no result. */
     val bingeGroup: String? = null,
     /** Within [bingeGroup], the release watched last. */
     val release: BingeReleaseHint? = null,
-    /** Provider identity to keep when the addon does not publish a bingeGroup. */
+    /** Provider identity to retain, even when another provider advertises the remembered bingeGroup. */
     val preferredAddonId: String? = null,
     val preferredAddonName: String? = null,
     val debridEnabled: Boolean = true,
