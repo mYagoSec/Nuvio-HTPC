@@ -1825,6 +1825,8 @@ private fun MainAppContent(
         val desktopTopBarAlwaysVisible by remember {
             ThemeSettingsRepository.desktopTopBarAlwaysVisible
         }.collectAsStateWithLifecycle()
+        val homeHeroTrailerOnScreen by com.nuvio.app.features.home.components.HomeHeroTrailerManualTrigger.onScreen
+            .collectAsStateWithLifecycle()
         val discoverTabVisible by remember {
             ThemeSettingsRepository.desktopDiscoverTabVisible
         }.collectAsStateWithLifecycle()
@@ -4875,7 +4877,12 @@ private fun MainAppContent(
                                         selectedTab == AppScreenTab.Search ||
                                         searchOverlayActive
                                     ) {
-                                        TabletFloatingTopBar(
+                                        val topBarInTrailerOverlay =
+                                            homeHeroTrailerOnScreen &&
+                                                useFloatingTopBar &&
+                                                selectedTab == AppScreenTab.Home
+                                        val renderFloatingTopBar: @Composable () -> Unit = {
+                                            TabletFloatingTopBar(
                                             selectedTab = selectedTab,
                                             onTabSelected = ::handleRootTabClick,
                                             onProfileSelected = onProfileSelected,
@@ -4885,19 +4892,22 @@ private fun MainAppContent(
                                             hidden = homeHeroPickerDocked && !searchOverlayActive,
                                             // Pinning the bar is a content-screen preference: Settings
                                             // draws its own chrome, so it keeps the fade regardless.
-                                            dimUntilHovered = (
-                                                !desktopTopBarAlwaysVisible ||
-                                                    selectedTab == AppScreenTab.Settings
+                                            dimUntilHovered = topBarInTrailerOverlay || (
+                                                (
+                                                    !desktopTopBarAlwaysVisible ||
+                                                        selectedTab == AppScreenTab.Settings
                                                 ) && (
-                                                selectedTab == AppScreenTab.Home ||
-                                                    selectedTab == AppScreenTab.Library ||
-                                                    selectedTab == AppScreenTab.Discover ||
-                                                    selectedTab == AppScreenTab.Search ||
-                                                    selectedTab == AppScreenTab.LiveTv ||
-                                                    selectedTab == AppScreenTab.Music || // fork:music
-                                                    selectedTab == AppScreenTab.YouTube || // fork:youtube-mode
-                                                    selectedTab == AppScreenTab.Settings
-                                                ),
+                                                    selectedTab == AppScreenTab.Home ||
+                                                        selectedTab == AppScreenTab.Library ||
+                                                        selectedTab == AppScreenTab.Discover ||
+                                                        selectedTab == AppScreenTab.Search ||
+                                                        selectedTab == AppScreenTab.LiveTv ||
+                                                        selectedTab == AppScreenTab.Music || // fork:music
+                                                        selectedTab == AppScreenTab.YouTube || // fork:youtube-mode
+                                                        selectedTab == AppScreenTab.Settings
+                                                )
+                                            ),
+                                            hideWhileSearchActive = topBarInTrailerOverlay,
                                             searchOverlayActive = searchOverlayActive,
                                             onSearchOverlayOpen = { openSearchOverlay() },
                                             // fork:navbar-search - on Music, YouTube and Live TV the box searches the tab:
@@ -4947,7 +4957,23 @@ private fun MainAppContent(
                                                 }
                                             },
                                             onNavigateToContent = { navigateToContentCount++ },
-                                        )
+                                            )
+                                        }
+                                        if (topBarInTrailerOverlay) {
+                                            Popup(
+                                                alignment = androidx.compose.ui.Alignment.TopCenter,
+                                                onDismissRequest = {},
+                                                properties = PopupProperties(
+                                                    focusable = searchOverlayActive,
+                                                    dismissOnBackPress = false,
+                                                    dismissOnClickOutside = false,
+                                                ),
+                                            ) {
+                                                renderFloatingTopBar()
+                                            }
+                                        } else {
+                                            renderFloatingTopBar()
+                                        }
                                     }
                                     val setupPanelOpen by remember {
                                         FirstRunWizardController.uiState.map { it.visible }.distinctUntilChanged()
@@ -7727,6 +7753,8 @@ private fun TabletFloatingTopBar(
     onAddProfileRequested: () -> Unit,
     modifier: Modifier = Modifier,
     dimUntilHovered: Boolean = false,
+    /** Fade the whole navigation/search bar on pointer exit, even while the query remains open. */
+    hideWhileSearchActive: Boolean = false,
     hidden: Boolean = false,
     searchOverlayActive: Boolean = false,
     onSearchOverlayOpen: () -> Unit = {},
@@ -7764,7 +7792,10 @@ private fun TabletFloatingTopBar(
         // it and the menu is left floating over nothing.
         targetValue = when {
             hidden -> 0f
-            dimUntilHovered && !isSearchActive && !activationZoneHovered && !libraryMenuVisible -> 0f
+            dimUntilHovered &&
+                (!isSearchActive || hideWhileSearchActive) &&
+                !activationZoneHovered &&
+                !libraryMenuVisible -> 0f
             else -> 1f
         },
         animationSpec = tween(durationMillis = 200),
@@ -7831,7 +7862,11 @@ private fun TabletFloatingTopBar(
     // Render and activate one immutable snapshot, so a refresh cannot move an index under a measuring LazyColumn.
     val pickerEntries = picker.shown(liveRows)
     val pickerSelectedIndex = picker.index
-    val pickerVisible = isSearchActive && searchBarHasFocus && pickerEntries.isNotEmpty() && !panelDismissed
+    val pickerVisible = isSearchActive &&
+        searchBarHasFocus &&
+        pickerEntries.isNotEmpty() &&
+        !panelDismissed &&
+        (!hideWhileSearchActive || activationZoneHovered)
     // Only the Library menu still hangs off the bar. The search history and suggestions are their own panel a little
     // below it (2026-11-15): reshaping the pill to take them in looked jank however it was timed.
     val attachedPanelVisible = libraryMenuVisible
