@@ -67,7 +67,7 @@ internal fun SubtitleStylePreview(style: SubtitleStyleState, modifier: Modifier 
         val fontSizePx = (style.fontSizeSp * 3f).coerceIn(18f, 96f) * unit
         val outlinePx = if (style.outlineEnabled) style.outlineWidth * unit * 2f else 0f
         val shadowOffsetPx = style.shadowOffset.coerceAtLeast(0) / 10f * unit
-        val shadowBlurPx = style.blur.coerceAtLeast(0) * unit
+        val shadowBlurPx = style.blur.coerceAtLeast(1) * unit
         val subPos = (100 - (style.bottomOffset / 2)).coerceIn(0, 100)
         val bottomEdgePx = heightPx * subPos / 100f - MPV_DEFAULT_SUB_MARGIN_Y * unit
 
