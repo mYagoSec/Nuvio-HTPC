@@ -439,12 +439,20 @@ private fun StyleControlsCard(
             )
         }
 
-        // Drop-shadow group. The offset, colour, and intensity rows only take visible effect while
-        // the shadow toggle is on, but they stay editable so the look can be dialled in first.
+        // One shared background behind the whole subtitle event. Its margin and softness apply to
+        // the block, never to individual letters.
         ToggleRow(
             label = stringResource(Res.string.compose_player_shadow),
             enabled = style.shadowEnabled,
-            onToggle = { onStyleChanged(style.copy(shadowEnabled = !style.shadowEnabled)) },
+            onToggle = {
+                val enabling = !style.shadowEnabled
+                onStyleChanged(
+                    style.copy(
+                        shadowEnabled = enabling,
+                        blur = if (enabling && style.blur == 0) 3 else style.blur,
+                    ),
+                )
+            },
         )
 
         Row(
