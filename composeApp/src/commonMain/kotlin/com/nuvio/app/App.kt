@@ -7886,6 +7886,16 @@ private fun TabletFloatingTopBar(
         }
     }
 
+    // The hero trailer moves this top bar into a Popup so it can render above the native video
+    // surface. If the search was already open when the first trailer frame appeared, restore
+    // input focus after the Popup has entered composition without changing the retained query.
+    LaunchedEffect(hideWhileSearchActive, isSearchActive) {
+        if (hideWhileSearchActive && isSearchActive) {
+            withFrameNanos { }
+            searchBarFocusRequester.requestFocusLogged()
+        }
+    }
+
     val pickerListState = rememberLazyListState()
     LaunchedEffect(pickerSelectedIndex, pickerEntries) {
         if (pickerSelectedIndex < 0) {
