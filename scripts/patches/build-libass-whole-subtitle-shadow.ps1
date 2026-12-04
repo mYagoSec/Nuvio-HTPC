@@ -138,10 +138,17 @@ $glyphBlurReplacement = @'
                 filter->blur_x = quantize_blur(glyph_blur * blur_scale_x, &shadow_mask_x);
                 filter->blur_y = quantize_blur(glyph_blur * blur_scale_y, &shadow_mask_y);
 '@
-if (($updated.Split($glyphBlurAnchor).Length - 1) -ne 1) {
-    throw 'Could not locate libass glyph-blur setup; refusing a partial shadow-only patch.'
+$glyphBlurIndex = $updated.IndexOf($glyphBlurAnchor, [System.StringComparison]::Ordinal)
+if ($glyphBlurIndex -lt 0 -or $updated.IndexOf(
+    $glyphBlurAnchor,
+    $glyphBlurIndex + $glyphBlurAnchor.Length,
+    [System.StringComparison]::Ordinal
+) -ge 0) {
+    throw 'Could not uniquely locate libass glyph-blur setup; refusing a partial shadow-only patch.'
 }
-$updated = $updated.Replace($glyphBlurAnchor, $glyphBlurReplacement)
+$updated = $updated.Substring(0, $glyphBlurIndex) +
+    $glyphBlurReplacement +
+    $updated.Substring($glyphBlurIndex + $glyphBlurAnchor.Length)
 
 if (-not $updated.Contains('Nuvio: combine every visible glyph in this event into one alpha mask')) {
     throw 'The patched libass source did not contain its verification marker.'
