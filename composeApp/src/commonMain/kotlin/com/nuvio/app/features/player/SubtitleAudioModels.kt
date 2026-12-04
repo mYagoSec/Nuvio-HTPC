@@ -130,7 +130,7 @@ data class SubtitleStyleState(
     // soft black (0x66 ≈ 40% opacity). Only takes visible effect on a transparent background — mpv
     // aliases sub-shadow-color to sub-back-color, so an opaque background wins (see applySubtitleStyle).
     val shadowColor: Color = Color(0x66000000),
-    // Margin around the shared subtitle-event shadow, in tenths of a scaled pixel.
+    // Offset of the single shared text silhouette, in tenths of a scaled pixel.
     val shadowOffset: Int = SUBTITLE_SHADOW_OFFSET_DEFAULT,
     // Gaussian softness for the shared shadow behind the whole subtitle event. 0 = hard-edged.
     val blur: Int = 0,
@@ -193,7 +193,7 @@ const val SUBTITLE_ASS_SCALE_STEP = 5
 
 // Shadow offset is stored in tenths so it can round-trip through the integer settings store while
 // still expressing sub-pixel offsets. The default mirrors the long-standing hardcoded 1.5 px offset.
-const val SUBTITLE_SHADOW_OFFSET_DEFAULT = 30
+const val SUBTITLE_SHADOW_OFFSET_DEFAULT = 20
 const val SUBTITLE_SHADOW_OFFSET_MIN = 0
 const val SUBTITLE_SHADOW_OFFSET_MAX = 60
 const val SUBTITLE_SHADOW_OFFSET_STEP = 5
