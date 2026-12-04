@@ -2624,20 +2624,6 @@ internal class NativePlayerController(
         // The whole-event shadow shifts one combined text-and-outline mask by sub-shadow-offset.
         // The fork's libass build applies sub-blur to that mask once, leaving the foreground glyphs sharp.
         val useGlobalShadow = style.shadowEnabled && style.backgroundColor.alpha <= 0f
-        NativePlayerBridge.setMpvProperty(
-            current,
-            "sub-shadow-offset",
-            if (useGlobalShadow) subtitleShadowOffsetLabel(style.shadowOffset) else "0",
-        )
-        NativePlayerBridge.setMpvProperty(
-            current,
-            "sub-blur",
-            if (useGlobalShadow) {
-                style.blur.coerceIn(SUBTITLE_BLUR_MIN, SUBTITLE_BLUR_MAX).toString()
-            } else {
-                "0"
-            },
-        )
         NativePlayerBridge.setMpvProperty(current, "sub-italic", if (style.italic) "yes" else "no")
         // ASS/SSA tracks: the override level decides how much of everything else below reaches
         // them at all, and carries its own size factor. Both go through one native call because the
@@ -2661,6 +2647,20 @@ internal class NativePlayerController(
         // Reapply user mpv options first, then enforce the chosen subtitle presentation.
         // In background-box mode, sub-back-color is one shared backdrop for the entire event.
         reapplyCustomSubtitleOverrides(current)
+        NativePlayerBridge.setMpvProperty(
+            current,
+            "sub-shadow-offset",
+            if (useGlobalShadow) subtitleShadowOffsetLabel(style.shadowOffset) else "0",
+        )
+        NativePlayerBridge.setMpvProperty(
+            current,
+            "sub-blur",
+            if (useGlobalShadow) {
+                style.blur.coerceIn(SUBTITLE_BLUR_MIN, SUBTITLE_BLUR_MAX).toString()
+            } else {
+                "0"
+            },
+        )
         NativePlayerBridge.setMpvProperty(
             current,
             "sub-back-color",
