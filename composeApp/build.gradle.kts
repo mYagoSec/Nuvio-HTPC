@@ -2071,6 +2071,9 @@ tasks.withType<Test>().configureEach {
     )
     // Plugin tests run on the patched libquickjs.dll the app ships, not the jar's own copy.
     dependsOn(buildWindowsQuickJs)
+    // Desktop tests may load WhisperTranscriberTest's native library; declare its producer task
+    // explicitly so Gradle's validation never sees whisperOutput as an undeclared task output.
+    dependsOn(buildWindowsWhisper)
     val quickJsDll = quickJsOutput
     inputs.files(quickJsDll).optional()
     doFirst {
