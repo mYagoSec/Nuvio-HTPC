@@ -623,7 +623,7 @@
     <string name="compose_player_outline">Contorno</string>
     <string name="compose_player_outline_width">Largura do contorno</string>
     <string name="compose_player_shadow">Sombra</string>
-    <string name="compose_player_shadow_offset">Deslocamento da sombra</string>
+    <string name="compose_player_shadow_offset">Margem da sombra</string>
     <string name="compose_player_shadow_color">Cor da sombra</string>
     <string name="compose_player_shadow_intensity">Intensidade da sombra</string>
     <string name="compose_player_outline_color">Cor do contorno</string>
