@@ -428,7 +428,7 @@ private fun StyleControlsCard(
                 fontWeight = FontWeight.Medium,
             )
             StepperControl(
-                value = style.blur.toString(),
+                value = style.blur.coerceAtLeast(SUBTITLE_BLUR_MIN).toString(),
                 onMinus = { onStyleChanged(style.copy(blur = (style.blur - 1).coerceAtLeast(SUBTITLE_BLUR_MIN))) },
                 onPlus = { onStyleChanged(style.copy(blur = (style.blur + 1).coerceAtMost(SUBTITLE_BLUR_MAX))) },
                 buttonSize = btnSize,
