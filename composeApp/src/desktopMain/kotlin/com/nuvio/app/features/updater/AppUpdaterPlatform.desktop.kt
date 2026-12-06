@@ -263,6 +263,34 @@ actual object AppUpdaterPlatform {
 
 private const val launcherExeName = "Nuvio.exe"
 
+/**
+ * The app image always ships the canonical Nuvio.exe. An older/custom launcher name can still be
+ * present when the user installed a newer ZIP over that folder. In that case, the updater must
+ * remove the old launcher after the copy and start the canonical one, not relaunch jpackage.app-path
+ * (which still points to the old executable and then looks for a matching, now-absent .cfg file).
+ */
+internal data class PortableLauncherSwapPaths(
+    val launchExe: File,
+    val staleLauncherRelativePath: String?,
+)
+
+internal fun portableLauncherSwapPaths(
+    installRoot: File,
+    runningLauncher: File,
+): PortableLauncherSwapPaths {
+    val root = installRoot.canonicalFile
+    val running = runningLauncher.canonicalFile
+    val staleLauncher = running.takeIf {
+        it.parentFile == root &&
+            !it.name.equals(launcherExeName, ignoreCase = true) &&
+            it.name.isBatchSafe()
+    }?.name
+    return PortableLauncherSwapPaths(
+        launchExe = File(root, launcherExeName),
+        staleLauncherRelativePath = staleLauncher,
+    )
+}
+
 /** Beside the exe of a build folder; see [inPlaceTarget]. Kept in step with build.gradle.kts. */
 private const val devBuildMarkerName = "dev-build"
 
@@ -334,18 +362,26 @@ private fun inPlaceTarget(logSkips: Boolean = false): InPlaceTarget? {
  * tree is partial.
  */
 private fun launchSwap(target: InPlaceTarget, sourceRoot: File, stagingDir: File, newFiles: List<String>) {
-    val staleFiles = writeInstallManifest(sourceRoot = sourceRoot, installRoot = target.installRoot, newFiles = newFiles)
+    val runningLauncher = resolveLauncherExe(target.installRoot)
+    val launcherPaths = portableLauncherSwapPaths(target.installRoot, runningLauncher)
+    val staleFiles = writeInstallManifest(
+        sourceRoot = sourceRoot,
+        installRoot = target.installRoot,
+        newFiles = newFiles,
+    ).toMutableList()
+    launcherPaths.staleLauncherRelativePath?.let { oldLauncher ->
+        if (staleFiles.none { it.equals(oldLauncher, ignoreCase = true) }) staleFiles += oldLauncher
+    }
     val staleList = File(target.updatesDir, "stale-files.txt").apply {
         writeText(staleFiles.joinToString("\r\n"), Charsets.US_ASCII)
     }
 
-    val launcherExe = resolveLauncherExe(target.installRoot)
     val batFile = writeHelperScript(
         updatesDir = target.updatesDir,
         pid = ProcessHandle.current().pid(),
         sourceRoot = sourceRoot,
         installRoot = target.installRoot,
-        launcherExe = launcherExe,
+        launcherExe = launcherPaths.launchExe,
         stagingDir = stagingDir,
         staleList = staleList,
     )
