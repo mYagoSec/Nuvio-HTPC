@@ -1252,8 +1252,10 @@ const durationLabelText = (durationMs, positionMs) => {
 };
 
 const applyDurationLabel = () => {
-  const durationMs = Math.max(0, Number(state.durationMs) || 0);
-  durationLabel.textContent = durationLabelText(durationMs, Number(state.positionMs) || 0);
+  const recording = iptvRecording();
+  const durationMs = recording ? recording.duration : Math.max(0, Number(state.durationMs) || 0);
+  const positionMs = (Number(state.positionMs) || 0) + (recording ? recording.offset : 0);
+  durationLabel.textContent = durationLabelText(durationMs, positionMs);
   durationLabel.title = showRemainingTime ? hudText("player_hud_click_to_show_total_duration", "Click to show total duration") : hudText("player_hud_click_to_show_time_remaining", "Click to show time remaining");
 };
 
@@ -1321,15 +1323,22 @@ const applyUltraHudLayout = enabled => {
 const setProgress = (positionMs, durationMs) => {
   // Live TV: positions arrive absolute; draw them against the rewind window.
   const liveWindow = iptvLiveWindow();
+  // Catch-up: positions count from where the recording's link starts; draw them against the programme.
+  const recording = iptvRecording();
+  let bufferedOffsetMs = 0;
   if (liveWindow) {
     positionMs = Math.max(0, positionMs - liveWindow.start);
     durationMs = liveWindow.end - liveWindow.start;
+  } else if (recording) {
+    positionMs = Math.max(0, positionMs + recording.offset);
+    durationMs = recording.duration;
+    bufferedOffsetMs = recording.offset;
   }
   const percent = durationMs > 0 ? Math.max(0, Math.min(100, positionMs / durationMs * 100)) : 0;
   seek.value = Math.round(percent * 10);
   seek.style.setProperty("--progress", `${percent}%`);
   // Buffered (demuxer-cached ahead) end, never drawn behind the played fill.
-  const bufferedMs = Math.max(0, Number(state.bufferedMs) || 0);
+  const bufferedMs = Math.max(0, Number(state.bufferedMs) || 0) + bufferedOffsetMs;
   const bufferedPercent = durationMs > 0
     ? Math.max(percent, Math.min(100, bufferedMs / durationMs * 100))
     : 0;
@@ -1623,6 +1632,22 @@ const showSeekThumbnailAt = event => {
   // means nothing there. Never a frame preview: that opens a second connection to the channel,
   // which providers that allow one connection per account answer by dropping the first.
   const liveWindow = iptvLiveWindow();
+  // Catch-up: the hovered time into the programme, never a frame preview (a second connection, as for live).
+  const recording = iptvRecording();
+  if (recording) {
+    const recordingRect = seek.getBoundingClientRect();
+    if (recordingRect.width <= 0) return hideSeekThumbnail();
+    const recordingProgress = Math.max(0, Math.min(1, (event.clientX - recordingRect.left) / recordingRect.width));
+    seekThumbnail.classList.add("no-preview");
+    seekThumbnail.classList.remove("seekr");
+    const recordingX = Math.max(112, Math.min(recordingRect.width - 112, event.clientX - recordingRect.left));
+    seekThumbnail.style.left = `${recordingRect.left - timeline.getBoundingClientRect().left + recordingX}px`;
+    seekThumbnailTime.textContent = formatTime(Math.round(recording.duration * recordingProgress));
+    seekThumbnailChapter.hidden = true;
+    seekThumbnailImage.removeAttribute("src");
+    seekThumbnail.hidden = false;
+    return;
+  }
   if (liveWindow) {
     const liveRect = seek.getBoundingClientRect();
     if (liveRect.width <= 0) return hideSeekThumbnail();
@@ -2042,6 +2067,9 @@ const normalizedOpeningProgress = () => {
 const playbackErrorText = () => String(state.playbackErrorMessage || "").trim();
 
 const rangePositionMs = (input = seek) => {
+  // Catch-up: in the recording link's own time, like state.positionMs; iptvRecordingSeek adds the offset back.
+  const recording = iptvRecording();
+  if (recording) return Math.round(recording.duration * Number(input.value) / 1000) - recording.offset;
   const liveWindow = iptvLiveWindow();
   if (liveWindow) {
     return Math.round(liveWindow.start + (liveWindow.end - liveWindow.start) * Number(input.value) / 1000);
@@ -3878,10 +3906,14 @@ const positionSubmenu = group => {
   submenu.style.top = "";
   submenu.style.maxHeight = "";
   submenu.style.overflowY = "";
+  submenu.style.overflowX = "";
   submenu.style.maxWidth = "";
   if (!hasNested) {
     submenu.style.maxHeight = `${Math.max(120, window.innerHeight - margin * 2)}px`;
     submenu.style.overflowY = "auto";
+    // Scrolling on y makes x "auto" too, and a menu opened to the left has its hover bridge (::before) poking
+    // 10px past the flyout's right edge: that drew a sideways scrollbar under the list.
+    submenu.style.overflowX = "hidden";
   }
   let rect = submenu.getBoundingClientRect();
   if (rect.height <= 0) return;
@@ -6746,10 +6778,19 @@ const iptvRawBehindLiveMs = () => {
 // which looked like the player seeking back and forth when playback itself only moved once.
 const iptvBehindLiveMs = () => (iptvOpeningJumpPending() ? 0 : iptvRawBehindLiveMs());
 
+// Catch-up (a programme from the provider's recordings): its length and where the playing link starts in it, or null
+// when live. The seek bar is then the programme's, not the rewind window.
+const iptvRecording = () => {
+  const iptv = state.iptv;
+  const duration = Number(iptv && iptv.recordingDurationMs) || 0;
+  if (duration <= 0) return null;
+  return { duration, offset: Math.max(0, Number(iptv.recordingOffsetMs) || 0) };
+};
+
 // [start, end] of the live seek bar in absolute stream time, or null when not live TV.
 const iptvLiveWindow = () => {
   const iptv = state.iptv;
-  if (!iptv) return null;
+  if (!iptv || iptvRecording()) return null;
   const positionMs = Math.max(0, Number(state.positionMs) || 0);
   const end = iptvOpeningJumpPending() ? positionMs : Math.max(positionMs, Number(state.bufferedMs) || 0);
   // A new channel (or a reconnect that restarted the clock) starts a new window.
@@ -6780,7 +6821,7 @@ let iptvAutoLiveSentAt = 0;
 // True from a channel's first update until its opening jump has landed (or was not needed).
 function iptvOpeningJumpPending() {
   const iptv = state.iptv;
-  if (!iptv) return false;
+  if (!iptv || iptvRecording()) return false;
   if (iptv.channelLabel !== iptvAutoLiveChannel || !iptvAutoLiveDone) return true;
   return iptvAutoLiveSentAt > 0 &&
     Date.now() - iptvAutoLiveSentAt < IPTV_AUTO_LIVE_LANDING_MS &&
@@ -6788,6 +6829,11 @@ function iptvOpeningJumpPending() {
 }
 
 const maybeAutoGoLive = iptv => {
+  // A recording starts where it was asked to; joining live after it gets the opening jump afresh.
+  if (iptvRecording()) {
+    iptvAutoLiveChannel = null;
+    return;
+  }
   const positionMs = Math.max(0, Number(state.positionMs) || 0);
   if (iptv.channelLabel !== iptvAutoLiveChannel) {
     iptvAutoLiveChannel = iptv.channelLabel;
@@ -6833,7 +6879,8 @@ const renderIptvLive = () => {
   iptvNowFill.style.width = `${Math.max(0, Math.min(1, progress || 0)) * 100}%`;
   iptvNext.textContent = iptv.nextLabel || "";
   const behindMs = iptvBehindLiveMs();
-  const behind = behindMs > IPTV_LIVE_SLACK_MS;
+  // A recording is always behind: the badge is its way back to the channel live.
+  const behind = Boolean(iptvRecording()) || behindMs > IPTV_LIVE_SLACK_MS;
   iptvLiveBadge.classList.toggle("behind", behind);
   iptvLiveLabel.textContent = behind ? (iptv.goLiveLabel || "Go live") : (iptv.liveLabel || "LIVE");
   iptvLiveBehind.textContent = "";
@@ -6843,6 +6890,10 @@ const renderIptvLive = () => {
 
 iptvLiveBadge.addEventListener("click", event => {
   event.stopPropagation();
+  if (state.iptv && iptvRecording()) {
+    send("iptvGoLive", 1);
+    return;
+  }
   if (!state.iptv || iptvBehindLiveMs() <= IPTV_LIVE_SLACK_MS) return;
   // Short of the received end, so mpv lands on data it has and keeps a cushion: at the very edge
   // any pause in the provider's delivery longer than the gap left shows up as a stall. The bridge
@@ -7966,7 +8017,7 @@ window.nuvioShowScoreCard = card => {
     const size = big ? 30 : 18;
     if (card.away) {
       row.appendChild(text("span", card.home, `flex:1;text-align:right;font-weight:700;font-size:${size}px;${scored("home")}`));
-      row.appendChild(text("span", scoreText, `flex:none;width:${big ? 130 : 70}px;text-align:center;font-weight:800;font-size:${size + (big ? 10 : 2)}px`));
+      row.appendChild(text("span", scoreText, `flex:none;min-width:${big ? 130 : 70}px;padding:0 6px;white-space:nowrap;text-align:center;font-weight:800;font-size:${size + (big ? 10 : 2)}px`));
       row.appendChild(text("span", card.away, `flex:1;font-weight:700;font-size:${size}px;${scored("away")}`));
     } else {
       row.appendChild(text("span", card.home, `flex:1;font-weight:700;font-size:${size}px`));
@@ -8591,8 +8642,9 @@ document.querySelectorAll("[data-command]").forEach(button => {
       return;
     }
     if (command === "sources") {
-      // Live TV's Sources notch is the channel switcher's: same edge, same hover rule.
-      if (state.iptv) {
+      // Live TV's Sources notch is the channel switcher's: same edge, same hover rule. The Sources button itself only
+      // shows for an add-on channel with several streams, and opens the list of them (fork:live-tv-stream-picker).
+      if (state.iptv && button !== sourcesButton) {
         if (activeModal !== "iptvChannels") openIptvPanel(false);
         return;
       }
@@ -9364,6 +9416,16 @@ nextEpisodeCard.addEventListener("click", event => {
   }
 });
 
+// Catch-up recordings cannot seek on their connection: the app reopens them at the programme position instead.
+const sendScrubFinish = positionMs => {
+  const recording = iptvRecording();
+  if (recording) {
+    send("iptvRecordingSeek", Math.max(0, positionMs + recording.offset));
+  } else {
+    send("scrubFinish", positionMs);
+  }
+};
+
 seek.addEventListener("input", () => {
   noteChromeActivity();
   isScrubbing = true;
@@ -9376,7 +9438,7 @@ seek.addEventListener("change", () => {
   noteChromeActivity();
   scrubPositionMs = rangePositionMs();
   isScrubbing = false;
-  send("scrubFinish", scrubPositionMs);
+  sendScrubFinish(scrubPositionMs);
   state.positionMs = scrubPositionMs;
   render();
   // Clicking the range leaves DOM focus on the slider, which makes it swallow Space/arrows like a
@@ -9399,7 +9461,7 @@ if (pipSeek) {
     noteChromeActivity();
     scrubPositionMs = rangePositionMs(pipSeek);
     isScrubbing = false;
-    send("scrubFinish", scrubPositionMs);
+    sendScrubFinish(scrubPositionMs);
     state.positionMs = scrubPositionMs;
     render();
     focusShortcutRoot();

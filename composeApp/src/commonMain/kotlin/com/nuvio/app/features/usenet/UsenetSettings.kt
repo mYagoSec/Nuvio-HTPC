@@ -25,6 +25,12 @@ data class UsenetConfiguration(
     val fastMkvStartup: Boolean = true,
     val fastNzbFetch: Boolean = true,
     val cacheNzb: Boolean = true,
+    /**
+     * When a release fails to open, check the next few at once before opening one, so failover
+     * skips the dead ones sooner. Each check downloads that release's NZB from the indexer: off
+     * saves those grabs and opens releases one at a time, as before.
+     */
+    val checkFailoverReleases: Boolean = true,
     val allowPrivateNetwork: Boolean = false,
     val holeFilling: Boolean = false,
     val maxMissingArticles: Int = 5,

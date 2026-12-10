@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 // Ported from Slokker's GoatTV (GOAThings/GoatTV), used with permission. See Docs/plans/iptv-plan.md.
 
 @Serializable
-enum class IptvPlaylistType { Xtream, M3u, Stalker }
+enum class IptvPlaylistType { Xtream, M3u, Stalker, Addon }
 
 /**
  * A provider the user added. Xtream uses [server]/[username]/[password]; M3U uses [url]; a Stalker
@@ -27,6 +27,8 @@ data class IptvPlaylist(
     val deviceId: String? = null,
     val deviceId2: String? = null,
     val signature: String? = null,
+    val addonType: String? = null,
+    val addonCatalog: String? = null,
 )
 
 @Serializable
@@ -60,8 +62,14 @@ data class IptvChannel(
     val drmLicenseKey: String? = null,
     /** Channel id in the XMLTV guide (`tvg-id` / `epg_channel_id`). */
     val epgId: String? = null,
-    /** Days of catch-up the server keeps for this channel (0 = none). Not used by v1. */
+    /** Days of catch-up the server keeps for this channel (0 = none): Xtream's `tv_archive_duration`, an M3U's `catchup-days`. */
     val archiveDays: Int = 0,
+    /** An M3U channel's catch-up mode ([IptvM3uCatchup.DEFAULT], `APPEND`, `SHIFT`, `FLUSSONIC`, `XC`); null = none. */
+    val catchup: String? = null,
+    /** An M3U channel's `catchup-source`: the recording URL's template (or, with `append`, what goes after the live URL). */
+    val catchupSource: String? = null,
+    /** An M3U's `catchup-correction` in minutes: added to every time in a recording's URL, for a server not on UTC. */
+    val catchupCorrectionMinutes: Int = 0,
 )
 
 @Serializable

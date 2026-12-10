@@ -238,6 +238,7 @@ data class HomeCatalogSettingsUiState(
     val snapScrollingEnabled: Boolean = false,
     val hoverPreviewBasicEnabled: Boolean = true,
     val hoverPreviewAdaptiveEnabled: Boolean = false,
+    val hoverPreviewTrailerEnabled: Boolean = false,
     val catalogSeeMoreEnabled: Boolean = false,
     val catalogRowNumbersEnabled: Boolean = false,
     val collectionFocusGifsEnabled: Boolean = true,
@@ -247,6 +248,8 @@ data class HomeCatalogSettingsUiState(
     val tvRowDotsAnchor: HomeTvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop,
     val tvRowTransition: HomeTvRowTransition = HomeTvRowTransition.Off,
     val tvFullBackdropEnabled: Boolean = false,
+    val adaptiveFullBackdropEnabled: Boolean = false,
+    val adaptiveDockedPickerEnabled: Boolean = true,
     val tvAmbientBackgroundEnabled: Boolean = false,
     val tvTwoRowsEnabled: Boolean = false,
     val randomPlayEnabled: Boolean = false,
@@ -299,6 +302,8 @@ data class HomeCatalogSettingsUiState(
             append('|')
             append(hoverPreviewAdaptiveEnabled)
             append('|')
+            append(hoverPreviewTrailerEnabled)
+            append('|')
             append(catalogSeeMoreEnabled)
             append('|')
             append(catalogRowNumbersEnabled)
@@ -316,6 +321,10 @@ data class HomeCatalogSettingsUiState(
             append(tvRowTransition)
             append('|')
             append(tvFullBackdropEnabled)
+            append('|')
+            append(adaptiveFullBackdropEnabled)
+            append('|')
+            append(adaptiveDockedPickerEnabled)
             append('|')
             append(tvAmbientBackgroundEnabled)
             append('|')
@@ -456,6 +465,10 @@ data class HomeDisplayModeFlags(
 val HomeCatalogSettingsUiState.adaptiveAmbientActive: Boolean
     get() = heroAmbientBackgroundEnabled && adaptiveHeroEnabled && !tvModeEnabled
 
+/** Adaptive's full backdrop as drawn: the stored toggle, but only while Adaptive is the mode. */
+val HomeCatalogSettingsUiState.adaptiveFullBackdropActive: Boolean
+    get() = adaptiveFullBackdropEnabled && adaptiveHeroEnabled && !tvModeEnabled
+
 /**
  * The mode → flags half of the mapping, kept pure so it can be round-tripped against
  * [homeDisplayModeOf] in a test. Everything that writes a display mode goes through this.
@@ -479,12 +492,20 @@ fun homeDisplayModeOf(flags: HomeDisplayModeFlags): HomeDisplayMode = homeDispla
  * choice made for the other one across.
  */
 fun HomeCatalogSettingsUiState.hoverPreviewEnabledFor(
-    mode: HomeDisplayMode = homeDisplayModeOf(this),
+    mode: HomeDisplayMode = homeShownDisplayModeOf(this),
 ): Boolean = when (mode) {
     HomeDisplayMode.Basic -> hoverPreviewBasicEnabled
     HomeDisplayMode.Adaptive -> hoverPreviewAdaptiveEnabled
     HomeDisplayMode.TvMode -> false
 }
+
+/**
+ * Whether the hover preview plays the title's trailer in its picture. Basic only: Adaptive's hero already plays the
+ * trailer of the row under the pointer, and two videos for one title would fight over the sound.
+ */
+fun HomeCatalogSettingsUiState.hoverPreviewTrailerActive(
+    mode: HomeDisplayMode = homeShownDisplayModeOf(this),
+): Boolean = mode == HomeDisplayMode.Basic && hoverPreviewBasicEnabled && hoverPreviewTrailerEnabled
 
 /**
  * Whether Basic's hero may host a trailer.
@@ -507,10 +528,26 @@ fun homeDisplayModeOf(state: HomeCatalogSettingsUiState): HomeDisplayMode = home
     tvModeEnabled = state.tvModeEnabled,
 )
 
+/**
+ * The mode Home is drawn in, which is what every mode-dependent behaviour and setting must follow. It is the chosen
+ * [homeDisplayModeOf] except that TV Mode is its full-screen hero: with Show Hero Section off, Home lays itself out as
+ * Basic (HomeScreen gates its TV layout on the hero slot), and reading the stored TV Mode there left Basic's hover
+ * preview, wheel scrolling and background style switched off or hidden. Adaptive still draws as Adaptive.
+ */
+fun homeShownDisplayModeOf(state: HomeCatalogSettingsUiState): HomeDisplayMode =
+    homeShownDisplayModeOf(homeDisplayModeOf(state), state.heroEnabled)
+
+fun homeShownDisplayModeOf(chosen: HomeDisplayMode, heroEnabled: Boolean): HomeDisplayMode =
+    if (chosen == HomeDisplayMode.TvMode && !heroEnabled) HomeDisplayMode.Basic else chosen
+
 @Serializable
 enum class HeroBadgePlacement {
     @SerialName("bottom_backdrop")
     BottomBackdrop,
+
+    /** Across the top, centred on the backdrop. Adaptive also uses it for Bottom of backdrop while its row-jump dots are on. */
+    @SerialName("top_center")
+    TopCenter,
 
     @SerialName("top_right_horizontal")
     TopRightHorizontal,
@@ -575,6 +612,7 @@ private data class StoredHomeCatalogSettingsPayload(
     val snapScrollingEnabled: Boolean = false,
     val hoverPreviewBasicEnabled: Boolean = true,
     val hoverPreviewAdaptiveEnabled: Boolean = false,
+    val hoverPreviewTrailerEnabled: Boolean = false,
     val catalogSeeMoreEnabled: Boolean = false,
     val catalogRowNumbersEnabled: Boolean = false,
     val collectionFocusGifsEnabled: Boolean = true,
@@ -584,6 +622,8 @@ private data class StoredHomeCatalogSettingsPayload(
     val tvRowDotsAnchor: HomeTvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop,
     val tvRowTransition: HomeTvRowTransition = HomeTvRowTransition.Off,
     val tvFullBackdropEnabled: Boolean = false,
+    val adaptiveFullBackdropEnabled: Boolean = false,
+    val adaptiveDockedPickerEnabled: Boolean = true,
     val tvAmbientBackgroundEnabled: Boolean = false,
     val tvTwoRowsEnabled: Boolean = false,
     val randomPlayEnabled: Boolean = false,
@@ -660,6 +700,7 @@ object HomeCatalogSettingsRepository {
     private var snapScrollingEnabled = false
     private var hoverPreviewBasicEnabled = true
     private var hoverPreviewAdaptiveEnabled = false
+    private var hoverPreviewTrailerEnabled = false
     private var catalogSeeMoreEnabled = false
     private var catalogRowNumbersEnabled = false
     private var collectionFocusGifsEnabled = true
@@ -669,6 +710,8 @@ object HomeCatalogSettingsRepository {
     private var tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
     private var tvRowTransition = HomeTvRowTransition.Off
     private var tvFullBackdropEnabled = false
+    private var adaptiveFullBackdropEnabled = false
+    private var adaptiveDockedPickerEnabled = true
     private var tvAmbientBackgroundEnabled = false
     private var tvTwoRowsEnabled = false
     private var randomPlayEnabled = false
@@ -721,6 +764,7 @@ object HomeCatalogSettingsRepository {
         snapScrollingEnabled = false
         hoverPreviewBasicEnabled = true
         hoverPreviewAdaptiveEnabled = false
+        hoverPreviewTrailerEnabled = false
         catalogSeeMoreEnabled = false
         catalogRowNumbersEnabled = false
         collectionFocusGifsEnabled = true
@@ -730,6 +774,8 @@ object HomeCatalogSettingsRepository {
         tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
+        adaptiveFullBackdropEnabled = false
+        adaptiveDockedPickerEnabled = true
         tvAmbientBackgroundEnabled = false
         tvTwoRowsEnabled = false
         resetRandomPlaySettings()
@@ -787,6 +833,7 @@ object HomeCatalogSettingsRepository {
         snapScrollingEnabled = false
         hoverPreviewBasicEnabled = true
         hoverPreviewAdaptiveEnabled = false
+        hoverPreviewTrailerEnabled = false
         catalogSeeMoreEnabled = false
         catalogRowNumbersEnabled = false
         collectionFocusGifsEnabled = true
@@ -796,6 +843,8 @@ object HomeCatalogSettingsRepository {
         tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
+        adaptiveFullBackdropEnabled = false
+        adaptiveDockedPickerEnabled = true
         tvAmbientBackgroundEnabled = false
         tvTwoRowsEnabled = false
         resetRandomPlaySettings()
@@ -1449,6 +1498,31 @@ object HomeCatalogSettingsRepository {
     }
 
     /**
+     * Whether Adaptive's backdrop fills the whole window, sharp under the rows, instead of fading
+     * out above them. Stored whatever the mode; drawn only in Adaptive ([adaptiveFullBackdropActive]).
+     */
+    fun setAdaptiveFullBackdropEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (adaptiveFullBackdropEnabled == enabled) return
+        adaptiveFullBackdropEnabled = enabled
+        publish()
+        persist()
+    }
+
+    /**
+     * Whether Adaptive opens the source picker docked in the hero's backdrop area (as TV Mode does)
+     * rather than as the pop-up. The dock follows the hero height, so it gets tight on small heroes;
+     * this lets people choose. Stored whatever the mode; read only in Adaptive.
+     */
+    fun setAdaptiveDockedPickerEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (adaptiveDockedPickerEnabled == enabled) return
+        adaptiveDockedPickerEnabled = enabled
+        publish()
+        persist()
+    }
+
+    /**
      * Whether TV Mode paints the Adaptive Ambient wash (blurred backdrop + accent tint) behind the
      * screen, so the shelf sits on a tinted picture instead of black. Stored regardless of the mode
      * being on, same as [setTvFullBackdropEnabled].
@@ -1493,6 +1567,15 @@ object HomeCatalogSettingsRepository {
             }
             HomeDisplayMode.TvMode -> return
         }
+        publish()
+        persist()
+    }
+
+    /** Basic's hover preview plays the title's trailer in its picture; see [hoverPreviewTrailerActive]. */
+    fun setHoverPreviewTrailerEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (hoverPreviewTrailerEnabled == enabled) return
+        hoverPreviewTrailerEnabled = enabled
         publish()
         persist()
     }
@@ -1659,6 +1742,7 @@ object HomeCatalogSettingsRepository {
         snapScrollingEnabled = false
         hoverPreviewBasicEnabled = true
         hoverPreviewAdaptiveEnabled = false
+        hoverPreviewTrailerEnabled = false
         catalogSeeMoreEnabled = false
         catalogRowNumbersEnabled = false
         collectionFocusGifsEnabled = true
@@ -1668,6 +1752,8 @@ object HomeCatalogSettingsRepository {
         tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
+        adaptiveFullBackdropEnabled = false
+        adaptiveDockedPickerEnabled = true
         tvAmbientBackgroundEnabled = false
         tvTwoRowsEnabled = false
         resetRandomPlaySettings()
@@ -1796,6 +1882,7 @@ object HomeCatalogSettingsRepository {
             snapScrollingEnabled = parsedPayload.snapScrollingEnabled
             hoverPreviewBasicEnabled = parsedPayload.hoverPreviewBasicEnabled
             hoverPreviewAdaptiveEnabled = parsedPayload.hoverPreviewAdaptiveEnabled
+            hoverPreviewTrailerEnabled = parsedPayload.hoverPreviewTrailerEnabled
             catalogSeeMoreEnabled = parsedPayload.catalogSeeMoreEnabled
             catalogRowNumbersEnabled = parsedPayload.catalogRowNumbersEnabled
             collectionFocusGifsEnabled = parsedPayload.collectionFocusGifsEnabled
@@ -1805,6 +1892,8 @@ object HomeCatalogSettingsRepository {
             tvRowDotsAnchor = parsedPayload.tvRowDotsAnchor
             tvRowTransition = parsedPayload.tvRowTransition
             tvFullBackdropEnabled = parsedPayload.tvFullBackdropEnabled
+            adaptiveFullBackdropEnabled = parsedPayload.adaptiveFullBackdropEnabled
+            adaptiveDockedPickerEnabled = parsedPayload.adaptiveDockedPickerEnabled
             tvAmbientBackgroundEnabled = parsedPayload.tvAmbientBackgroundEnabled
             tvTwoRowsEnabled = parsedPayload.tvTwoRowsEnabled
             randomPlayEnabled = parsedPayload.randomPlayEnabled
@@ -1988,6 +2077,7 @@ object HomeCatalogSettingsRepository {
             // what the user saved for that mode, and the preview itself gates on the mode.
             hoverPreviewBasicEnabled = hoverPreviewBasicEnabled,
             hoverPreviewAdaptiveEnabled = hoverPreviewAdaptiveEnabled,
+            hoverPreviewTrailerEnabled = hoverPreviewTrailerEnabled,
             catalogSeeMoreEnabled = catalogSeeMoreEnabled,
             catalogRowNumbersEnabled = catalogRowNumbersEnabled,
             collectionFocusGifsEnabled = collectionFocusGifsEnabled,
@@ -1999,6 +2089,8 @@ object HomeCatalogSettingsRepository {
             tvRowDotsAnchor = tvRowDotsAnchor,
             tvRowTransition = tvRowTransition,
             tvFullBackdropEnabled = tvFullBackdropEnabled,
+            adaptiveFullBackdropEnabled = adaptiveFullBackdropEnabled,
+            adaptiveDockedPickerEnabled = adaptiveDockedPickerEnabled,
             tvAmbientBackgroundEnabled = tvAmbientBackgroundEnabled,
             tvTwoRowsEnabled = tvTwoRowsEnabled,
             randomPlayEnabled = randomPlayEnabled,
@@ -2111,6 +2203,7 @@ object HomeCatalogSettingsRepository {
                     snapScrollingEnabled = snapScrollingEnabled,
                     hoverPreviewBasicEnabled = hoverPreviewBasicEnabled,
                     hoverPreviewAdaptiveEnabled = hoverPreviewAdaptiveEnabled,
+                    hoverPreviewTrailerEnabled = hoverPreviewTrailerEnabled,
                     catalogSeeMoreEnabled = catalogSeeMoreEnabled,
                     catalogRowNumbersEnabled = catalogRowNumbersEnabled,
                     collectionFocusGifsEnabled = collectionFocusGifsEnabled,
@@ -2118,6 +2211,8 @@ object HomeCatalogSettingsRepository {
             catalogProviderTagEnabled = catalogProviderTagEnabled,
                     tvRowDotsEnabled = tvRowDotsEnabled,
                     tvFullBackdropEnabled = tvFullBackdropEnabled,
+                    adaptiveFullBackdropEnabled = adaptiveFullBackdropEnabled,
+                    adaptiveDockedPickerEnabled = adaptiveDockedPickerEnabled,
                     tvAmbientBackgroundEnabled = tvAmbientBackgroundEnabled,
                     tvTwoRowsEnabled = tvTwoRowsEnabled,
                     tvRowDotsAnchor = tvRowDotsAnchor,

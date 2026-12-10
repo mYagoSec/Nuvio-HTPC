@@ -225,6 +225,8 @@ internal expect object PlayerSettingsStorage {
     fun saveSkipMovieCreditsToPostCredits(enabled: Boolean)
     fun loadSkipAutoAcceptOutros(): Boolean?
     fun saveSkipAutoAcceptOutros(enabled: Boolean)
+    fun loadSkipAutoAcceptDelaySeconds(): Int?
+    fun saveSkipAutoAcceptDelaySeconds(seconds: Int)
     fun loadStripSdhSubtitles(): Boolean?
     fun saveStripSdhSubtitles(enabled: Boolean)
     fun loadAutomaticSubtitleSyncEnabled(): Boolean?

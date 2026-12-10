@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Wydajność</string>
     <string name="usenet_cache_nzb">Zachowuj pliki NZB</string>
     <string name="usenet_cache_nzb_description">Ponowne otwarcie wydania nie pobiera jego NZB z indeksera jeszcze raz.</string>
+    <string name="usenet_check_failover">Sprawdzaj wydania z wyprzedzeniem przy przełączaniu</string>
+    <string name="usenet_check_failover_description">Gdy wydanie się nie otwiera, kilka kolejnych jest sprawdzanych naraz, a uszkodzone są pomijane. Szybciej, ale każde sprawdzenie pobiera NZB z indeksera.</string>
     <string name="usenet_dialog_provider">Dostawca Usenet</string>
     <string name="usenet_dialog_indexer">Indekser Newznab</string>
     <string name="usenet_delete">Usuń</string>

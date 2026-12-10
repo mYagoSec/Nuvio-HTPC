@@ -1399,6 +1399,10 @@
     <string name="settings_debrid_disconnect_provider">中斷連接 %1$s</string>
     <string name="settings_debrid_disconnect">中斷連接</string>
     <string name="settings_debrid_device_auth_connected">%1$s 已在此裝置上連接。</string>
+    <string name="debrid_key_rejected_toast">%1$s 不再接受已儲存的金鑰。請在設定中重新連接。</string>
+    <string name="settings_debrid_key_rejected">金鑰被拒絕</string>
+    <string name="settings_debrid_device_auth_rejected">%1$s 不再接受此連接，通常是因為 API 金鑰已在 %1$s 網站上重設。重新連接即可修復。</string>
+    <string name="settings_debrid_reconnect">重新連接</string>
     <string name="settings_debrid_device_auth_starting">正在開始安全登入...</string>
     <string name="settings_debrid_device_auth_instructions">開啟連結並輸入此代碼以核准 Nuvio。</string>
     <string name="settings_debrid_device_auth_code_copied">已複製代碼。</string>
@@ -2188,6 +2192,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">也自動略過來自社群與 API 時間資料的片頭與前情提要，其準確度因來源而異。</string>
     <string name="settings_playback_skip_auto_accept_outros">也自動略過片尾</string>
     <string name="settings_playback_skip_auto_accept_outros_description">片尾與結尾與片頭一樣，依相同來源略過。若片尾之後沒有內容，略過它會結束該集並接續下一個，就像按下按鈕一樣。</string>
+    <string name="settings_playback_skip_auto_accept_delay">自動略過延遲</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">自動略過前略過按鈕在畫面上停留的時間。在這段時間內關閉按鈕即可取消略過。</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d 秒</string>
     <string name="settings_playback_source_scope">自動播放來源範圍</string>
     <string name="settings_playback_source_scope_all_addons">所有已安裝的附加元件</string>
     <string name="settings_playback_source_scope_all_addons_description">自動播放僅考慮來自已安裝附加元件的串流。</string>
@@ -2763,6 +2770,14 @@
     <string name="streams_download_folder_sort_library">媒體庫順序</string>
     <string name="streams_download_season_inspecting">正在從此附加元件尋找相符的集數檔案…</string>
     <string name="streams_download_season_queued">已將 %1$d 集排入 %2$s 的佇列</string>
+    <string name="streams_download_season_toast_title">%1$s · 第 %2$d 季</string>
+    <string name="streams_download_season_progress">正在檢查第 %1$d/%2$d 集是否在同一個發行版本中…</string>
+    <string name="streams_download_season_already_running">此季已在搜尋中，請等待完成。</string>
+    <string name="streams_download_season_queued_of">已將 %2$d 集中的 %1$d 集加入 %3$s 的佇列。</string>
+    <string name="streams_download_season_all_present">此季的所有集數都已在佇列或媒體庫中。</string>
+    <string name="streams_download_season_single_release">此列是單集發行版本，因此沒有找到其他集數。其餘集數請選擇季合集的列。</string>
+    <string name="streams_download_season_not_found">此發行版本中找不到：%1$s。</string>
+    <string name="streams_download_season_already_have">已在佇列或媒體庫中：%1$s。</string>
     <string name="streams_download_season_no_files">此合集中找不到任何集數檔案。</string>
     <string name="streams_download_season_not_cached">此合集未在你的 debrid 服務上快取。</string>
     <string name="streams_download_season_missing_provider">整季下載需要 TorBox 或 Premiumize，並啟用連結解析。</string>
@@ -2770,6 +2785,7 @@
     <string name="streams_download_season_failed">無法開啟整季合集。</string>
     <string name="streams_download_season_failed_reason">無法開啟整季合集：%1$s</string>
     <string name="streams_inspect_source">檢視內容</string>
+    <string name="streams_inspect_needs_link_resolving">請在「設定 &gt; Debrid」中開啟「%1$s」以查看此來源的檔案。</string>
     <string name="streams_download_pack_title">整季合集</string>
     <string name="streams_download_pack_inspecting">正在你的 debrid 服務上開啟此合集…</string>
     <string name="streams_download_season_pack_fallback">無法讀取合集內容，改為逐集搜尋…</string>
@@ -3482,6 +3498,7 @@
     <string name="plugins_error_enter_valid_url">請輸入有效的外掛 URL。</string>
     <string name="plugins_error_install_failed">無法安裝外掛儲存庫</string>
     <string name="plugins_error_provider_not_found">找不到提供者</string>
+    <string name="plugins_error_repo_needs_https">外掛程式庫需要使用 HTTPS。一般 HTTP 只能在家用網路中使用。</string>
     <string name="plugins_error_refresh_failed">無法重新整理儲存庫</string>
     <string name="plugins_error_unavailable_build">此版本不支援外掛。</string>
     <string name="plugins_group_by_repo_desc">在串流中，每個儲存庫顯示一個提供者，而非每個來源一個。</string>
@@ -3795,6 +3812,7 @@
     <string name="settings_home_display_mode_adaptive_description">隨著內容切換，裁切主視覺背景圖，讓焦點保持在畫面內。</string>
     <string name="settings_home_display_mode_basic">基本</string>
     <string name="settings_home_display_mode_basic_description">靜態主視覺背景圖，不含額外效果。</string>
+    <string name="settings_home_display_mode_needs_hero">需要主視覺區段：在下方開啟「顯示主視覺區段」即可變更。主視覺關閉時，電視模式會以基本模式顯示。</string>
     <string name="settings_home_display_mode_tv">電視模式</string>
     <string name="settings_home_display_mode_tv_description">Nuvio HTPC 精美、沉浸式的逐列版面。</string>
     <string name="settings_home_hero_badge_count">主視覺徽章數量</string>
@@ -3805,6 +3823,12 @@
     <string name="settings_home_hero_badge_position_bottom">背景圖底部</string>
     <string name="settings_home_hero_badge_position_top_horizontal">右上方橫向</string>
     <string name="settings_home_hero_badge_position_top_vertical">右上方直向</string>
+    <string name="settings_home_hero_badge_position_top_center">頂部置中</string>
+    <string name="settings_home_adaptive_source_picker">來源選擇器</string>
+    <string name="settings_home_adaptive_source_picker_hero">在主視覺區</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">在詳細資訊旁的背景區域中開啟，大小隨主視覺區高度變化。</string>
+    <string name="settings_home_adaptive_source_picker_popup">彈出視窗</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">以視窗形式在畫面上方開啟。</string>
     <string name="settings_home_hero_badge_size">主視覺徽章大小</string>
     <string name="settings_home_hero_badge_size_description">調整徽章大小。</string>
     <string name="settings_home_hero_height">主視覺高度</string>
@@ -3832,6 +3856,7 @@
     <string name="settings_hero_backdrop_crossfade_off">關閉</string>
     <string name="settings_home_tv_full_backdrop">全螢幕背景圖</string>
     <string name="settings_home_tv_full_backdrop_description">背景圖佔滿整個畫面，而不是在海報上方淡出。</string>
+    <string name="settings_home_adaptive_full_backdrop_description">背景填滿整個視窗，各列直接疊在畫面上，而不是位於其下方。</string>
     <string name="settings_home_tv_ambient_background">氛圍背景</string>
     <string name="settings_home_tv_ambient_background_description">以模糊的背景圖色彩為畫面著色，取代純黑色。</string>
     <string name="settings_home_tv_two_rows">兩列</string>
@@ -3845,6 +3870,8 @@
     <string name="settings_home_see_more_arrows_description">以開啟目錄圖示取代無限捲動。</string>
     <string name="settings_home_hover_preview">懸停預覽</string>
     <string name="settings_home_hover_preview_description">將指標停在海報上，會開啟含背景圖、簡介與快速操作的卡片。各顯示模式分別記憶。</string>
+    <string name="settings_home_hover_preview_trailer">在懸停預覽中播放預告片</string>
+    <string name="settings_home_hover_preview_trailer_description">卡片開啟後，圖片區域會播放該作品的預告片，音效依預告片設定。僅限 Basic。</string>
     <string name="settings_home_smooth_scrolling">平滑捲動</string>
     <string name="settings_home_smooth_scrolling_description">在基本與自適應模式下平滑捲動滑鼠滾輪。</string>
     <string name="settings_home_wheel_scrolling">滑鼠滾輪</string>
@@ -4096,7 +4123,7 @@
     <string name="iptv_settings_section_playback">播放</string>
     <string name="iptv_settings_intro">Nuvio 不含任何頻道。請新增你的 IPTV 提供者給你的資訊。</string>
     <string name="iptv_settings_add_playlist">新增播放清單</string>
-    <string name="iptv_settings_add_playlist_description">Xtream Codes 登入資訊、Stalker 入口網站或 M3U 連結。</string>
+    <string name="iptv_settings_add_playlist_description">Xtream Codes 登入資訊、Stalker 入口網站、M3U 連結或附加元件提供的頻道清單。</string>
     <string name="iptv_settings_refresh_interval">重新整理頻道與節目表</string>
     <string name="iptv_settings_refresh_interval_description">重新下載頻道清單與節目表的頻率。兩者在重新啟動後都會保留。</string>
     <string name="iptv_settings_refresh_every_launch">每次啟動</string>
@@ -4111,6 +4138,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3U 連結</string>
     <string name="iptv_playlist_type_stalker">Stalker 入口網站</string>
+    <string name="iptv_playlist_type_addon">附加元件</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d 個頻道</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · 尚未載入</string>
     <string name="iptv_playlist_summary_loading">%1$s · 更新中…</string>
@@ -4142,6 +4170,13 @@
     <string name="iptv_playlist_missing_fields">請填寫伺服器、使用者名稱與密碼。</string>
     <string name="iptv_playlist_missing_url">請輸入播放清單網址。</string>
     <string name="iptv_playlist_missing_stalker">請輸入入口網站網址與 MAC，例如 00:1A:79:12:34:56。</string>
+    <string name="iptv_playlist_missing_addon">請從已安裝的附加元件選擇頻道清單。</string>
+    <string name="iptv_playlist_addon_catalog">頻道清單</string>
+    <string name="iptv_playlist_addon_catalog_description">選擇已安裝附加元件提供的直播電視頻道清單。</string>
+    <string name="iptv_playlist_addon_all_lists">全部清單</string>
+    <string name="iptv_playlist_addon_empty">沒有已安裝的附加元件提供直播電視頻道清單。請先在附加元件中安裝一個（例如 Pengu Play 或 CNCVerse Bridge）。</string>
+    <string name="iptv_playlist_addon_missing">%1$s（附加元件未安裝或已關閉）</string>
+    <string name="iptv_link_failed">%1$s：附加元件沒有傳回可播放的串流。</string>
     <string name="iptv_test_ok_channels">已連線。找到 %1$d 個頻道。</string>
     <string name="iptv_test_ok_account">已連線。帳號 %1$s，最多 %2$d 個連線。</string>
     <string name="iptv_test_ok_account_expires">已連線。帳號 %1$s，最多 %2$d 個連線，到期日 %3$s。</string>
@@ -4172,6 +4207,18 @@
     <string name="iptv_proxy_password">Proxy 密碼</string>
     <string name="iptv_channel_picker_filter">篩選頻道</string>
     <string name="iptv_category_other">其他</string>
+    <string name="iptv_hide_channel">隱藏此頻道</string>
+    <string name="iptv_hide_group">隱藏群組「%1$s」</string>
+    <string name="iptv_hidden_title">已隱藏的群組與頻道</string>
+    <string name="iptv_hidden_description">在整個直播電視中隱藏 Adult、XXX 等群組以及單一頻道：清單、檢視、節目表、搜尋與轉台都不再出現。適用於所有類型的播放清單；重新整理後仍保持隱藏。</string>
+    <string name="iptv_hidden_summary">目前已隱藏：%1$d 個群組，%2$d 個頻道。</string>
+    <string name="iptv_hidden_filter">尋找群組</string>
+    <string name="iptv_hidden_groups">群組（關閉即隱藏）</string>
+    <string name="iptv_hidden_channels">已隱藏的頻道（開啟即恢復顯示）</string>
+    <string name="iptv_hidden_group_channels">%1$d 個頻道</string>
+    <string name="iptv_hidden_group_gone">已不在播放清單中</string>
+    <string name="iptv_hidden_loading">正在載入頻道清單…</string>
+    <string name="iptv_hidden_playlist">播放清單</string>
     <string name="iptv_category_favourites">我的最愛</string>
     <string name="iptv_category_recent">最近觀看</string>
     <string name="iptv_category_all">所有頻道</string>
@@ -4179,7 +4226,7 @@
     <string name="iptv_tab_loading">正在載入頻道…</string>
     <string name="iptv_tab_retry">再試一次</string>
     <string name="iptv_tab_open_settings">直播電視設定</string>
-    <string name="iptv_tab_empty_no_playlist">尚無直播電視播放清單。請到直播電視設定新增：Xtream Codes 登入資訊、Stalker 入口網站或 M3U 連結。</string>
+    <string name="iptv_tab_empty_no_playlist">尚無直播電視播放清單。請到直播電視設定新增：Xtream Codes 登入資訊、Stalker 入口網站、M3U 連結或附加元件提供的頻道清單。</string>
     <string name="iptv_tab_refresh">重新整理頻道與節目表</string>
     <string name="iptv_tab_next">接下來 %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">加入我的最愛</string>
@@ -4189,6 +4236,8 @@
     <string name="iptv_tab_empty_filter">沒有符合該名稱的頻道。</string>
     <string name="iptv_settings_rewind">倒轉緩衝</string>
     <string name="iptv_settings_rewind_description">直播頻道可倒轉的時間長度。較長的緩衝會存放在磁碟上，每分鐘約 90 MB，並在停止播放時清除。</string>
+    <string name="iptv_settings_direct_hls">直接播放頻道</string>
+    <string name="iptv_settings_direct_hls_description">以貼上連結相同的方式，直接從提供者的位址播放 HLS 頻道，而不經過 Nuvio 的本機副本。如果某個頻道在 Nuvio 中卡住或跳動，在其他地方卻播放順暢，可以試試。Pluto TV 等拼接頻道的廣告插播處可能會跳動，重複的字幕也不再移除。</string>
     <string name="iptv_settings_rewind_standard">數分鐘</string>
     <string name="iptv_settings_rewind_minutes">%1$d 分鐘</string>
     <string name="iptv_tab_show_guide">顯示節目表</string>
@@ -4997,6 +5046,7 @@
     <string name="library_pvr_no_sources_met_the_score_threshold">沒有來源達到分數門檻</string>
     <string name="library_pvr_source_exceeds_the_configured_size_limit">來源超過所設定的大小上限</string>
     <string name="library_pvr_debrid_resolve_failed">Debrid 解析失敗</string>
+    <string name="library_pvr_usenet_open_failed">無法開啟 Usenet 發行版本</string>
     <string name="library_pvr_no_downloadable_source">沒有可下載的來源</string>
     <string name="library_pvr_no_untried_downloadable_sources_remain">沒有尚未嘗試的可下載來源</string>
     <string name="library_pvr_nuvio_closed_before_this_download_started">此下載開始前 Nuvio 已關閉</string>
@@ -5311,4 +5361,21 @@
     <string name="settings_stream_scoring_apply_what_plays">決定播放內容</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">「最高分數」讓此設定檔為播放與下一集挑選串流。與「播放 &gt; 播放內容」中的挑選方式是同一個選項。</string>
     <string name="settings_what_plays_local_position">第 %1$d 個，共 %2$d 個</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">閒置時播放預告片</string>
+    <string name="settings_showcase_enable_description">閒置超過下方設定的時間後，Nuvio 會改為全螢幕播放預告片，而不是調暗畫面，適合一直開著的電視。按任意鍵或移動滑鼠即可結束；按 OK 開啟該作品。</string>
+    <string name="settings_showcase_idle_time">Showcase 前的閒置時間</string>
+    <string name="settings_showcase_idle_time_description">瀏覽時 Nuvio 在沒有任何操作下等待多久。播放器開啟時不會啟動。</string>
+    <string name="settings_showcase_source">預告片來源</string>
+    <string name="settings_showcase_source_description">熱門電影與影集，或你首頁上的其中一列。</string>
+    <string name="settings_showcase_source_trending">熱門</string>
+    <string name="settings_showcase_sound">預告片聲音</string>
+    <string name="settings_showcase_sound_description">關閉時預告片會靜音播放。</string>
+    <string name="settings_showcase_start">立即開始 Showcase</string>
+    <string name="settings_showcase_start_description">持續播放預告片，直到你按下按鍵或移動滑鼠。也可以從系統匣選單開始。</string>
+    <string name="settings_showcase_start_action">開始</string>
+    <string name="showcase_hint">OK 開啟作品 · 其他按鍵結束</string>
+    <string name="showcase_no_trailers">Showcase 已結束：沒有可播放的預告片</string>
+    <string name="shortcut_app_start_showcase">開始 Showcase</string>
+    <string name="tray_start_showcase">開始 Showcase</string>
 </resources>

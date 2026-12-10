@@ -108,6 +108,7 @@ import com.nuvio.app.features.player.localizedLabel
 import com.nuvio.app.features.player.IosTargetPrimaries
 import com.nuvio.app.features.player.IosTargetTransfer
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.player.SKIP_AUTO_ACCEPT_MAX_DELAY_SECONDS
 import com.nuvio.app.features.player.SEEK_STEP_SECONDS_RANGE
 import com.nuvio.app.features.player.STREAM_AUTO_PLAY_TIMEOUT_VALUES
 import com.nuvio.app.features.player.STREAM_FAILOVER_TIMEOUT_VALUES
@@ -2865,6 +2866,28 @@ private fun PlaybackSettingsSection(
                             SettingsScrollAnchor.searchKey("skip-auto-accept-outros"),
                         ),
                         onCheckedChange = PlayerSettingsRepository::setSkipAutoAcceptOutros,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    val skipDelayOff = stringResource(Res.string.compose_action_off)
+                    val skipDelaySeconds = autoPlayPlayerSettings.skipAutoAcceptDelaySeconds
+                    val skipDelayFormat = stringResource(Res.string.settings_playback_skip_auto_accept_delay_value)
+                    val skipDelayText: (Int) -> String = { seconds ->
+                        if (seconds <= 0) skipDelayOff else skipDelayFormat.replace("%1\$d", seconds.toString())
+                    }
+                    SettingsSliderRow(
+                        title = stringResource(Res.string.settings_playback_skip_auto_accept_delay),
+                        description = stringResource(Res.string.settings_playback_skip_auto_accept_delay_description),
+                        value = skipDelaySeconds,
+                        valueText = skipDelayText(skipDelaySeconds),
+                        valueTextForValue = skipDelayText,
+                        valueRange = 0..SKIP_AUTO_ACCEPT_MAX_DELAY_SECONDS,
+                        step = 1,
+                        enabled = autoPlayPlayerSettings.skipIntroEnabled,
+                        isTablet = isTablet,
+                        modifier = Modifier.settingsScrollAnchor(
+                            SettingsScrollAnchor.searchKey("skip-auto-accept-delay"),
+                        ),
+                        onValueChange = PlayerSettingsRepository::setSkipAutoAcceptDelaySeconds,
                     )
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(

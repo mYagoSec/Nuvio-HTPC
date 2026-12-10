@@ -1398,6 +1398,10 @@
     <string name="settings_debrid_disconnect_provider">Disconnect %1$s</string>
     <string name="settings_debrid_disconnect">Disconnect</string>
     <string name="settings_debrid_device_auth_connected">%1$s is connected on this device.</string>
+    <string name="debrid_key_rejected_toast">%1$s no longer accepts the saved key. Reconnect it in Settings.</string>
+    <string name="settings_debrid_key_rejected">Key rejected</string>
+    <string name="settings_debrid_device_auth_rejected">%1$s no longer accepts this connection, usually because the API key was reset on the %1$s site. Reconnect to fix it.</string>
+    <string name="settings_debrid_reconnect">Reconnect</string>
     <string name="settings_debrid_device_auth_starting">Starting secure sign-in...</string>
     <string name="settings_debrid_device_auth_instructions">Open the link and enter this code to approve Nuvio.</string>
     <string name="settings_debrid_device_auth_code_copied">Code copied.</string>
@@ -2189,6 +2193,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Also auto-skip intros and recaps from community and API timings, whose accuracy varies by source.</string>
     <string name="settings_playback_skip_auto_accept_outros">Auto-skip outros too</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Outros and endings are skipped like intros, from the same sources. When nothing follows the outro, skipping it ends the episode and moves on, as pressing the button would.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Auto-skip delay</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">How long the skip button stays on screen before an auto-skip happens. Dismissing the button in that time cancels the skip.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_source_scope">Auto-play Source Scope</string>
     <string name="settings_playback_source_scope_all_addons">All installed addons</string>
     <string name="settings_playback_source_scope_all_addons_description">Auto-play only considers streams coming from your installed addons.</string>
@@ -2764,6 +2771,14 @@
     <string name="streams_download_folder_sort_library">Library order</string>
     <string name="streams_download_season_inspecting">Finding matching episode files from this addon…</string>
     <string name="streams_download_season_queued">Queued %1$d episodes to %2$s</string>
+    <string name="streams_download_season_toast_title">%1$s · Season %2$d</string>
+    <string name="streams_download_season_progress">Checking episode %1$d of %2$d for the same release…</string>
+    <string name="streams_download_season_already_running">This season is already being searched. Wait for it to finish.</string>
+    <string name="streams_download_season_queued_of">Queued %1$d of %2$d episodes to %3$s.</string>
+    <string name="streams_download_season_all_present">Every episode of this season is already queued or in the library.</string>
+    <string name="streams_download_season_single_release">This row is a single-episode release, so no other episodes came from it. Pick a season pack row for the rest.</string>
+    <string name="streams_download_season_not_found">Not found in this release: %1$s.</string>
+    <string name="streams_download_season_already_have">Already queued or in the library: %1$s.</string>
     <string name="streams_download_season_no_files">No episode files were found in this pack.</string>
     <string name="streams_download_season_not_cached">This pack is not cached on your debrid service.</string>
     <string name="streams_download_season_missing_provider">Season downloads need TorBox or Premiumize with link resolving enabled.</string>
@@ -2771,6 +2786,7 @@
     <string name="streams_download_season_failed">Couldn&apos;t open the season pack.</string>
     <string name="streams_download_season_failed_reason">Couldn&apos;t open the season pack: %1$s</string>
     <string name="streams_inspect_source">Inspect contents</string>
+    <string name="streams_inspect_needs_link_resolving">Turn on “%1$s” in Settings &gt; Debrid to see the files in this source.</string>
     <string name="streams_download_pack_title">Season pack</string>
     <string name="streams_download_pack_inspecting">Opening this pack on your debrid service…</string>
     <string name="streams_download_season_pack_fallback">Couldn't read the pack contents - searching for each episode instead…</string>
@@ -3512,6 +3528,7 @@
     <string name="plugins_error_enter_valid_url">Enter a valid plugin URL.</string>
     <string name="plugins_error_install_failed">Unable to install plugin repository</string>
     <string name="plugins_error_provider_not_found">Provider not found</string>
+    <string name="plugins_error_repo_needs_https">Plugin repositories need HTTPS. Plain HTTP works only on your home network.</string>
     <string name="plugins_error_refresh_failed">Unable to refresh repository</string>
     <string name="plugins_error_unavailable_build">Plugins are not available in this build.</string>
     <string name="plugins_group_by_repo_desc">In Streams, show one provider per repository instead of one per source.</string>
@@ -3833,6 +3850,7 @@
     <string name="settings_home_display_mode_adaptive_description">Crops the hero backdrop to keep the focal point in view as it changes.</string>
     <string name="settings_home_display_mode_basic">Basic</string>
     <string name="settings_home_display_mode_basic_description">Static hero backdrop with no extra effects.</string>
+    <string name="settings_home_display_mode_needs_hero">Needs the hero section: turn on Show Hero Section below to change it. While the hero is off, TV Mode is shown as Basic.</string>
     <string name="settings_home_display_mode_tv">TV Mode</string>
     <string name="settings_home_display_mode_tv_description">Nuvio HTPC's beautiful, immersive, row-by-row layout.</string>
     <string name="settings_home_hero_badge_count">Hero badge count</string>
@@ -3843,6 +3861,12 @@
     <string name="settings_home_hero_badge_position_bottom">Bottom of backdrop</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Top right horizontal</string>
     <string name="settings_home_hero_badge_position_top_vertical">Top right vertical</string>
+    <string name="settings_home_hero_badge_position_top_center">Top centre</string>
+    <string name="settings_home_adaptive_source_picker">Source picker</string>
+    <string name="settings_home_adaptive_source_picker_hero">In the hero</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Opens in the backdrop area beside the details, sized to the hero.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Pop-up</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Opens as a window over the screen.</string>
     <string name="settings_home_hero_badge_size">Hero badge size</string>
     <string name="settings_home_hero_badge_size_description">Modify badge sizes.</string>
     <string name="settings_home_hero_height">Hero height</string>
@@ -3870,6 +3894,7 @@
     <string name="settings_hero_backdrop_crossfade_off">Off</string>
     <string name="settings_home_tv_full_backdrop">Full backdrop</string>
     <string name="settings_home_tv_full_backdrop_description">Backdrop becomes full screen rather than fading above posters.</string>
+    <string name="settings_home_adaptive_full_backdrop_description">Backdrop fills the whole window and the rows sit on the picture instead of below it.</string>
     <string name="settings_home_tv_ambient_background">Ambient background</string>
     <string name="settings_home_tv_ambient_background_description">Tints the screen with a blurred wash of the backdrop instead of black.</string>
     <string name="settings_home_tv_two_rows">Two rows</string>
@@ -3883,6 +3908,8 @@
     <string name="settings_home_see_more_arrows_description">Open catalog icon rather than infinite scroll.</string>
     <string name="settings_home_hover_preview">Hover preview</string>
     <string name="settings_home_hover_preview_description">Rest the pointer on a poster to open a card with its backdrop, description and quick actions. Remembered separately for each display mode.</string>
+    <string name="settings_home_hover_preview_trailer">Play trailer in hover preview</string>
+    <string name="settings_home_hover_preview_trailer_description">Once the card is open, its picture plays the title’s trailer, with the sound you set for trailers. Basic only.</string>
     <string name="settings_home_smooth_scrolling">Smooth scrolling</string>
     <string name="settings_home_smooth_scrolling_description">Smooth mouse-wheel scrolling in Basic and Adaptive modes.</string>
     <string name="settings_home_wheel_scrolling">Mouse wheel</string>
@@ -4139,7 +4166,7 @@
     <string name="iptv_settings_section_playback">Playback</string>
     <string name="iptv_settings_intro">Nuvio doesn't include any channels. Add the details your IPTV provider gave you.</string>
     <string name="iptv_settings_add_playlist">Add playlist</string>
-    <string name="iptv_settings_add_playlist_description">An Xtream Codes login, a Stalker portal or an M3U link.</string>
+    <string name="iptv_settings_add_playlist_description">An Xtream Codes login, a Stalker portal, an M3U link or a channel list from an add-on.</string>
     <string name="iptv_settings_refresh_interval">Refresh channels and guide</string>
     <string name="iptv_settings_refresh_interval_description">How often to download the channel list and programme guide again. Both are kept between launches.</string>
     <string name="iptv_settings_refresh_every_launch">Every launch</string>
@@ -4154,6 +4181,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3U link</string>
     <string name="iptv_playlist_type_stalker">Stalker portal</string>
+    <string name="iptv_playlist_type_addon">Add-on</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d channels</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · not loaded yet</string>
     <string name="iptv_playlist_summary_loading">%1$s · updating…</string>
@@ -4185,6 +4213,13 @@
     <string name="iptv_playlist_missing_fields">Fill in the server, username and password.</string>
     <string name="iptv_playlist_missing_url">Enter the playlist URL.</string>
     <string name="iptv_playlist_missing_stalker">Enter the portal URL and a MAC such as 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Pick a channel list from an installed add-on.</string>
+    <string name="iptv_playlist_addon_catalog">Channel list</string>
+    <string name="iptv_playlist_addon_catalog_description">Pick a Live TV channel list offered by an installed add-on.</string>
+    <string name="iptv_playlist_addon_all_lists">All lists</string>
+    <string name="iptv_playlist_addon_empty">No installed add-ons offer Live TV channel lists. Install one in Add-ons first (for example Pengu Play or CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (add-on not installed or turned off)</string>
+    <string name="iptv_link_failed">%1$s: the add-on gave no playable stream.</string>
     <string name="iptv_test_ok_channels">Connected. %1$d channels found.</string>
     <string name="iptv_test_ok_account">Connected. Account %1$s, up to %2$d connections.</string>
     <string name="iptv_test_ok_account_expires">Connected. Account %1$s, up to %2$d connections, expires %3$s.</string>
@@ -4215,6 +4250,18 @@
     <string name="iptv_proxy_password">Proxy password</string>
     <string name="iptv_channel_picker_filter">Filter channels</string>
     <string name="iptv_category_other">Other</string>
+    <string name="iptv_hide_channel">Hide this channel</string>
+    <string name="iptv_hide_group">Hide the group “%1$s”</string>
+    <string name="iptv_hidden_title">Hidden groups and channels</string>
+    <string name="iptv_hidden_description">Hide groups such as Adult or XXX, and single channels, from all of Live TV: the lists, the stages, the guide, search and channel up and down. Works for every playlist type; a refresh keeps them hidden.</string>
+    <string name="iptv_hidden_summary">Hidden now: %1$d groups, %2$d channels.</string>
+    <string name="iptv_hidden_filter">Find a group</string>
+    <string name="iptv_hidden_groups">Groups (switch off to hide)</string>
+    <string name="iptv_hidden_channels">Hidden channels (switch on to show again)</string>
+    <string name="iptv_hidden_group_channels">%1$d channels</string>
+    <string name="iptv_hidden_group_gone">No longer in the playlist</string>
+    <string name="iptv_hidden_loading">Loading the channel list…</string>
+    <string name="iptv_hidden_playlist">Playlist</string>
     <string name="iptv_category_favourites">Favourites</string>
     <string name="iptv_category_recent">Recently watched</string>
     <string name="iptv_category_all">All channels</string>
@@ -4222,7 +4269,7 @@
     <string name="iptv_tab_loading">Loading channels…</string>
     <string name="iptv_tab_retry">Try again</string>
     <string name="iptv_tab_open_settings">Live TV settings</string>
-    <string name="iptv_tab_empty_no_playlist">No Live TV playlist yet. Add one in Live TV settings: an Xtream Codes login, a Stalker portal or an M3U link.</string>
+    <string name="iptv_tab_empty_no_playlist">No Live TV playlist yet. Add one in Live TV settings: an Xtream Codes login, a Stalker portal, an M3U link or a channel list from an add-on.</string>
     <string name="iptv_tab_refresh">Refresh channels and guide</string>
     <string name="iptv_tab_next">Next %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Add to favourites</string>
@@ -4232,6 +4279,8 @@
     <string name="iptv_tab_empty_filter">No channels match that name.</string>
     <string name="iptv_settings_rewind">Rewind buffer</string>
     <string name="iptv_settings_rewind_description">How far back you can rewind a live channel. Longer buffers are kept on disk, about 90 MB per minute, and cleared when playback stops.</string>
+    <string name="iptv_settings_direct_hls">Play channels directly</string>
+    <string name="iptv_settings_direct_hls_description">Plays HLS channels from the provider's own address, as pasting the link does, instead of through Nuvio's local copy. Try it if a channel freezes or jumps in Nuvio but plays smoothly elsewhere. Ad breaks on joined-up channels such as Pluto TV can then jump, and repeated subtitles are no longer removed.</string>
     <string name="iptv_settings_rewind_standard">A few minutes</string>
     <string name="iptv_settings_rewind_minutes">%1$d minutes</string>
     <string name="iptv_tab_show_guide">Show the programme guide</string>
@@ -5040,6 +5089,7 @@
     <string name="library_pvr_no_sources_met_the_score_threshold">No sources met the score threshold</string>
     <string name="library_pvr_source_exceeds_the_configured_size_limit">Source exceeds the configured size limit</string>
     <string name="library_pvr_debrid_resolve_failed">Debrid resolve failed</string>
+    <string name="library_pvr_usenet_open_failed">Usenet release could not be opened</string>
     <string name="library_pvr_no_downloadable_source">No downloadable source</string>
     <string name="library_pvr_no_untried_downloadable_sources_remain">No untried downloadable sources remain</string>
     <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio closed before this download started</string>
@@ -5355,4 +5405,21 @@
     <string name="settings_stream_scoring_apply_what_plays">Choosing what plays</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">Best score lets this profile pick the stream for Play and the next episode. The same choice as Pick in Playback &gt; What plays.</string>
     <string name="settings_what_plays_local_position">%1$d of %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Play trailers when idle</string>
+    <string name="settings_showcase_enable_description">After the idle time below, Nuvio plays trailers full screen instead of dimming, for a TV left on. Any key or mouse movement ends it; OK opens the title.</string>
+    <string name="settings_showcase_idle_time">Idle time before Showcase</string>
+    <string name="settings_showcase_idle_time_description">How long Nuvio waits with no input while browsing. Never while the player is open.</string>
+    <string name="settings_showcase_source">Trailers from</string>
+    <string name="settings_showcase_source_description">Trending films and shows, or one of your Home rows.</string>
+    <string name="settings_showcase_source_trending">Trending</string>
+    <string name="settings_showcase_sound">Trailer sound</string>
+    <string name="settings_showcase_sound_description">Off plays the trailers muted.</string>
+    <string name="settings_showcase_start">Start Showcase now</string>
+    <string name="settings_showcase_start_description">Plays trailers until you press a key or move the mouse. Also in the tray menu.</string>
+    <string name="settings_showcase_start_action">Start</string>
+    <string name="showcase_hint">OK opens the title · any other key exits</string>
+    <string name="showcase_no_trailers">Showcase ended: no trailers would play</string>
+    <string name="shortcut_app_start_showcase">Start Showcase</string>
+    <string name="tray_start_showcase">Start Showcase</string>
 </resources>

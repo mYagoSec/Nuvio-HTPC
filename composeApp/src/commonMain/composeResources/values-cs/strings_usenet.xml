@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Propustnost</string>
     <string name="usenet_cache_nzb">Uchovávat soubory NZB</string>
     <string name="usenet_cache_nzb_description">Znovu otevřené vydání nestahuje NZB z indexeru znovu.</string>
+    <string name="usenet_check_failover">Kontrolovat vydání předem při selhání</string>
+    <string name="usenet_check_failover_description">Když vydání nejde otevřít, zkontroluje se najednou několik dalších a nefunkční se přeskočí. Rychlejší, ale každá kontrola stáhne NZB z indexeru.</string>
     <string name="usenet_dialog_provider">Usenet poskytovatel</string>
     <string name="usenet_dialog_indexer">Newznab indexer</string>
     <string name="usenet_delete">Smazat</string>

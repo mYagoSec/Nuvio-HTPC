@@ -1318,6 +1318,10 @@
   <string name="settings_debrid_disconnect_provider">Αποσύνδεση από το %1$s</string>
   <string name="settings_debrid_disconnect">Αποσύνδεση</string>
   <string name="settings_debrid_device_auth_connected">Το %1$s είναι συνδεδεμένο σε αυτή τη συσκευή.</string>
+  <string name="debrid_key_rejected_toast">Το %1$s δεν δέχεται πλέον το αποθηκευμένο κλειδί. Συνδέστε το ξανά στις Ρυθμίσεις.</string>
+  <string name="settings_debrid_key_rejected">Το κλειδί απορρίφθηκε</string>
+  <string name="settings_debrid_device_auth_rejected">Το %1$s δεν δέχεται πλέον αυτή τη σύνδεση, συνήθως επειδή το κλειδί API επαναφέρθηκε στον ιστότοπο του %1$s. Συνδεθείτε ξανά για να διορθωθεί.</string>
+  <string name="settings_debrid_reconnect">Επανασύνδεση</string>
   <string name="settings_debrid_device_auth_starting">Έναρξη ασφαλούς σύνδεσης...</string>
   <string name="settings_debrid_device_auth_instructions">Ανοίξτε τον σύνδεσμο και εισαγάγετε αυτόν τον κωδικό για να εγκρίνετε το Nuvio.</string>
   <string name="settings_debrid_device_auth_code_copied">Ο κωδικός αντιγράφηκε.</string>
@@ -2084,6 +2088,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Αυτόματη παράλειψη εισαγωγών και ανακεφαλαιώσεων και από χρονισμούς της κοινότητας και API, των οποίων η ακρίβεια διαφέρει ανά πηγή.</string>
   <string name="settings_playback_skip_auto_accept_outros">Αυτόματη παράλειψη και τίτλων τέλους</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Οι τίτλοι τέλους παραλείπονται όπως τα intro, από τις ίδιες πηγές. Αν δεν ακολουθεί τίποτα, η παράλειψη τελειώνει το επεισόδιο και συνεχίζει, όπως το κουμπί.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Καθυστέρηση αυτόματης παράλειψης</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Πόσο μένει το κουμπί παράλειψης στην οθόνη πριν γίνει η αυτόματη παράλειψη. Αν το κλείσετε σε αυτό το διάστημα, η παράλειψη ακυρώνεται.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d δ</string>
   <string name="settings_playback_source_scope">Εύρος πηγής</string>
   <string name="settings_playback_source_scope_all_addons">Όλα τα πρόσθετα</string>
   <string name="settings_playback_source_scope_all_addons_description">Εξέταση ροών από όλα τα εγκατεστημένα πρόσθετα.</string>
@@ -2654,6 +2661,14 @@
   <string name="streams_download_folder_sort_library">Σειρά βιβλιοθήκης</string>
   <string name="streams_download_season_inspecting">Εύρεση αντίστοιχων αρχείων επεισοδίων από αυτό το πρόσθετο…</string>
   <string name="streams_download_season_queued">Μπήκαν στην ουρά %1$d επεισόδια προς %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Σεζόν %2$d</string>
+  <string name="streams_download_season_progress">Έλεγχος επεισοδίου %1$d από %2$d για την ίδια έκδοση…</string>
+  <string name="streams_download_season_already_running">Αυτή η σεζόν αναζητείται ήδη. Περιμένετε να ολοκληρωθεί.</string>
+  <string name="streams_download_season_queued_of">Μπήκαν στην ουρά %1$d από %2$d επεισόδια στο %3$s.</string>
+  <string name="streams_download_season_all_present">Όλα τα επεισόδια αυτής της σεζόν είναι ήδη στην ουρά ή στη βιβλιοθήκη.</string>
+  <string name="streams_download_season_single_release">Αυτή η γραμμή είναι έκδοση ενός μόνο επεισοδίου, οπότε δεν προήλθαν άλλα επεισόδια από αυτήν. Επιλέξτε μια γραμμή πακέτου σεζόν για τα υπόλοιπα.</string>
+  <string name="streams_download_season_not_found">Δεν βρέθηκαν σε αυτή την έκδοση: %1$s.</string>
+  <string name="streams_download_season_already_have">Ήδη στην ουρά ή στη βιβλιοθήκη: %1$s.</string>
   <string name="streams_download_season_no_files">Δεν βρέθηκαν αρχεία επεισοδίων σε αυτό το πακέτο.</string>
   <string name="streams_download_season_not_cached">Αυτό το πακέτο δεν είναι αποθηκευμένο στην προσωρινή μνήμη της υπηρεσίας debrid σας.</string>
   <string name="streams_download_season_missing_provider">Οι λήψεις σεζόν απαιτούν TorBox ή Premiumize με ενεργοποιημένη την επίλυση συνδέσμων.</string>
@@ -2661,6 +2676,7 @@
   <string name="streams_download_season_failed">Δεν ήταν δυνατό το άνοιγμα του πακέτου σεζόν.</string>
   <string name="streams_download_season_failed_reason">Δεν ήταν δυνατό το άνοιγμα του πακέτου σεζόν: %1$s</string>
   <string name="streams_inspect_source">Επισκόπηση περιεχομένων</string>
+  <string name="streams_inspect_needs_link_resolving">Ενεργοποιήστε το «%1$s» στις Ρυθμίσεις &gt; Debrid για να δείτε τα αρχεία αυτής της πηγής.</string>
   <string name="streams_download_pack_title">Πακέτο σεζόν</string>
   <string name="streams_download_pack_inspecting">Άνοιγμα αυτού του πακέτου στην υπηρεσία debrid σας…</string>
   <string name="streams_download_season_pack_fallback">Δεν ήταν δυνατή η ανάγνωση των περιεχομένων του πακέτου - γίνεται αναζήτηση για κάθε επεισόδιο ξεχωριστά…</string>
@@ -3372,6 +3388,7 @@
   <string name="plugins_error_enter_valid_url">Εισάγετε ένα έγκυρο URL plugin.</string>
   <string name="plugins_error_install_failed">Αδυναμία εγκατάστασης του αποθετηρίου plugin</string>
   <string name="plugins_error_provider_not_found">Ο πάροχος δεν βρέθηκε</string>
+  <string name="plugins_error_repo_needs_https">Τα αποθετήρια πρόσθετων χρειάζονται HTTPS. Το απλό HTTP λειτουργεί μόνο στο οικιακό σας δίκτυο.</string>
   <string name="plugins_error_refresh_failed">Αδυναμία ανανέωσης του αποθετηρίου</string>
   <string name="plugins_error_unavailable_build">Τα plugins δεν είναι διαθέσιμα σε αυτήν την έκδοση.</string>
   <string name="plugins_group_by_repo_desc">Στις Ροές, εμφάνιση ενός παρόχου ανά αποθετήριο αντί για έναν ανά πηγή.</string>
@@ -3682,6 +3699,7 @@
   <string name="settings_home_display_mode_adaptive_description">Περικόπτει το backdrop του hero ώστε το σημείο εστίασης να παραμένει ορατό καθώς αλλάζει.</string>
   <string name="settings_home_display_mode_basic">Βασική</string>
   <string name="settings_home_display_mode_basic_description">Στατικό backdrop hero χωρίς επιπλέον εφέ.</string>
+  <string name="settings_home_display_mode_needs_hero">Χρειάζεται την ενότητα Hero: ενεργοποιήστε την Εμφάνιση Hero παρακάτω για να την αλλάξετε. Όσο το Hero είναι ανενεργό, η Λειτουργία TV εμφανίζεται ως Βασική.</string>
   <string name="settings_home_display_mode_tv">Λειτουργία TV</string>
   <string name="settings_home_display_mode_tv_description">Η όμορφη, καθηλωτική διάταξη γραμμή προς γραμμή του Nuvio HTPC.</string>
   <string name="settings_home_hero_badge_count">Πλήθος σημάτων hero</string>
@@ -3692,6 +3710,12 @@
   <string name="settings_home_hero_badge_position_bottom">Κάτω μέρος του backdrop</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Πάνω δεξιά οριζόντια</string>
   <string name="settings_home_hero_badge_position_top_vertical">Πάνω δεξιά κάθετα</string>
+  <string name="settings_home_hero_badge_position_top_center">Πάνω στο κέντρο</string>
+  <string name="settings_home_adaptive_source_picker">Επιλογή πηγής</string>
+  <string name="settings_home_adaptive_source_picker_hero">Στο κεντρικό πλαίσιο</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Ανοίγει στην περιοχή φόντου δίπλα στις λεπτομέρειες, στο μέγεθος του πλαισίου.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Αναδυόμενο</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Ανοίγει ως παράθυρο πάνω από την οθόνη.</string>
   <string name="settings_home_hero_badge_size">Μέγεθος σημάτων hero</string>
   <string name="settings_home_hero_badge_size_description">Τροποποίηση μεγέθους σημάτων.</string>
   <string name="settings_home_hero_height">Ύψος hero</string>
@@ -3719,6 +3743,7 @@
   <string name="settings_hero_backdrop_crossfade_off">Ανενεργό</string>
   <string name="settings_home_tv_full_backdrop">Πλήρες backdrop</string>
   <string name="settings_home_tv_full_backdrop_description">Το backdrop γίνεται πλήρους οθόνης αντί να σβήνει πάνω από τις αφίσες.</string>
+  <string name="settings_home_adaptive_full_backdrop_description">Το backdrop γεμίζει όλο το παράθυρο και οι σειρές κάθονται πάνω στην εικόνα αντί από κάτω της.</string>
   <string name="settings_home_tv_ambient_background">Ατμοσφαιρικό φόντο</string>
   <string name="settings_home_tv_ambient_background_description">Χρωματίζει την οθόνη με μια θολή απόχρωση του backdrop αντί για μαύρο.</string>
     <string name="settings_home_tv_two_rows">Δύο σειρές</string>
@@ -3732,6 +3757,8 @@
   <string name="settings_home_see_more_arrows_description">Άνοιγμα εικονιδίου καταλόγου αντί για άπειρη κύλιση.</string>
   <string name="settings_home_hover_preview">Προεπισκόπηση με αιώρηση</string>
   <string name="settings_home_hover_preview_description">Αφήστε τον δείκτη πάνω σε μια αφίσα για να ανοίξει κάρτα με το backdrop, την περιγραφή και γρήγορες ενέργειες. Διατηρείται ξεχωριστά για κάθε λειτουργία εμφάνισης.</string>
+    <string name="settings_home_hover_preview_trailer">Αναπαραγωγή τρέιλερ στην προεπισκόπηση</string>
+    <string name="settings_home_hover_preview_trailer_description">Μόλις ανοίξει η κάρτα, η εικόνα της παίζει το τρέιλερ του τίτλου, με τον ήχο που έχετε ορίσει για τα τρέιλερ. Μόνο στο Basic.</string>
   <string name="settings_home_smooth_scrolling">Ομαλή κύλιση</string>
   <string name="settings_home_smooth_scrolling_description">Ομαλή κύλιση με τον τροχό του ποντικιού στις λειτουργίες Βασική και Προσαρμοστική.</string>
   <string name="settings_home_wheel_scrolling">Ροδέλα ποντικιού</string>
@@ -3983,7 +4010,7 @@
   <string name="iptv_settings_section_playback">Αναπαραγωγή</string>
   <string name="iptv_settings_intro">Το Nuvio δεν περιλαμβάνει κανάλια. Προσθέστε τα στοιχεία που σας έδωσε ο πάροχος IPTV σας.</string>
   <string name="iptv_settings_add_playlist">Προσθήκη λίστας αναπαραγωγής</string>
-  <string name="iptv_settings_add_playlist_description">Σύνδεση Xtream Codes, πύλη Stalker ή σύνδεσμος M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Σύνδεση Xtream Codes, πύλη Stalker, σύνδεσμος M3U ή λίστα καναλιών από πρόσθετο.</string>
   <string name="iptv_settings_refresh_interval">Ανανέωση καναλιών και οδηγού</string>
   <string name="iptv_settings_refresh_interval_description">Κάθε πότε θα γίνεται νέα λήψη της λίστας καναλιών και του οδηγού προγράμματος. Και τα δύο διατηρούνται μεταξύ εκκινήσεων.</string>
   <string name="iptv_settings_refresh_every_launch">Σε κάθε εκκίνηση</string>
@@ -3998,6 +4025,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">Σύνδεσμος M3U</string>
   <string name="iptv_playlist_type_stalker">Πύλη Stalker</string>
+    <string name="iptv_playlist_type_addon">Πρόσθετο</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d κανάλια</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · δεν έχει φορτωθεί ακόμα</string>
   <string name="iptv_playlist_summary_loading">%1$s · γίνεται ενημέρωση…</string>
@@ -4029,6 +4057,13 @@
   <string name="iptv_playlist_missing_fields">Συμπληρώστε τον διακομιστή, το όνομα χρήστη και τον κωδικό πρόσβασης.</string>
   <string name="iptv_playlist_missing_url">Εισαγάγετε το URL της λίστας αναπαραγωγής.</string>
   <string name="iptv_playlist_missing_stalker">Συμπληρώστε το URL της πύλης και μια MAC όπως 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Επιλέξτε μια λίστα καναλιών από ένα εγκατεστημένο πρόσθετο.</string>
+    <string name="iptv_playlist_addon_catalog">Λίστα καναλιών</string>
+    <string name="iptv_playlist_addon_catalog_description">Επιλέξτε μια λίστα καναλιών Live TV που προσφέρει ένα εγκατεστημένο πρόσθετο.</string>
+    <string name="iptv_playlist_addon_all_lists">Όλες οι λίστες</string>
+    <string name="iptv_playlist_addon_empty">Κανένα εγκατεστημένο πρόσθετο δεν προσφέρει λίστες καναλιών Live TV. Εγκαταστήστε πρώτα ένα στα Πρόσθετα (για παράδειγμα Pengu Play ή CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (το πρόσθετο δεν είναι εγκατεστημένο ή είναι απενεργοποιημένο)</string>
+    <string name="iptv_link_failed">%1$s: το πρόσθετο δεν έδωσε ροή που να αναπαράγεται.</string>
   <string name="iptv_test_ok_channels">Η σύνδεση έγινε. Βρέθηκαν %1$d κανάλια.</string>
   <string name="iptv_test_ok_account">Η σύνδεση έγινε. Λογαριασμός %1$s, έως %2$d συνδέσεις.</string>
   <string name="iptv_test_ok_account_expires">Η σύνδεση έγινε. Λογαριασμός %1$s, έως %2$d συνδέσεις, λήγει %3$s.</string>
@@ -4059,6 +4094,18 @@
   <string name="iptv_proxy_password">Κωδικός πρόσβασης διακομιστή μεσολάβησης</string>
   <string name="iptv_channel_picker_filter">Φιλτράρισμα καναλιών</string>
   <string name="iptv_category_other">Άλλα</string>
+  <string name="iptv_hide_channel">Απόκρυψη αυτού του καναλιού</string>
+  <string name="iptv_hide_group">Απόκρυψη της ομάδας «%1$s»</string>
+  <string name="iptv_hidden_title">Κρυφές ομάδες και κανάλια</string>
+  <string name="iptv_hidden_description">Κρύψτε ομάδες όπως Adult ή XXX, καθώς και μεμονωμένα κανάλια, από όλη τη Ζωντανή TV: λίστες, προβολές, οδηγό, αναζήτηση και αλλαγή καναλιού. Ισχύει για κάθε τύπο λίστας· μια ανανέωση τα κρατά κρυφά.</string>
+  <string name="iptv_hidden_summary">Κρυφά τώρα: %1$d ομάδες, %2$d κανάλια.</string>
+  <string name="iptv_hidden_filter">Εύρεση ομάδας</string>
+  <string name="iptv_hidden_groups">Ομάδες (απενεργοποιήστε για απόκρυψη)</string>
+  <string name="iptv_hidden_channels">Κρυφά κανάλια (ενεργοποιήστε για εμφάνιση)</string>
+  <string name="iptv_hidden_group_channels">%1$d κανάλια</string>
+  <string name="iptv_hidden_group_gone">Δεν υπάρχει πλέον στη λίστα</string>
+  <string name="iptv_hidden_loading">Φόρτωση λίστας καναλιών…</string>
+  <string name="iptv_hidden_playlist">Λίστα</string>
   <string name="iptv_category_favourites">Αγαπημένα</string>
   <string name="iptv_category_recent">Πρόσφατα προβληθέντα</string>
   <string name="iptv_category_all">Όλα τα κανάλια</string>
@@ -4066,7 +4113,7 @@
   <string name="iptv_tab_loading">Φόρτωση καναλιών…</string>
   <string name="iptv_tab_retry">Δοκιμάστε ξανά</string>
   <string name="iptv_tab_open_settings">Ρυθμίσεις Live TV</string>
-  <string name="iptv_tab_empty_no_playlist">Δεν υπάρχει ακόμη λίστα Live TV. Προσθέστε μία στις ρυθμίσεις Live TV: σύνδεση Xtream Codes, πύλη Stalker ή σύνδεσμο M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Δεν υπάρχει ακόμη λίστα Live TV. Προσθέστε μία στις ρυθμίσεις Live TV: σύνδεση Xtream Codes, πύλη Stalker, σύνδεσμο M3U ή λίστα καναλιών από πρόσθετο.</string>
   <string name="iptv_tab_refresh">Ανανέωση καναλιών και οδηγού</string>
   <string name="iptv_tab_next">Επόμενο %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Προσθήκη στα αγαπημένα</string>
@@ -4076,6 +4123,8 @@
   <string name="iptv_tab_empty_filter">Κανένα κανάλι δεν ταιριάζει με αυτό το όνομα.</string>
   <string name="iptv_settings_rewind">Προσωρινή μνήμη μετάβασης πίσω</string>
   <string name="iptv_settings_rewind_description">Πόσο πίσω μπορείτε να γυρίσετε ένα ζωντανό κανάλι. Οι μεγαλύτερες μνήμες αποθηκεύονται στον δίσκο, περίπου 90 MB ανά λεπτό, και καθαρίζονται όταν σταματά η αναπαραγωγή.</string>
+  <string name="iptv_settings_direct_hls">Άμεση αναπαραγωγή καναλιών</string>
+  <string name="iptv_settings_direct_hls_description">Αναπαράγει τα κανάλια HLS απευθείας από τη διεύθυνση του παρόχου, όπως η επικόλληση του συνδέσμου, αντί μέσω του τοπικού αντιγράφου του Nuvio. Δοκιμάστε το αν ένα κανάλι παγώνει ή πηδά στο Nuvio αλλά παίζει ομαλά αλλού. Τα διαλείμματα διαφημίσεων σε συναρμολογημένα κανάλια όπως το Pluto TV μπορεί τότε να πηδούν, και οι επαναλαμβανόμενοι υπότιτλοι δεν αφαιρούνται πλέον.</string>
   <string name="iptv_settings_rewind_standard">Μερικά λεπτά</string>
   <string name="iptv_settings_rewind_minutes">%1$d λεπτά</string>
   <string name="iptv_tab_show_guide">Εμφάνιση οδηγού προγράμματος</string>
@@ -4879,6 +4928,7 @@
   <string name="library_pvr_no_sources_met_the_score_threshold">Καμία πηγή δεν πληρούσε το όριο βαθμολογίας</string>
   <string name="library_pvr_source_exceeds_the_configured_size_limit">Η πηγή υπερβαίνει το ορισμένο όριο μεγέθους</string>
   <string name="library_pvr_debrid_resolve_failed">Η επίλυση Debrid απέτυχε</string>
+  <string name="library_pvr_usenet_open_failed">Δεν ήταν δυνατό το άνοιγμα της κυκλοφορίας Usenet</string>
   <string name="library_pvr_no_downloadable_source">Δεν υπάρχει πηγή για λήψη</string>
   <string name="library_pvr_no_untried_downloadable_sources_remain">Δεν απομένουν πηγές για λήψη που δεν έχουν δοκιμαστεί</string>
   <string name="library_pvr_nuvio_closed_before_this_download_started">Το Nuvio έκλεισε πριν ξεκινήσει αυτή η λήψη</string>
@@ -5316,4 +5366,21 @@
         <item quantity="one">Σε %1$d λεπτό</item>
         <item quantity="other">Σε %1$d λεπτά</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Αναπαραγωγή τρέιλερ σε αδράνεια</string>
+    <string name="settings_showcase_enable_description">Μετά τον χρόνο αδράνειας παρακάτω, το Nuvio παίζει τρέιλερ σε πλήρη οθόνη αντί να σκουραίνει την οθόνη, για μια τηλεόραση που έμεινε ανοιχτή. Οποιοδήποτε πλήκτρο ή κίνηση του ποντικιού το τερματίζει· το OK ανοίγει τον τίτλο.</string>
+    <string name="settings_showcase_idle_time">Χρόνος αδράνειας πριν το Showcase</string>
+    <string name="settings_showcase_idle_time_description">Πόσο περιμένει το Nuvio χωρίς ενέργεια κατά την περιήγηση. Ποτέ όταν είναι ανοιχτό το πρόγραμμα αναπαραγωγής.</string>
+    <string name="settings_showcase_source">Τρέιλερ από</string>
+    <string name="settings_showcase_source_description">Δημοφιλείς ταινίες και σειρές ή μία από τις σειρές της Αρχικής σας.</string>
+    <string name="settings_showcase_source_trending">Δημοφιλή</string>
+    <string name="settings_showcase_sound">Ήχος τρέιλερ</string>
+    <string name="settings_showcase_sound_description">Όταν είναι ανενεργό, τα τρέιλερ παίζουν σε σίγαση.</string>
+    <string name="settings_showcase_start">Έναρξη Showcase τώρα</string>
+    <string name="settings_showcase_start_description">Παίζει τρέιλερ μέχρι να πατήσετε ένα πλήκτρο ή να κινήσετε το ποντίκι. Και στο μενού της περιοχής ειδοποιήσεων.</string>
+    <string name="settings_showcase_start_action">Έναρξη</string>
+    <string name="showcase_hint">Το OK ανοίγει τον τίτλο · οποιοδήποτε άλλο πλήκτρο έξοδος</string>
+    <string name="showcase_no_trailers">Το Showcase τερματίστηκε: κανένα τρέιλερ δεν παίχτηκε</string>
+    <string name="shortcut_app_start_showcase">Έναρξη Showcase</string>
+    <string name="tray_start_showcase">Έναρξη Showcase</string>
 </resources>

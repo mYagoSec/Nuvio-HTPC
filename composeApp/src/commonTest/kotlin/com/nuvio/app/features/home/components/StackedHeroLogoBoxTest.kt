@@ -32,6 +32,8 @@ class StackedHeroLogoBoxTest {
         assertEquals(250f, capped.width, 0.01f)
         assertEquals(200f, capped.y + capped.height, 0.01f) // TV Mode: on the slot's bottom
         val centred = stackedHeroLogoBox(1.9f, maxLogoWidth = 250f, slotHeight = 200f, centreWidth = 0f, bottomAligned = false)
-        assertEquals((200f - centred.height) / 2f, centred.y, 0.01f) // Adaptive: centred in the slot
+        assertEquals((200f - centred.height) / 2f, centred.y, 0.01f) // Basic: centred in the slot
+        val top = stackedHeroLogoBox(1.9f, maxLogoWidth = 250f, slotHeight = 200f, centreWidth = 0f, bottomAligned = false, topAligned = true)
+        assertEquals(0f, top.y, 0.01f) // Adaptive: anchored to the top of the slot
     }
 }

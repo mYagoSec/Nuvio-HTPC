@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Ytelse</string>
     <string name="usenet_cache_nzb">Behold NZB-filer</string>
     <string name="usenet_cache_nzb_description">Å åpne en utgivelse igjen laster ikke ned NZB-en fra indeksereren på nytt.</string>
+    <string name="usenet_check_failover">Sjekk utgivelser på forhånd ved failover</string>
+    <string name="usenet_check_failover_description">Når en utgivelse ikke åpnes, sjekkes de neste samtidig og de døde hoppes over. Raskere, men hver sjekk laster ned en NZB fra indekseren.</string>
     <string name="usenet_dialog_provider">Usenet-leverandør</string>
     <string name="usenet_dialog_indexer">Newznab-indekserer</string>
     <string name="usenet_delete">Slett</string>

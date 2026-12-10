@@ -1399,6 +1399,10 @@
     <string name="settings_debrid_disconnect_provider">%1$s loskoppelen</string>
     <string name="settings_debrid_disconnect">Loskoppelen</string>
     <string name="settings_debrid_device_auth_connected">%1$s is verbonden op dit apparaat.</string>
+    <string name="debrid_key_rejected_toast">%1$s accepteert de opgeslagen sleutel niet meer. Verbind hem opnieuw in Instellingen.</string>
+    <string name="settings_debrid_key_rejected">Sleutel geweigerd</string>
+    <string name="settings_debrid_device_auth_rejected">%1$s accepteert deze verbinding niet meer, meestal omdat de API-sleutel op de site van %1$s opnieuw is ingesteld. Verbind opnieuw om dit op te lossen.</string>
+    <string name="settings_debrid_reconnect">Opnieuw verbinden</string>
     <string name="settings_debrid_device_auth_starting">Beveiligd inloggen starten...</string>
     <string name="settings_debrid_device_auth_instructions">Open de link en voer deze code in om Nuvio goed te keuren.</string>
     <string name="settings_debrid_device_auth_code_copied">Code gekopieerd.</string>
@@ -2188,6 +2192,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Sla intro's en samenvattingen ook automatisch over op basis van tijden van de community en API's, waarvan de nauwkeurigheid per bron verschilt.</string>
     <string name="settings_playback_skip_auto_accept_outros">Ook outro's automatisch overslaan</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Outro's en eindes worden net als intro's overgeslagen, uit dezelfde bronnen. Als er niets op de outro volgt, beëindigt het overslaan de aflevering en gaat het verder, zoals een druk op de knop zou doen.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Vertraging automatisch overslaan</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Hoe lang de overslaan-knop in beeld blijft voordat er automatisch wordt overgeslagen. Sluit je de knop in die tijd, dan wordt het overslaan geannuleerd.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_source_scope">Bronbereik voor automatisch afspelen</string>
     <string name="settings_playback_source_scope_all_addons">Alle geïnstalleerde add-ons</string>
     <string name="settings_playback_source_scope_all_addons_description">Automatisch afspelen houdt alleen rekening met streams van je geïnstalleerde add-ons.</string>
@@ -2763,6 +2770,14 @@
     <string name="streams_download_folder_sort_library">Volgorde van bibliotheek</string>
     <string name="streams_download_season_inspecting">Bijpassende afleveringsbestanden van deze add-on zoeken…</string>
     <string name="streams_download_season_queued">%1$d afleveringen in de wachtrij gezet voor %2$s</string>
+    <string name="streams_download_season_toast_title">%1$s · Seizoen %2$d</string>
+    <string name="streams_download_season_progress">Aflevering %1$d van %2$d controleren op dezelfde release…</string>
+    <string name="streams_download_season_already_running">Dit seizoen wordt al doorzocht. Wacht tot het klaar is.</string>
+    <string name="streams_download_season_queued_of">%1$d van %2$d afleveringen in de wachtrij gezet voor %3$s.</string>
+    <string name="streams_download_season_all_present">Alle afleveringen van dit seizoen staan al in de wachtrij of in de bibliotheek.</string>
+    <string name="streams_download_season_single_release">Deze rij is een release met één aflevering, dus er kwamen geen andere afleveringen uit. Kies een rij met een seizoenspakket voor de rest.</string>
+    <string name="streams_download_season_not_found">Niet gevonden in deze release: %1$s.</string>
+    <string name="streams_download_season_already_have">Al in de wachtrij of in de bibliotheek: %1$s.</string>
     <string name="streams_download_season_no_files">Er zijn geen afleveringsbestanden in dit pakket gevonden.</string>
     <string name="streams_download_season_not_cached">Dit pakket staat niet in de cache van je debrid-service.</string>
     <string name="streams_download_season_missing_provider">Seizoensdownloads vereisen TorBox of Premiumize met het omzetten van links ingeschakeld.</string>
@@ -2770,6 +2785,7 @@
     <string name="streams_download_season_failed">Kon het seizoenspakket niet openen.</string>
     <string name="streams_download_season_failed_reason">Kon het seizoenspakket niet openen: %1$s</string>
     <string name="streams_inspect_source">Inhoud bekijken</string>
+    <string name="streams_inspect_needs_link_resolving">Zet „%1$s” aan in Instellingen &gt; Debrid om de bestanden in deze bron te zien.</string>
     <string name="streams_download_pack_title">Seizoenspakket</string>
     <string name="streams_download_pack_inspecting">Dit pakket wordt geopend op je debrid-service…</string>
     <string name="streams_download_season_pack_fallback">Kon de inhoud van het pakket niet lezen - in plaats daarvan wordt per aflevering gezocht…</string>
@@ -3483,6 +3499,7 @@
     <string name="plugins_error_enter_valid_url">Voer een geldige plug-in-URL in.</string>
     <string name="plugins_error_install_failed">Kan plug-inrepository niet installeren</string>
     <string name="plugins_error_provider_not_found">Provider niet gevonden</string>
+    <string name="plugins_error_repo_needs_https">Pluginrepository’s hebben HTTPS nodig. Gewoon HTTP werkt alleen op je thuisnetwerk.</string>
     <string name="plugins_error_refresh_failed">Kan repository niet vernieuwen</string>
     <string name="plugins_error_unavailable_build">Plug-ins zijn niet beschikbaar in deze build.</string>
     <string name="plugins_group_by_repo_desc">Toon in Streams één provider per repository in plaats van één per bron.</string>
@@ -3801,6 +3818,7 @@
     <string name="settings_home_display_mode_adaptive_description">Snijdt de hero-achtergrond bij zodat het brandpunt in beeld blijft als die wisselt.</string>
     <string name="settings_home_display_mode_basic">Basis</string>
     <string name="settings_home_display_mode_basic_description">Statische hero-achtergrond zonder extra effecten.</string>
+    <string name="settings_home_display_mode_needs_hero">Vereist de herosectie: zet Herosectie tonen hieronder aan om dit te wijzigen. Zolang die uit staat, wordt TV-modus als Basis getoond.</string>
     <string name="settings_home_display_mode_tv">TV-modus</string>
     <string name="settings_home_display_mode_tv_description">De mooie, meeslepende indeling van Nuvio HTPC, rij voor rij.</string>
     <string name="settings_home_hero_badge_count">Aantal hero-badges</string>
@@ -3811,6 +3829,12 @@
     <string name="settings_home_hero_badge_position_bottom">Onderaan de achtergrond</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Rechtsboven horizontaal</string>
     <string name="settings_home_hero_badge_position_top_vertical">Rechtsboven verticaal</string>
+    <string name="settings_home_hero_badge_position_top_center">Middenboven</string>
+    <string name="settings_home_adaptive_source_picker">Bronkiezer</string>
+    <string name="settings_home_adaptive_source_picker_hero">In de banner</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Opent in het achtergrondgebied naast de details, op de hoogte van de banner.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Pop-up</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Opent als venster boven het scherm.</string>
     <string name="settings_home_hero_badge_size">Grootte van hero-badges</string>
     <string name="settings_home_hero_badge_size_description">Pas de grootte van badges aan.</string>
     <string name="settings_home_hero_height">Hoogte van hero</string>
@@ -3838,6 +3862,7 @@
     <string name="settings_hero_backdrop_crossfade_off">Uit</string>
     <string name="settings_home_tv_full_backdrop">Volledige achtergrond</string>
     <string name="settings_home_tv_full_backdrop_description">De achtergrond vult het hele scherm in plaats van boven de posters weg te vagen.</string>
+    <string name="settings_home_adaptive_full_backdrop_description">De achtergrond vult het hele venster en de rijen liggen op de afbeelding in plaats van eronder.</string>
     <string name="settings_home_tv_ambient_background">Sfeerachtergrond</string>
     <string name="settings_home_tv_ambient_background_description">Kleurt het scherm met een vervaagde waas van de achtergrond in plaats van zwart.</string>
     <string name="settings_home_tv_two_rows">Twee rijen</string>
@@ -3851,6 +3876,8 @@
     <string name="settings_home_see_more_arrows_description">Catalogus-pictogram openen in plaats van oneindig scrollen.</string>
     <string name="settings_home_hover_preview">Voorvertoning bij aanwijzen</string>
     <string name="settings_home_hover_preview_description">Laat de aanwijzer op een poster rusten om een kaart te openen met achtergrond, beschrijving en snelle acties. Wordt per weergavemodus apart onthouden.</string>
+    <string name="settings_home_hover_preview_trailer">Trailer afspelen in hovervoorbeeld</string>
+    <string name="settings_home_hover_preview_trailer_description">Zodra de kaart open is, speelt de afbeelding de trailer van de titel af, met het geluid dat je voor trailers hebt ingesteld. Alleen Basic.</string>
     <string name="settings_home_smooth_scrolling">Soepel scrollen</string>
     <string name="settings_home_smooth_scrolling_description">Soepel scrollen met het muiswiel in de modi Basis en Adaptief.</string>
     <string name="settings_home_wheel_scrolling">Muiswiel</string>
@@ -4102,7 +4129,7 @@
     <string name="iptv_settings_section_playback">Afspelen</string>
     <string name="iptv_settings_intro">Nuvio bevat geen zenders. Voeg de gegevens toe die je IPTV-provider je gaf.</string>
     <string name="iptv_settings_add_playlist">Playlist toevoegen</string>
-    <string name="iptv_settings_add_playlist_description">Een Xtream Codes-login, een Stalker-portal of een M3U-link.</string>
+    <string name="iptv_settings_add_playlist_description">Een Xtream Codes-login, een Stalker-portal, een M3U-link of een zenderlijst van een add-on.</string>
     <string name="iptv_settings_refresh_interval">Zenders en gids vernieuwen</string>
     <string name="iptv_settings_refresh_interval_description">Hoe vaak de zenderlijst en programmagids opnieuw worden gedownload. Beide blijven bewaard tussen starts.</string>
     <string name="iptv_settings_refresh_every_launch">Bij elke start</string>
@@ -4117,6 +4144,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3U-link</string>
     <string name="iptv_playlist_type_stalker">Stalker-portal</string>
+    <string name="iptv_playlist_type_addon">Add-on</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d zenders</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · nog niet geladen</string>
     <string name="iptv_playlist_summary_loading">%1$s · bijwerken…</string>
@@ -4148,6 +4176,13 @@
     <string name="iptv_playlist_missing_fields">Vul de server, gebruikersnaam en wachtwoord in.</string>
     <string name="iptv_playlist_missing_url">Voer de playlist-URL in.</string>
     <string name="iptv_playlist_missing_stalker">Voer de portal-URL en een MAC-adres in, zoals 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Kies een zenderlijst van een geïnstalleerde add-on.</string>
+    <string name="iptv_playlist_addon_catalog">Zenderlijst</string>
+    <string name="iptv_playlist_addon_catalog_description">Kies een Live TV-zenderlijst die een geïnstalleerde add-on aanbiedt.</string>
+    <string name="iptv_playlist_addon_all_lists">Alle lijsten</string>
+    <string name="iptv_playlist_addon_empty">Geen enkele geïnstalleerde add-on biedt Live TV-zenderlijsten aan. Installeer er eerst een bij Add-ons (bijvoorbeeld Pengu Play of CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (add-on niet geïnstalleerd of uitgeschakeld)</string>
+    <string name="iptv_link_failed">%1$s: de add-on gaf geen afspeelbare stream.</string>
     <string name="iptv_test_ok_channels">Verbonden. %1$d zenders gevonden.</string>
     <string name="iptv_test_ok_account">Verbonden. Account %1$s, tot %2$d verbindingen.</string>
     <string name="iptv_test_ok_account_expires">Verbonden. Account %1$s, tot %2$d verbindingen, verloopt %3$s.</string>
@@ -4178,6 +4213,18 @@
     <string name="iptv_proxy_password">Proxywachtwoord</string>
     <string name="iptv_channel_picker_filter">Zenders filteren</string>
     <string name="iptv_category_other">Overig</string>
+    <string name="iptv_hide_channel">Deze zender verbergen</string>
+    <string name="iptv_hide_group">Groep ‘%1$s’ verbergen</string>
+    <string name="iptv_hidden_title">Verborgen groepen en zenders</string>
+    <string name="iptv_hidden_description">Verberg groepen zoals Adult of XXX, en losse zenders, in heel Live TV: de lijsten, weergaven, gids, zoeken en zappen. Werkt voor elk soort playlist; na verversen blijven ze verborgen.</string>
+    <string name="iptv_hidden_summary">Nu verborgen: %1$d groepen, %2$d zenders.</string>
+    <string name="iptv_hidden_filter">Groep zoeken</string>
+    <string name="iptv_hidden_groups">Groepen (uitzetten om te verbergen)</string>
+    <string name="iptv_hidden_channels">Verborgen zenders (aanzetten om weer te tonen)</string>
+    <string name="iptv_hidden_group_channels">%1$d zenders</string>
+    <string name="iptv_hidden_group_gone">Niet meer in de playlist</string>
+    <string name="iptv_hidden_loading">Zenderlijst laden…</string>
+    <string name="iptv_hidden_playlist">Playlist</string>
     <string name="iptv_category_favourites">Favorieten</string>
     <string name="iptv_category_recent">Recent bekeken</string>
     <string name="iptv_category_all">Alle zenders</string>
@@ -4185,7 +4232,7 @@
     <string name="iptv_tab_loading">Zenders laden…</string>
     <string name="iptv_tab_retry">Opnieuw proberen</string>
     <string name="iptv_tab_open_settings">Instellingen voor Live TV</string>
-    <string name="iptv_tab_empty_no_playlist">Nog geen Live TV-playlist. Voeg er een toe in de instellingen voor Live TV: een Xtream Codes-login, een Stalker-portal of een M3U-link.</string>
+    <string name="iptv_tab_empty_no_playlist">Nog geen Live TV-playlist. Voeg er een toe in de instellingen voor Live TV: een Xtream Codes-login, een Stalker-portal, een M3U-link of een zenderlijst van een add-on.</string>
     <string name="iptv_tab_refresh">Zenders en gids vernieuwen</string>
     <string name="iptv_tab_next">Straks %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Toevoegen aan favorieten</string>
@@ -4195,6 +4242,8 @@
     <string name="iptv_tab_empty_filter">Geen zenders komen overeen met die naam.</string>
     <string name="iptv_settings_rewind">Terugspoelbuffer</string>
     <string name="iptv_settings_rewind_description">Hoever je een live zender kunt terugspoelen. Langere buffers worden op schijf bewaard, ongeveer 90 MB per minuut, en gewist als het afspelen stopt.</string>
+    <string name="iptv_settings_direct_hls">Zenders direct afspelen</string>
+    <string name="iptv_settings_direct_hls_description">Speelt HLS-zenders rechtstreeks af vanaf het adres van de aanbieder, zoals bij het plakken van de link, in plaats van via Nuvio’s lokale kopie. Probeer het als een zender in Nuvio hapert of verspringt maar elders vloeiend speelt. Reclameblokken op samengestelde zenders zoals Pluto TV kunnen dan verspringen, en herhaalde ondertitels worden niet meer verwijderd.</string>
     <string name="iptv_settings_rewind_standard">Een paar minuten</string>
     <string name="iptv_settings_rewind_minutes">%1$d minuten</string>
     <string name="iptv_tab_show_guide">De programmagids tonen</string>
@@ -5003,6 +5052,7 @@
     <string name="library_pvr_no_sources_met_the_score_threshold">Geen bronnen haalden de scoredrempel</string>
     <string name="library_pvr_source_exceeds_the_configured_size_limit">Bron overschrijdt de ingestelde groottelimiet</string>
     <string name="library_pvr_debrid_resolve_failed">Debrid-oplossing mislukt</string>
+    <string name="library_pvr_usenet_open_failed">Usenet-release kon niet worden geopend</string>
     <string name="library_pvr_no_downloadable_source">Geen downloadbare bron</string>
     <string name="library_pvr_no_untried_downloadable_sources_remain">Er zijn geen onbeproefde downloadbare bronnen meer</string>
     <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio werd gesloten voordat deze download begon</string>
@@ -5317,4 +5367,21 @@
     <string name="settings_stream_scoring_apply_what_plays">Kiezen wat er afspeelt</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">Beste score laat dit profiel de stream kiezen voor Afspelen en de volgende aflevering. Dezelfde keuze als Kiezen op in Afspelen &gt; Wat er afspeelt.</string>
     <string name="settings_what_plays_local_position">%1$d van %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Trailers afspelen bij inactiviteit</string>
+    <string name="settings_showcase_enable_description">Na de inactieve tijd hieronder speelt Nuvio trailers schermvullend af in plaats van te dimmen, voor een tv die aan blijft. Elke toets of muisbeweging stopt het; OK opent de titel.</string>
+    <string name="settings_showcase_idle_time">Inactieve tijd voor Showcase</string>
+    <string name="settings_showcase_idle_time_description">Hoe lang Nuvio zonder invoer wacht tijdens het bladeren. Nooit terwijl de speler open is.</string>
+    <string name="settings_showcase_source">Trailers uit</string>
+    <string name="settings_showcase_source_description">Populaire films en series, of een van je rijen op Start.</string>
+    <string name="settings_showcase_source_trending">Populair</string>
+    <string name="settings_showcase_sound">Trailergeluid</string>
+    <string name="settings_showcase_sound_description">Uit speelt de trailers zonder geluid af.</string>
+    <string name="settings_showcase_start">Showcase nu starten</string>
+    <string name="settings_showcase_start_description">Speelt trailers af tot je een toets indrukt of de muis beweegt. Ook in het systeemvakmenu.</string>
+    <string name="settings_showcase_start_action">Starten</string>
+    <string name="showcase_hint">OK opent de titel · elke andere toets stopt</string>
+    <string name="showcase_no_trailers">Showcase gestopt: geen enkele trailer wilde afspelen</string>
+    <string name="shortcut_app_start_showcase">Showcase starten</string>
+    <string name="tray_start_showcase">Showcase starten</string>
 </resources>

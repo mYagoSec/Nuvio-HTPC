@@ -1399,6 +1399,10 @@
     <string name="settings_debrid_disconnect_provider">Отключить %1$s</string>
     <string name="settings_debrid_disconnect">Отключить</string>
     <string name="settings_debrid_device_auth_connected">К этому устройству подключен %1$s.</string>
+    <string name="debrid_key_rejected_toast">%1$s больше не принимает сохранённый ключ. Подключите его заново в настройках.</string>
+    <string name="settings_debrid_key_rejected">Ключ отклонён</string>
+    <string name="settings_debrid_device_auth_rejected">%1$s больше не принимает это подключение — обычно потому, что API-ключ был сброшен на сайте %1$s. Подключитесь заново, чтобы это исправить.</string>
+    <string name="settings_debrid_reconnect">Переподключить</string>
     <string name="settings_debrid_device_auth_starting">Начинаем безопасный вход...</string>
     <string name="settings_debrid_device_auth_instructions">Откройте ссылку и введите этот код, чтобы одобрить Nuvio.</string>
     <string name="settings_debrid_device_auth_code_copied">Код скопирован.</string>
@@ -2188,6 +2192,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Также автоматически пропускать заставки и пересказы по таймингам сообщества и API, точность которых зависит от источника.</string>
     <string name="settings_playback_skip_auto_accept_outros">Автоматически пропускать и титры в конце</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Титры и концовки пропускаются так же, как заставки, из тех же источников. Если после титров ничего нет, их пропуск завершает эпизод и переходит дальше, как и нажатие кнопки.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Задержка автопропуска</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Сколько кнопка пропуска остаётся на экране перед автоматическим пропуском. Если закрыть кнопку за это время, пропуск отменяется.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d с</string>
     <string name="settings_playback_source_scope">Объем источника автовоспроизведения</string>
     <string name="settings_playback_source_scope_all_addons">Все установленные дополнения</string>
     <string name="settings_playback_source_scope_all_addons_description">При автоматическом воспроизведении учитываются только потоки, исходящие от установленных вами дополнений.</string>
@@ -2763,6 +2770,14 @@
     <string name="streams_download_folder_sort_library">Порядок медиатеки</string>
     <string name="streams_download_season_inspecting">Поиск подходящих файлов эпизодов от этого аддона…</string>
     <string name="streams_download_season_queued">В очередь добавлено эпизодов: %1$d (%2$s)</string>
+    <string name="streams_download_season_toast_title">%1$s · Сезон %2$d</string>
+    <string name="streams_download_season_progress">Проверка серии %1$d из %2$d в том же релизе…</string>
+    <string name="streams_download_season_already_running">Этот сезон уже ищется. Дождитесь окончания.</string>
+    <string name="streams_download_season_queued_of">В очередь %3$s добавлено %1$d из %2$d серий.</string>
+    <string name="streams_download_season_all_present">Все серии этого сезона уже в очереди или в библиотеке.</string>
+    <string name="streams_download_season_single_release">Эта строка — релиз одной серии, поэтому других серий из него нет. Для остальных выберите строку с пакетом сезона.</string>
+    <string name="streams_download_season_not_found">Не найдено в этом релизе: %1$s.</string>
+    <string name="streams_download_season_already_have">Уже в очереди или в библиотеке: %1$s.</string>
     <string name="streams_download_season_no_files">В этом пакете не найдено файлов эпизодов.</string>
     <string name="streams_download_season_not_cached">Этот пакет не кэширован в вашем debrid-сервисе.</string>
     <string name="streams_download_season_missing_provider">Для скачивания сезонов нужен TorBox или Premiumize с включённым получением ссылок.</string>
@@ -2770,6 +2785,7 @@
     <string name="streams_download_season_failed">Не удалось открыть пакет сезона.</string>
     <string name="streams_download_season_failed_reason">Не удалось открыть пакет сезона: %1$s</string>
     <string name="streams_inspect_source">Просмотреть содержимое</string>
+    <string name="streams_inspect_needs_link_resolving">Включите «%1$s» в Настройки &gt; Debrid, чтобы увидеть файлы этого источника.</string>
     <string name="streams_download_pack_title">Пакет сезона</string>
     <string name="streams_download_pack_inspecting">Открываем этот пакет в вашем debrid-сервисе…</string>
     <string name="streams_download_season_pack_fallback">Не удалось прочитать содержимое пакета: ищем каждый эпизод по отдельности…</string>
@@ -3485,6 +3501,7 @@
     <string name="plugins_error_enter_valid_url">Введите действительный плагин URL.</string>
     <string name="plugins_error_install_failed">Невозможно установить репозиторий плагинов</string>
     <string name="plugins_error_provider_not_found">Провайдер не найден</string>
+    <string name="plugins_error_repo_needs_https">Репозиториям плагинов нужен HTTPS. Обычный HTTP работает только в домашней сети.</string>
     <string name="plugins_error_refresh_failed">Невозможно обновить репозиторий</string>
     <string name="plugins_error_unavailable_build">Плагины в этой сборке недоступны.</string>
     <string name="plugins_group_by_repo_desc">В потоках показывайте по одному поставщику для каждого репозитория вместо одного для каждого источника.</string>
@@ -3815,6 +3832,7 @@
     <string name="settings_home_display_mode_adaptive_description">Обрезает фон шапки, сохраняя в кадре главный объект при смене изображения.</string>
     <string name="settings_home_display_mode_basic">Базовый</string>
     <string name="settings_home_display_mode_basic_description">Статичный фон шапки без дополнительных эффектов.</string>
+    <string name="settings_home_display_mode_needs_hero">Нужна витрина: чтобы изменить, включите «Показывать витрину» ниже. Пока витрина выключена, Режим ТВ показывается как Базовый.</string>
     <string name="settings_home_display_mode_tv">Режим ТВ</string>
     <string name="settings_home_display_mode_tv_description">Красивый, погружающий макет Nuvio HTPC с построчным просмотром.</string>
     <string name="settings_home_hero_badge_count">Число значков шапки</string>
@@ -3825,6 +3843,12 @@
     <string name="settings_home_hero_badge_position_bottom">Внизу фона</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Вверху справа горизонтально</string>
     <string name="settings_home_hero_badge_position_top_vertical">Вверху справа вертикально</string>
+    <string name="settings_home_hero_badge_position_top_center">Вверху по центру</string>
+    <string name="settings_home_adaptive_source_picker">Выбор источника</string>
+    <string name="settings_home_adaptive_source_picker_hero">В баннере</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Открывается в области фона рядом с описанием, по высоте баннера.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Всплывающее окно</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Открывается окном поверх экрана.</string>
     <string name="settings_home_hero_badge_size">Размер значков шапки</string>
     <string name="settings_home_hero_badge_size_description">Изменить размеры значков.</string>
     <string name="settings_home_hero_height">Высота шапки</string>
@@ -3852,6 +3876,7 @@
     <string name="settings_hero_backdrop_crossfade_off">Выкл.</string>
     <string name="settings_home_tv_full_backdrop">Полный фон</string>
     <string name="settings_home_tv_full_backdrop_description">Фон занимает весь экран, а не угасает над постерами.</string>
+    <string name="settings_home_adaptive_full_backdrop_description">Фон заполняет всё окно, а ряды лежат поверх изображения, а не под ним.</string>
     <string name="settings_home_tv_ambient_background">Фон окружения</string>
     <string name="settings_home_tv_ambient_background_description">Подкрашивает экран размытой заливкой из фона вместо чёрного.</string>
     <string name="settings_home_tv_two_rows">Два ряда</string>
@@ -3865,6 +3890,8 @@
     <string name="settings_home_see_more_arrows_description">Значок открытия каталога вместо бесконечной прокрутки.</string>
     <string name="settings_home_hover_preview">Предпросмотр при наведении</string>
     <string name="settings_home_hover_preview_description">Задержите указатель на постере, чтобы открыть карточку с фоном, описанием и быстрыми действиями. Запоминается отдельно для каждого режима отображения.</string>
+    <string name="settings_home_hover_preview_trailer">Трейлер в карточке при наведении</string>
+    <string name="settings_home_hover_preview_trailer_description">Когда карточка открыта, на месте изображения играет трейлер, со звуком, заданным для трейлеров. Только в режиме Basic.</string>
     <string name="settings_home_smooth_scrolling">Плавная прокрутка</string>
     <string name="settings_home_smooth_scrolling_description">Плавная прокрутка колесом мыши в базовом и адаптивном режимах.</string>
     <string name="settings_home_wheel_scrolling">Колесо мыши</string>
@@ -4116,7 +4143,7 @@
     <string name="iptv_settings_section_playback">Воспроизведение</string>
     <string name="iptv_settings_intro">В Nuvio нет никаких каналов. Добавьте данные, которые дал вам IPTV-провайдер.</string>
     <string name="iptv_settings_add_playlist">Добавить плейлист</string>
-    <string name="iptv_settings_add_playlist_description">Логин Xtream Codes, портал Stalker или ссылка M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Логин Xtream Codes, портал Stalker, ссылка M3U или список каналов из аддона.</string>
     <string name="iptv_settings_refresh_interval">Обновлять каналы и телепрограмму</string>
     <string name="iptv_settings_refresh_interval_description">Как часто заново загружать список каналов и телепрограмму. Оба хранятся между запусками.</string>
     <string name="iptv_settings_refresh_every_launch">При каждом запуске</string>
@@ -4131,6 +4158,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">Ссылка M3U</string>
     <string name="iptv_playlist_type_stalker">Портал Stalker</string>
+    <string name="iptv_playlist_type_addon">Аддон</string>
     <string name="iptv_playlist_summary_channels">%1$s · каналов: %2$d</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · ещё не загружен</string>
     <string name="iptv_playlist_summary_loading">%1$s · обновление…</string>
@@ -4162,6 +4190,13 @@
     <string name="iptv_playlist_missing_fields">Заполните сервер, имя пользователя и пароль.</string>
     <string name="iptv_playlist_missing_url">Введите URL плейлиста.</string>
     <string name="iptv_playlist_missing_stalker">Введите URL портала и MAC вида 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Выберите список каналов из установленного аддона.</string>
+    <string name="iptv_playlist_addon_catalog">Список каналов</string>
+    <string name="iptv_playlist_addon_catalog_description">Выберите список каналов Живого ТВ, который предлагает установленный аддон.</string>
+    <string name="iptv_playlist_addon_all_lists">Все списки</string>
+    <string name="iptv_playlist_addon_empty">Ни один установленный аддон не предлагает списки каналов Живого ТВ. Сначала установите аддон в разделе Аддоны (например, Pengu Play или CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (аддон не установлен или выключен)</string>
+    <string name="iptv_link_failed">%1$s: аддон не вернул ни одного воспроизводимого потока.</string>
     <string name="iptv_test_ok_channels">Подключено. Найдено каналов: %1$d.</string>
     <string name="iptv_test_ok_account">Подключено. Аккаунт %1$s, до подключений: %2$d.</string>
     <string name="iptv_test_ok_account_expires">Подключено. Аккаунт %1$s, до подключений: %2$d, истекает %3$s.</string>
@@ -4192,6 +4227,18 @@
     <string name="iptv_proxy_password">Пароль прокси</string>
     <string name="iptv_channel_picker_filter">Фильтр каналов</string>
     <string name="iptv_category_other">Другое</string>
+    <string name="iptv_hide_channel">Скрыть этот канал</string>
+    <string name="iptv_hide_group">Скрыть группу «%1$s»</string>
+    <string name="iptv_hidden_title">Скрытые группы и каналы</string>
+    <string name="iptv_hidden_description">Скрывайте группы вроде Adult или XXX и отдельные каналы во всём Live TV: в списках, видах, телегиде, поиске и при переключении каналов. Работает для любого типа плейлиста; после обновления они остаются скрытыми.</string>
+    <string name="iptv_hidden_summary">Сейчас скрыто: групп — %1$d, каналов — %2$d.</string>
+    <string name="iptv_hidden_filter">Найти группу</string>
+    <string name="iptv_hidden_groups">Группы (выключите, чтобы скрыть)</string>
+    <string name="iptv_hidden_channels">Скрытые каналы (включите, чтобы показать снова)</string>
+    <string name="iptv_hidden_group_channels">Каналов: %1$d</string>
+    <string name="iptv_hidden_group_gone">Больше нет в плейлисте</string>
+    <string name="iptv_hidden_loading">Загрузка списка каналов…</string>
+    <string name="iptv_hidden_playlist">Плейлист</string>
     <string name="iptv_category_favourites">Избранное</string>
     <string name="iptv_category_recent">Недавно просмотренные</string>
     <string name="iptv_category_all">Все каналы</string>
@@ -4199,7 +4246,7 @@
     <string name="iptv_tab_loading">Загрузка каналов…</string>
     <string name="iptv_tab_retry">Повторить</string>
     <string name="iptv_tab_open_settings">Настройки Живого ТВ</string>
-    <string name="iptv_tab_empty_no_playlist">Плейлиста Живого ТВ пока нет. Добавьте его в настройках Живого ТВ: логин Xtream Codes, портал Stalker или ссылку M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Плейлиста Живого ТВ пока нет. Добавьте его в настройках Живого ТВ: логин Xtream Codes, портал Stalker, ссылку M3U или список каналов из аддона.</string>
     <string name="iptv_tab_refresh">Обновить каналы и телепрограмму</string>
     <string name="iptv_tab_next">Далее %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Добавить в избранное</string>
@@ -4209,6 +4256,8 @@
     <string name="iptv_tab_empty_filter">Нет каналов с таким названием.</string>
     <string name="iptv_settings_rewind">Буфер перемотки</string>
     <string name="iptv_settings_rewind_description">Насколько назад можно перемотать прямой эфир. Более длинные буферы хранятся на диске, около 90 МБ в минуту, и очищаются при остановке воспроизведения.</string>
+    <string name="iptv_settings_direct_hls">Воспроизводить каналы напрямую</string>
+    <string name="iptv_settings_direct_hls_description">Воспроизводит HLS-каналы прямо с адреса провайдера, как при вставке ссылки, а не через локальную копию Nuvio. Попробуйте, если канал в Nuvio зависает или перескакивает, а в других плеерах идёт плавно. Рекламные паузы на склеенных каналах, таких как Pluto TV, тогда могут перескакивать, а повторяющиеся субтитры больше не удаляются.</string>
     <string name="iptv_settings_rewind_standard">Несколько минут</string>
     <string name="iptv_settings_rewind_minutes">%1$d мин</string>
     <string name="iptv_tab_show_guide">Показать телепрограмму</string>
@@ -5017,6 +5066,7 @@
     <string name="library_pvr_no_sources_met_the_score_threshold">Ни один источник не достиг порога оценки</string>
     <string name="library_pvr_source_exceeds_the_configured_size_limit">Источник превышает заданный предел размера</string>
     <string name="library_pvr_debrid_resolve_failed">Не удалось получить ссылку через debrid</string>
+    <string name="library_pvr_usenet_open_failed">Не удалось открыть релиз Usenet</string>
     <string name="library_pvr_no_downloadable_source">Нет источника для загрузки</string>
     <string name="library_pvr_no_untried_downloadable_sources_remain">Не осталось непопробованных источников для загрузки</string>
     <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio был закрыт до начала этой загрузки</string>
@@ -5331,4 +5381,21 @@
     <string name="settings_stream_scoring_apply_what_plays">Выбор воспроизводимого</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">«По лучшей оценке» позволяет этому профилю выбирать поток для воспроизведения и следующей серии. Тот же выбор, что «Выбор» в разделе «Воспроизведение» &gt; «Что воспроизводится».</string>
     <string name="settings_what_plays_local_position">%1$d из %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Показывать трейлеры при бездействии</string>
+    <string name="settings_showcase_enable_description">По истечении времени бездействия ниже Nuvio вместо затемнения показывает трейлеры на весь экран — для телевизора, который остался включённым. Любая клавиша или движение мыши завершает показ; OK открывает тайтл.</string>
+    <string name="settings_showcase_idle_time">Бездействие до Showcase</string>
+    <string name="settings_showcase_idle_time_description">Сколько Nuvio ждёт без ввода во время просмотра каталога. Никогда при открытом плеере.</string>
+    <string name="settings_showcase_source">Трейлеры из</string>
+    <string name="settings_showcase_source_description">Популярные фильмы и сериалы или одна из ваших строк на Главной.</string>
+    <string name="settings_showcase_source_trending">Популярное</string>
+    <string name="settings_showcase_sound">Звук трейлеров</string>
+    <string name="settings_showcase_sound_description">Если выключено, трейлеры идут без звука.</string>
+    <string name="settings_showcase_start">Запустить Showcase сейчас</string>
+    <string name="settings_showcase_start_description">Показывает трейлеры, пока вы не нажмёте клавишу или не сдвинете мышь. Также в меню области уведомлений.</string>
+    <string name="settings_showcase_start_action">Запустить</string>
+    <string name="showcase_hint">OK открывает тайтл · любая другая клавиша — выход</string>
+    <string name="showcase_no_trailers">Showcase завершён: ни один трейлер не воспроизвёлся</string>
+    <string name="shortcut_app_start_showcase">Запустить Showcase</string>
+    <string name="tray_start_showcase">Запустить Showcase</string>
 </resources>

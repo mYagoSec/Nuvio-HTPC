@@ -2,6 +2,7 @@ package com.nuvio.app.features.player
 
 import com.nuvio.app.features.player.skip.SkipInterval
 import com.nuvio.app.features.player.skip.SkipLanding
+import com.nuvio.app.features.player.skip.identityKey
 import com.nuvio.app.features.player.skip.skipLanding
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.simkl.WatchProgressSourceSimkl
@@ -667,6 +668,9 @@ internal fun PlayerScreenRuntime.acceptSkipInterval(interval: SkipInterval) {
     publishPartyPlayback(positionMs = targetMs)
     scheduleProgressSyncAfterSeek()
     skipIntervalDismissed = true
+    // A skip by hand during the auto-skip delay counts as that segment's skip: seeking back into it later must
+    // not skip it again, as it would not had the delay run out.
+    autoAcceptedSkipIntervals.add(interval.identityKey())
     offerSkipSubmissionAfterSkip(interval)
 }
 

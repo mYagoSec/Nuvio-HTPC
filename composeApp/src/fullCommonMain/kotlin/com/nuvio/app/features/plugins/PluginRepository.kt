@@ -5,7 +5,7 @@ import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.features.addons.encodeUnsafeHttpUrlCharacters
-import com.nuvio.app.features.addons.httpGetText
+import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.tmdb.TmdbService
 import io.github.jan.supabase.postgrest.postgrest
@@ -33,6 +33,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.plugins_error_enter_repo_url
 import nuvio.composeapp.generated.resources.plugins_error_enter_valid_url
 import nuvio.composeapp.generated.resources.plugins_error_provider_not_found
+import nuvio.composeapp.generated.resources.plugins_error_repo_needs_https
 import nuvio.composeapp.generated.resources.plugins_repository_already_installed
 import nuvio.composeapp.generated.resources.plugins_repository_install_failed
 import nuvio.composeapp.generated.resources.plugins_repository_refresh_failed
@@ -57,6 +58,7 @@ private data class PluginPushItem(
 actual object PluginRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val log = Logger.withTag("PluginRepository")
+    private const val MAX_REPOSITORY_REDIRECTS = 5
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     private val _uiState = MutableStateFlow(PluginsUiState())
@@ -398,11 +400,50 @@ actual object PluginRepository {
         ) ?: trimmed
     }
 
+    /**
+     * A repository's manifest or code, following redirects one hop at a time so each one meets
+     * [PluginRepositoryUrlPolicy]: the shared client would follow an https repository to plain http.
+     */
+    private suspend fun policyCheckedGetText(url: String): String {
+        var current = url
+        repeat(MAX_REPOSITORY_REDIRECTS + 1) {
+            val response = httpRequestRaw(
+                method = "GET",
+                url = current,
+                headers = mapOf("Accept" to "application/json"),
+                body = "",
+                followRedirects = false,
+                allowLargeResponse = true,
+            )
+            if (response.status in 300..399) {
+                val location = response.headers["location"]?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: error("HTTP ${response.status} without a Location")
+                val next = java.net.URI(current).resolve(location).toString()
+                require(PluginRepositoryUrlPolicy.isAllowed(next)) { getString(Res.string.plugins_error_repo_needs_https) }
+                current = next
+                return@repeat
+            }
+            if (response.status !in 200..299) {
+                throw com.nuvio.app.core.network.HttpStatusException(
+                    status = response.status,
+                    retryAfterSeconds = null,
+                    message = "HTTP ${response.status}",
+                )
+            }
+            check(response.body.isNotBlank()) { "empty response" }
+            return response.body
+        }
+        error("too many redirects")
+    }
+
     private suspend fun fetchRepositoryData(
         manifestUrl: String,
         previousScrapers: Map<String, PluginScraper>,
     ): Pair<PluginRepositoryItem, List<PluginScraper>> = withContext(Dispatchers.Default) {
-        val payload = httpGetText(manifestUrl)
+        // Also stops a repository installed before this rule (or synced from another device) from
+        // refreshing over plain http; the code it already has keeps running until it is removed.
+        require(PluginRepositoryUrlPolicy.isAllowed(manifestUrl)) { getString(Res.string.plugins_error_repo_needs_https) }
+        val payload = policyCheckedGetText(manifestUrl)
         val manifest = PluginManifestParser.parse(payload)
         val baseUrl = manifestUrl.substringBefore("?").removeSuffix("/manifest.json")
 
@@ -414,8 +455,12 @@ actual object PluginRepository {
                 } else {
                     "$baseUrl/${info.filename.trimStart('/')}"
                 }
+                if (!PluginRepositoryUrlPolicy.isAllowed(codeUrl)) {
+                    log.w { "Skipping plugin ${info.id}: its code is on plain http outside the home network" }
+                    return@mapNotNull null
+                }
                 runCatching {
-                    val code = httpGetText(codeUrl)
+                    val code = policyCheckedGetText(codeUrl)
                     val codeHash = PluginStorage.saveCode(code)
                     val scraperId = "${manifestUrl.lowercase()}:${info.id}"
                     val previous = previousScrapers[scraperId]

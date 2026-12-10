@@ -153,6 +153,7 @@ internal fun desktopSettingsSidebarSubItems(
         )
         SettingsPage.Screensaver -> listOf(
             section(SettingsPage.Screensaver, Res.string.settings_screensaver_section_title),
+            section(SettingsPage.Screensaver, Res.string.settings_screensaver_section_showcase),
             section(SettingsPage.Screensaver, Res.string.settings_screensaver_section_shutdown),
         )
         SettingsPage.VoiceControl -> listOf( // fork:voice-control

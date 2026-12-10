@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Yüksek hız</string>
     <string name="usenet_cache_nzb">NZB dosyalarını sakla</string>
     <string name="usenet_cache_nzb_description">Bir yayını yeniden açmak, NZB dosyasını dizinleyiciden tekrar indirmez.</string>
+    <string name="usenet_check_failover">Yedeğe geçerken sürümleri önceden kontrol et</string>
+    <string name="usenet_check_failover_description">Bir sürüm açılmazsa sonraki birkaçı birlikte kontrol edilir ve bozuk olanlar atlanır. Daha hızlıdır ama her kontrol dizinleyiciden bir NZB indirir.</string>
     <string name="usenet_dialog_provider">Usenet sağlayıcısı</string>
     <string name="usenet_dialog_indexer">Newznab dizinleyicisi</string>
     <string name="usenet_delete">Sil</string>

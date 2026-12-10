@@ -65,6 +65,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.input.key.Key
@@ -1162,6 +1163,8 @@ fun App() {
                     if (PlayerSettingsRepository.uiState.value.skipIntroEnabled) {
                         SkipDbDumpRepository.syncInBackground()
                     }
+                    // A debrid key reset on the provider's site still read "Connected" here.
+                    com.nuvio.app.features.debrid.DebridKeyHealth.checkConfiguredKeys()
                 }
             }
         }
@@ -1907,7 +1910,12 @@ private fun MainAppContent(
     var networkToastBaselineReady by rememberSaveable { mutableStateOf(false) }
     var lastNetworkToastCondition by rememberSaveable { mutableStateOf(NetworkCondition.Unknown.name) }
 
-    fun handleRootTabClick(tab: AppScreenTab) {
+    /**
+     * [focusSearchBox]: choosing Search puts the caret in the box. A search being run (submitSearch) passes false: the box
+     * had just closed, and focusing it again opened its panel for a frame on the updated history, the line just picked
+     * now at the top, so it looked as if another line had been clicked.
+     */
+    fun handleRootTabClick(tab: AppScreenTab, focusSearchBox: Boolean = true) {
         // fork:tonight - choosing any panel (bar, sidebar, panel ring, a hotkey) leaves the picker, as it leaves game
         // mode. It used to stay open under the next tab, so it looked impossible to leave except by its own X
         // (2026-11-15). "What to watch" opens it again after this runs.
@@ -1939,14 +1947,14 @@ private fun MainAppContent(
                 target = tab,
             )
             selectedTab = tab
-            if (tab == AppScreenTab.Search) searchFocusRequestCount++
+            if (tab == AppScreenTab.Search && focusSearchBox) searchFocusRequestCount++
             return
         }
 
         when (tab) {
             AppScreenTab.Home -> homeScrollToTopRequests.tryEmit(Unit)
             AppScreenTab.Search -> {
-                searchFocusRequestCount++
+                if (focusSearchBox) searchFocusRequestCount++
                 searchScrollToTopRequests.tryEmit(Unit)
             }
             AppScreenTab.Library -> libraryScrollToTopRequests.tryEmit(Unit)
@@ -1968,7 +1976,7 @@ private fun MainAppContent(
         submittedSearchQuery = trimmed
         searchQuery = ""
         searchOverlayActive = false
-        handleRootTabClick(AppScreenTab.Search)
+        handleRootTabClick(AppScreenTab.Search, focusSearchBox = false)
         navigateToContentCount++
         confidentSearchJob[0]?.cancel()
         confidentSearchJob[0] = coroutineScope.launch {
@@ -2020,7 +2028,7 @@ private fun MainAppContent(
 
     // The collector below outlives compositions; the click handler it calls must be the current
     // one, or a tab shown since launch (Discover, Live TV) would still look hidden to it.
-    val latestRootTabClick = rememberUpdatedState<(AppScreenTab) -> Unit>(::handleRootTabClick)
+    val latestRootTabClick = rememberUpdatedState<(AppScreenTab) -> Unit> { tab -> handleRootTabClick(tab) }
 
     // A bar outside the tab host (the Settings screen's) asking for an entry it has no callback for.
     // Through latestRootTabClick, so a tab switched on after launch is not refused by a stale check.
@@ -2340,7 +2348,30 @@ private fun MainAppContent(
     val panelRingOpen by remember {
         com.nuvio.app.features.panelring.PanelRingController.state.map { it != null }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
-    LaunchedEffect(selectedTab, currentBackStackEntry, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen) {
+    // Showcase draws its own trailer over everything; Home's must not play under it.
+    val showcaseActive by com.nuvio.app.features.showcase.ShowcaseController.active.collectAsStateWithLifecycle()
+    // Showcase never starts over the player (or its picture-in-picture box), game mode or the launch overlay.
+    // Nor over a window of the app's own (the source picker, a playlist, the panel ring, the search box).
+    LaunchedEffect(currentBackStackEntry, hostedPlayer, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen, searchOverlayActive) {
+        com.nuvio.app.features.showcase.ShowcaseController.setBlocked(
+            navController.currentDestination?.hasRoute<PlayerRoute>() == true || hostedPlayer != null ||
+                gameModeActive || startupOverlayVisible != null ||
+                streamPickerOpen || playlistWindowOpen || panelRingOpen || searchOverlayActive,
+        )
+    }
+    // Showcase's own box holds keyboard focus while it is up, and Compose drops focus entirely when it
+    // goes (as with game mode below): hand it back to the tab content, unless it opened a title's details.
+    var showcaseWasActive by remember { mutableStateOf(showcaseActive) }
+    LaunchedEffect(showcaseActive) {
+        if (showcaseWasActive && !showcaseActive &&
+            com.nuvio.app.features.showcase.ShowcaseController.lastStopReason !=
+            com.nuvio.app.features.showcase.ShowcaseController.STOP_OPENED_DETAILS
+        ) {
+            navigateToContentCount++
+        }
+        showcaseWasActive = showcaseActive
+    }
+    LaunchedEffect(selectedTab, currentBackStackEntry, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen, searchOverlayActive, showcaseActive) {
         val onTabsWithHomeStyleTab = (
             selectedTab == AppScreenTab.Home ||
                 selectedTab == AppScreenTab.Search ||
@@ -2351,9 +2382,12 @@ private fun MainAppContent(
         val onFolderDetail = navController.currentDestination?.hasRoute<FolderDetailRoute>() == true
         // Game mode covers the home screen, and the desktop trailer surface is a native canvas
         // that would paint straight over it — so the hero must count as "not home" while it is up.
+        // The search box open over the page counts as leaving it too: a trailer that started (and went full screen)
+        // while someone was still typing or picking a suggestion took the page from under the box (a Dec 2026 report).
+        // The Search tab's own results keep their trailers (Settings: trailers in search).
         HomeHeroTrailerGate.setHomeActive(
             (onTabsWithHomeStyleTab || onFolderDetail) && !gameModeActive && startupOverlayVisible == null &&
-                !streamPickerOpen && !playlistWindowOpen && !panelRingOpen,
+                !streamPickerOpen && !playlistWindowOpen && !panelRingOpen && !searchOverlayActive && !showcaseActive,
         )
     }
 
@@ -4509,7 +4543,11 @@ private fun MainAppContent(
                     runCatching { navController.getBackStackEntry<TabsRoute>() }.getOrNull()
                 }
                 val playerOnTop = currentBackStackEntry?.destination?.hasRoute<PlayerRoute>() == true
+                // The tabs' saved state (Live TV's page and provider, scroll places) lives here, above the layer
+                // that leaves during playback; held inside it, all of it was dropped and Live TV came back on the stages.
+                val tabsStateHolder = rememberSaveableStateHolder()
                 if (tabsEntry != null && !playerOnTop) {
+                    CompositionLocalProvider(LocalTabsStateHolder provides tabsStateHolder) {
                     KeptAliveLayer(
                         visible = currentBackStackEntry?.destination?.hasRoute<TabsRoute>() == true,
                         lifecycleOwner = tabsEntry,
@@ -5017,6 +5055,7 @@ private fun MainAppContent(
                             }
                         }
                     }
+                    }
                 }
                 // fork:pip-browse - the player drawn outside the graph: over the screens as its route
                 // was, or in its corner box over the app once PiP took the route away.
@@ -5028,6 +5067,15 @@ private fun MainAppContent(
                 com.nuvio.app.features.player.PlayerHostLayer(
                     hosted = hostedPlayer,
                     currentPlayerLaunchId = currentPlayerLaunchId,
+                )
+                // Showcase: trailers over every screen while it is on (Settings > Screensaver).
+                com.nuvio.app.features.showcase.ShowcaseHost(
+                    onOpenDetails = { type, id ->
+                        coroutineScope.launch {
+                            val (openType, openId) = com.nuvio.app.features.tonight.tonightOpenableId(type, id)
+                            navController.navigateIfResumed(DetailRoute(type = openType, id = openId))
+                        }
+                    },
                 )
                 }
                 }
@@ -5802,6 +5850,12 @@ private fun MainAppContent(
                             return@LaunchedEffect
                         }
                         val cachedUsenetStream = cached.toUsenetStream()
+                        if (cachedUsenetStream != null && com.nuvio.app.features.usenet.UsenetEngine.hasFailed(cachedUsenetStream)) {
+                            // It failed for good last time (missing articles, say, part way in):
+                            // forget it and choose a source as usual instead of opening it again.
+                            StreamLinkCacheRepository.remove(cacheKey)
+                            return@LaunchedEffect
+                        }
                         if (cachedUsenetStream != null) {
                             // Holds autoplay back while the engine opens the release again.
                             reuseNavigated = true
@@ -6177,13 +6231,16 @@ private fun MainAppContent(
                     saveForReuse: Boolean = true,
                     // "Play on device…": resolve as usual, then hand the stream to the cast picker.
                     castToDevice: Boolean = false,
+                    // A Usenet failover handing on to the next release: "Finding source" is still up
+                    // (resolvingDebridStream) and stays up, instead of dropping between releases.
+                    continuingFailover: Boolean = false,
                 ) {
                     if (stream.needsUsenetPreparation) {
                         if (castToDevice) {
                             NuvioToastController.show("Usenet sources can't be played on another device yet")
                             return
                         }
-                        if (resolvingDebridStream) return
+                        if (resolvingDebridStream && !continuingFailover) return
                         streamRouteScope.launch {
                             resolvingDebridStream = true
                             val opened = runCatching {
@@ -6191,15 +6248,17 @@ private fun MainAppContent(
                             }
                                 .onFailure { if (it is CancellationException) throw it }
                                 .getOrElse { error ->
-                                    resolvingDebridStream = false
+                                    // "Finding source" stays up while the next release is checked and
+                                    // opened; it went off here and on again for each release.
                                     sourceIdentityKey?.let(pickerFailoverTried::add)
                                     stream.playerSourceIdentityKey()?.let(pickerFailoverTried::add)
-                                    val next = if (playerSettings.streamFailoverEnabled) {
+                                    val excludeUsenet = com.nuvio.app.features.usenet.usenetUnavailable(error)
+                                    val pickNext = { tried: Set<String> ->
                                         nextFailoverStream(
                                             streams = StreamsRepository.uiState.value.groups.flatMap { it.streams },
                                             activeIdentityKey = null,
-                                            triedIdentityKeys = pickerFailoverTried,
-                                            excludeUsenet = com.nuvio.app.features.usenet.usenetUnavailable(error),
+                                            triedIdentityKeys = tried,
+                                            excludeUsenet = excludeUsenet,
                                             // The same ranking the player's own failover uses. Without it the
                                             // walk took the list's order, where Local library comes first, so a
                                             // release that failed to open fell back to a local file scored -120
@@ -6217,10 +6276,27 @@ private fun MainAppContent(
                                                 contentType = launch.type,
                                             ),
                                         )
+                                    }
+                                    if (playerSettings.streamFailoverEnabled && !excludeUsenet &&
+                                        com.nuvio.app.features.usenet.UsenetSettingsRepository.engine.checkFailoverReleases
+                                    ) {
+                                        // The next few Usenet releases are checked at once, so the walk
+                                        // skips the ones that would fail instead of opening each in turn.
+                                        com.nuvio.app.features.usenet.checkUpcomingUsenetReleases(pickerFailoverTried.toSet(), pickNext) { release ->
+                                            com.nuvio.app.features.usenet.UsenetEngine.check(release, streamLookupSeasonNumber, streamLookupEpisodeNumber)
+                                        }
+                                    }
+                                    // Ranking a few hundred rows takes a few hundred ms: off the UI thread.
+                                    val next = if (playerSettings.streamFailoverEnabled) {
+                                        // A copy: the set is the UI thread's, and ranking runs elsewhere.
+                                        val tried = pickerFailoverTried.toSet()
+                                        withContext(Dispatchers.Default) { pickNext(tried) }
                                     } else {
                                         null
                                     }
                                     val compressed = com.nuvio.app.features.usenet.usenetCompressedSkip(error)
+                                    val handOnToUsenet = next?.needsUsenetPreparation == true
+                                    if (!handOnToUsenet) resolvingDebridStream = false
                                     if (next == null) {
                                         NuvioToastController.show(
                                             if (compressed) getString(Res.string.usenet_compressed_unplayable)
@@ -6239,6 +6315,7 @@ private fun MainAppContent(
                                         forceExternal = forceExternal,
                                         forceInternal = forceInternal,
                                         saveForReuse = saveForReuse,
+                                        continuingFailover = handOnToUsenet,
                                     )
                                     return@launch
                                 }
@@ -6909,6 +6986,9 @@ private fun browsingActivity(
 private inline fun <reified T : Any> NavBackStackEntry.routeOrNull(): T? =
     runCatching { toRoute<T>() }.getOrNull()
 
+/** The tab host's saved state, held above the layer that playback takes away (see the TabsRoute layer). */
+private val LocalTabsStateHolder = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.saveable.SaveableStateHolder?> { null }
+
 @Composable
 private fun AppTabHost(
     selectedTab: AppScreenTab,
@@ -6982,7 +7062,7 @@ private fun AppTabHost(
     onTonightPlay: (type: String, id: String) -> Unit = { _, _ -> }, // fork:tonight
     onTonightDetails: (type: String, id: String) -> Unit = { _, _ -> }, // fork:tonight
 ) {
-    val tabStateHolder = rememberSaveableStateHolder()
+    val tabStateHolder = LocalTabsStateHolder.current ?: rememberSaveableStateHolder()
     // A cloud item can be a folder (a season pack), so a poster click has to ask which file rather
     // than start one. Held here because the poster grid is shared by Home, Search and Library.
     var cloudFileChooserTarget by remember { mutableStateOf<CloudLibraryItem?>(null) }
@@ -7704,6 +7784,14 @@ private fun DesktopSidebarItem(
  * the Discover tab's row-1 header, where it browses in place instead of hiding behind the bar.
  */
 /** fork:navbar-search - [text] with the part that matches [typed] in bold, so a prediction reads as a completion. */
+/** One frame's worth of the search panel: its rows, the highlighted one, the text matched in bold, and the Clear button. */
+private class SearchPanelView(
+    val entries: List<com.nuvio.app.features.search.Prediction>,
+    val selectedIndex: Int,
+    val typed: String,
+    val clearHistoryShown: Boolean,
+)
+
 private fun boldMatch(text: String, typed: String): androidx.compose.ui.text.AnnotatedString {
     val line = typed.trim()
     val at = if (line.isEmpty()) -1 else text.indexOf(line, ignoreCase = true)
@@ -7867,6 +7955,13 @@ private fun TabletFloatingTopBar(
         pickerEntries.isNotEmpty() &&
         !panelDismissed &&
         (!hideWhileSearchActive || activationZoneHovered)
+    // What the panel showed the last time it was open, kept on screen while it fades out. Picking a line runs the search,
+    // which moves that line to the top of the history and empties the box, so the closing panel redrew with the history
+    // reordered and the line you had clicked appeared to jump to the top, as if another one had been picked.
+    val livePanelView = SearchPanelView(pickerEntries, pickerSelectedIndex, picker.typed, showingHistory && picker.held == null)
+    val closingPanelView = remember { arrayOf(livePanelView) }
+    if (pickerVisible) closingPanelView[0] = livePanelView
+    val panelView = if (pickerVisible) livePanelView else closingPanelView[0]
     // Only the Library menu still hangs off the bar. The search history and suggestions are their own panel a little
     // below it (2026-11-15): reshaping the pill to take them in looked jank however it was timed.
     val attachedPanelVisible = libraryMenuVisible
@@ -7897,7 +7992,9 @@ private fun TabletFloatingTopBar(
     }
 
     val pickerListState = rememberLazyListState()
-    LaunchedEffect(pickerSelectedIndex, pickerEntries) {
+    LaunchedEffect(pickerSelectedIndex, pickerEntries, pickerVisible) {
+        // A closing panel keeps its last rows (panelView): leave its scroll where it was.
+        if (!pickerVisible) return@LaunchedEffect
         if (pickerSelectedIndex < 0) {
             if (pickerEntries.isNotEmpty()) {
                 pickerListState.scrollToItem(0)
@@ -8362,8 +8459,8 @@ private fun TabletFloatingTopBar(
                         .width(topBarWidth)
                         .smoothBorder(1.dp, dividerColor, searchPanelShape),
                 ) {
-                    val shownEntries = pickerEntries
-                    val shownSelectedIndex = pickerSelectedIndex
+                    val shownEntries = panelView.entries
+                    val shownSelectedIndex = panelView.selectedIndex
                     LazyColumn(
                         state = pickerListState,
                         modifier = Modifier
@@ -8394,6 +8491,11 @@ private fun TabletFloatingTopBar(
                                     .fillMaxWidth()
                                     .background(rowBg)
                                     .hoverable(rowInteraction)
+                                    // A clickable takes focus on a mouse press. Leaving the box closes this panel
+                                    // (pickerVisible), so the row was gone before the button came up and the click was
+                                    // lost: a slow laptop, or a click held past the 120 ms fade, did nothing. The box
+                                    // keeps focus; Up and Down already walk the rows from there.
+                                    .focusProperties { canFocus = false }
                                     .clickable(interactionSource = rowInteraction, indication = null) {
                                         runSearch(entry.text)
                                     }
@@ -8419,7 +8521,7 @@ private fun TabletFloatingTopBar(
                                     tint = inactiveIconTint,
                                 )
                                 androidx.compose.material3.Text(
-                                    text = boldMatch(entry.text, picker.typed),
+                                    text = boldMatch(entry.text, panelView.typed),
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = activeIconTint,
@@ -8428,7 +8530,7 @@ private fun TabletFloatingTopBar(
                                 )
                                 // Inline pill button on the bottom history row so clearing history
                                 // does not expand the dropdown panel with an extra footer row.
-                                if (showingHistory && picker.held == null && isLast) {
+                                if (panelView.clearHistoryShown && isLast) {
                                     val clearInteraction = remember { MutableInteractionSource() }
                                     val clearHovered by clearInteraction.collectIsHoveredAsState()
                                     val clearBg by animateColorAsState(
@@ -8456,6 +8558,7 @@ private fun TabletFloatingTopBar(
                                             .clip(clearShape)
                                             .background(clearBg)
                                             .hoverable(clearInteraction)
+                                            .focusProperties { canFocus = false }
                                             .clickable(
                                                 interactionSource = clearInteraction,
                                                 indication = null,

@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +53,8 @@ import com.nuvio.app.features.debrid.DEBRID_PREPARE_INSTANT_PLAYBACK_DEFAULT_LIM
 import com.nuvio.app.features.cloud.cloudLibraryWindowLabel
 import com.nuvio.app.features.debrid.DebridCloudLibraryWindow
 import com.nuvio.app.features.debrid.DebridCredentialValidator
+import com.nuvio.app.features.debrid.DebridKeyHealth
+import com.nuvio.app.features.debrid.DebridKeyState
 import com.nuvio.app.features.debrid.DebridDeviceAuthorization
 import com.nuvio.app.features.debrid.DebridDeviceAuthorizationTokenResult
 import com.nuvio.app.features.debrid.DebridProvider
@@ -93,6 +96,9 @@ import nuvio.composeapp.generated.resources.settings_debrid_cloud_library_descri
 import nuvio.composeapp.generated.resources.settings_debrid_cloud_library_window
 import nuvio.composeapp.generated.resources.settings_debrid_cloud_library_window_description
 import nuvio.composeapp.generated.resources.settings_debrid_connected
+import nuvio.composeapp.generated.resources.settings_debrid_device_auth_rejected
+import nuvio.composeapp.generated.resources.settings_debrid_key_rejected
+import nuvio.composeapp.generated.resources.settings_debrid_reconnect
 import nuvio.composeapp.generated.resources.settings_debrid_connect_provider
 import nuvio.composeapp.generated.resources.settings_debrid_disconnect_provider
 import nuvio.composeapp.generated.resources.settings_debrid_device_auth_code_copied
@@ -299,6 +305,11 @@ internal fun LazyListScope.debridSettingsContent(
         val providers = remember { DebridProviders.visible() }
         val notSetLabel = stringResource(Res.string.settings_debrid_not_set)
         val connectedLabel = stringResource(Res.string.settings_debrid_connected)
+        val rejectedLabel = stringResource(Res.string.settings_debrid_key_rejected)
+        // Recomposes when a check lands; asks again whenever the page shows or a key changes.
+        val keyHealthVersion by DebridKeyHealth.version.collectAsState()
+        val savedKeys = providers.map { settings.apiKeyFor(it.id) }
+        LaunchedEffect(savedKeys) { DebridKeyHealth.checkConfiguredKeys() }
 
         SettingsSection(
             title = stringResource(Res.string.settings_debrid_section_providers),
@@ -323,8 +334,12 @@ internal fun LazyListScope.debridSettingsContent(
                         value = providerCredentialStatus(
                             provider = provider,
                             credential = settings.apiKeyFor(provider.id),
+                            keyState = keyHealthVersion.let {
+                                DebridKeyHealth.stateFor(provider.id, settings.apiKeyFor(provider.id))
+                            },
                             notSetLabel = notSetLabel,
                             connectedLabel = connectedLabel,
+                            rejectedLabel = rejectedLabel,
                         ),
                         enabled = true,
                         onClick = {
@@ -344,6 +359,9 @@ internal fun LazyListScope.debridSettingsContent(
                 DebridDeviceAuthDialog(
                     provider = provider,
                     currentValue = settings.apiKeyFor(provider.id),
+                    keyRejected = keyHealthVersion.let {
+                        DebridKeyHealth.stateFor(provider.id, settings.apiKeyFor(provider.id)) == DebridKeyState.Rejected
+                    },
                     onConnected = { token -> DebridSettingsRepository.setProviderApiKey(provider.id, token) },
                     onDisconnect = { DebridSettingsRepository.setProviderApiKey(provider.id, "") },
                     onDismiss = { activeDeviceAuthProviderId = null },
@@ -1446,13 +1464,17 @@ private enum class DebridStreamPicker {
 private fun DebridDeviceAuthDialog(
     provider: DebridProvider,
     currentValue: String,
+    keyRejected: Boolean,
     onConnected: (String) -> Unit,
     onDisconnect: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     val clipboardManager = LocalClipboardManager.current
-    val isConnected = currentValue.isNotBlank()
+    // Reconnect runs the device flow with the old key still saved, and the new token replaces it
+    // only once it arrives. Disconnecting first would leave nothing saved if the flow is abandoned.
+    var reconnecting by rememberSaveable(provider.id) { mutableStateOf(false) }
+    val isConnected = currentValue.isNotBlank() && !reconnecting
     var restartNonce by rememberSaveable(provider.id) { mutableStateOf(0) }
     var session by remember(provider.id, restartNonce, isConnected) { mutableStateOf<DebridDeviceAuthorization?>(null) }
     var isStarting by remember(provider.id, restartNonce, isConnected) { mutableStateOf(!isConnected) }
@@ -1561,7 +1583,13 @@ private fun DebridDeviceAuthDialog(
                 provider.displayName,
             ),
         ) {
-            if (isConnected) {
+            if (isConnected && keyRejected) {
+                Text(
+                    text = stringResource(Res.string.settings_debrid_device_auth_rejected, provider.displayName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else if (isConnected) {
                 Text(
                     text = stringResource(Res.string.settings_debrid_device_auth_connected, provider.displayName),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1650,6 +1678,14 @@ private fun DebridDeviceAuthDialog(
                         },
                     ) {
                         Text(stringResource(Res.string.settings_debrid_disconnect))
+                    }
+                    Button(
+                        onClick = {
+                            clearPendingDeviceAuthorization(provider.id)
+                            reconnecting = true
+                        },
+                    ) {
+                        Text(stringResource(Res.string.settings_debrid_reconnect))
                     }
                 }
                 if (!isConnected && !isStarting && session == null) {
@@ -1830,12 +1866,17 @@ private fun maskDebridApiKey(key: String, notSetLabel: String): String {
 private fun providerCredentialStatus(
     provider: DebridProvider,
     credential: String,
+    keyState: DebridKeyState,
     notSetLabel: String,
     connectedLabel: String,
+    rejectedLabel: String,
 ): String =
-    when (provider.authMethod) {
-        DebridProviderAuthMethod.DeviceCode -> if (credential.isBlank()) notSetLabel else connectedLabel
-        DebridProviderAuthMethod.ApiKey -> maskDebridApiKey(credential, notSetLabel)
+    when {
+        credential.isBlank() -> notSetLabel
+        // Only a refusal from the provider says this; an unchecked key still reads as before.
+        keyState == DebridKeyState.Rejected -> rejectedLabel
+        provider.authMethod == DebridProviderAuthMethod.DeviceCode -> connectedLabel
+        else -> maskDebridApiKey(credential, notSetLabel)
     }
 
 @Composable

@@ -33,7 +33,8 @@ object IptvEpgRepository {
     private val json = Json { ignoreUnknownKeys = true }
 
     private const val SHORT_TTL_MS = 10 * 60 * 1000L
-    private const val CACHE_VERSION = 2 // fork:live-tv-stage - 2: descriptions, episodes, pictures
+    // fork:live-tv-stage - 2: descriptions, episodes, pictures. fork:live-tv-guide-loose - 3: near-miss ids and names.
+    private const val CACHE_VERSION = 3
 
     data class GuideState(val guide: XmltvGuide? = null, val loading: Boolean = false, val failed: Boolean = false)
 
@@ -245,7 +246,7 @@ object IptvEpgRepository {
     /** Now and next for [channel]: the XMLTV guide, else (not M3U) a `get_short_epg` request. */
     suspend fun nowAndNext(playlist: IptvPlaylist, channel: IptvChannel): List<IptvEpgEntry> {
         cached(playlist, channel)?.let { return it }
-        if (playlist.type == IptvPlaylistType.M3u) return emptyList()
+        if (playlist.type == IptvPlaylistType.M3u || playlist.type == IptvPlaylistType.Addon) return emptyList()
         val streamId = channel.streamId ?: return emptyList()
         return try {
             val entries = if (playlist.type == IptvPlaylistType.Stalker) {

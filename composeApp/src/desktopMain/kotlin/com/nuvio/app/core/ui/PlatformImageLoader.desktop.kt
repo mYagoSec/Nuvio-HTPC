@@ -74,7 +74,9 @@ internal fun ComponentRegistry.Builder.addDesktopArtworkComponents() {
     // it declines falls to the high-quality still decoder, which would otherwise have gone to
     // Coil's own - the one that reduces with nearest-neighbour.
     add(GithubRawImageMapper)
-    // Outermost, so a background refresh starts after the request that asked for it is in memory.
+    // First of all: a poster on a network share is refused before anything reads it (NTLM leak).
+    add(NetworkShareImageGuard())
+    // Outermost of the rest, so a background refresh starts after the request that asked for it is in memory.
     add(ImageRevalidationStartInterceptor())
     add(HeroBackdropPrefetchJoinInterceptor())
     add(DesktopArtworkSizeInterceptor())

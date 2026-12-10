@@ -1318,6 +1318,10 @@
   <string name="settings_debrid_disconnect_provider">Koble fra %1$s</string>
   <string name="settings_debrid_disconnect">Koble fra</string>
   <string name="settings_debrid_device_auth_connected">%1$s er koblet til på denne enheten.</string>
+  <string name="debrid_key_rejected_toast">%1$s godtar ikke lenger den lagrede nøkkelen. Koble den til på nytt i Innstillinger.</string>
+  <string name="settings_debrid_key_rejected">Nøkkel avvist</string>
+  <string name="settings_debrid_device_auth_rejected">%1$s godtar ikke lenger denne tilkoblingen, vanligvis fordi API-nøkkelen ble tilbakestilt på nettstedet til %1$s. Koble til på nytt for å fikse det.</string>
+  <string name="settings_debrid_reconnect">Koble til på nytt</string>
   <string name="settings_debrid_device_auth_starting">Starter sikker innlogging...</string>
   <string name="settings_debrid_device_auth_instructions">Åpne lenken og skriv inn denne koden for å godkjenne Nuvio.</string>
   <string name="settings_debrid_device_auth_code_copied">Kode kopiert.</string>
@@ -2084,6 +2088,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Hopp også automatisk over introer og oppsummeringer fra fellesskaps- og API-tidsangivelser, hvis nøyaktighet varierer fra kilde til kilde.</string>
   <string name="settings_playback_skip_auto_accept_outros">Hopp også over rulletekster</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Rulletekster hoppes over som intro, fra de samme kildene. Kommer det ikke noe etter, avslutter det episoden og går videre, som knappen.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Forsinkelse for automatisk hopp</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Hvor lenge hopp over-knappen vises før det hoppes automatisk. Lukker du knappen i mellomtiden, avbrytes hoppet.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
   <string name="settings_playback_source_scope">Auto-play kildeomfang</string>
   <string name="settings_playback_source_scope_all_addons">Alle installerte tillegg</string>
   <string name="settings_playback_source_scope_all_addons_description">Auto-play vurderer kun strømmer fra installerte tillegg.</string>
@@ -2654,6 +2661,14 @@
   <string name="streams_download_folder_sort_library">Bibliotekrekkefølge</string>
   <string name="streams_download_season_inspecting">Finner samsvarende episodefiler fra dette tillegget…</string>
   <string name="streams_download_season_queued">La %1$d episoder i kø til %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Sesong %2$d</string>
+  <string name="streams_download_season_progress">Sjekker episode %1$d av %2$d for samme utgivelse…</string>
+  <string name="streams_download_season_already_running">Denne sesongen søkes allerede. Vent til søket er ferdig.</string>
+  <string name="streams_download_season_queued_of">La %1$d av %2$d episoder i kø til %3$s.</string>
+  <string name="streams_download_season_all_present">Alle episodene i denne sesongen er allerede i kø eller i biblioteket.</string>
+  <string name="streams_download_season_single_release">Denne raden er en utgivelse med én episode, så ingen andre episoder kom fra den. Velg en rad med sesongpakke for resten.</string>
+  <string name="streams_download_season_not_found">Ikke funnet i denne utgivelsen: %1$s.</string>
+  <string name="streams_download_season_already_have">Allerede i kø eller i biblioteket: %1$s.</string>
   <string name="streams_download_season_no_files">Fant ingen episodefiler i denne pakken.</string>
   <string name="streams_download_season_not_cached">Denne pakken er ikke bufret hos debrid-tjenesten din.</string>
   <string name="streams_download_season_missing_provider">Sesongnedlastinger krever TorBox eller Premiumize med lenkeløsing aktivert.</string>
@@ -2661,6 +2676,7 @@
   <string name="streams_download_season_failed">Kunne ikke åpne sesongpakken.</string>
   <string name="streams_download_season_failed_reason">Kunne ikke åpne sesongpakken: %1$s</string>
   <string name="streams_inspect_source">Se innhold</string>
+  <string name="streams_inspect_needs_link_resolving">Slå på «%1$s» i Innstillinger &gt; Debrid for å se filene i denne kilden.</string>
   <string name="streams_download_pack_title">Sesongpakke</string>
   <string name="streams_download_pack_inspecting">Åpner denne pakken hos debrid-tjenesten din…</string>
   <string name="streams_download_season_pack_fallback">Kunne ikke lese pakkens innhold – søker etter hver episode i stedet…</string>
@@ -3372,6 +3388,7 @@
   <string name="plugins_error_enter_valid_url">Skriv inn en gyldig plugin-URL.</string>
   <string name="plugins_error_install_failed">Kunne ikke installere plugin-repositoryet</string>
   <string name="plugins_error_provider_not_found">Leverandøren ble ikke funnet</string>
+  <string name="plugins_error_repo_needs_https">Plugin-repositorier krever HTTPS. Vanlig HTTP fungerer bare på hjemmenettverket.</string>
   <string name="plugins_error_refresh_failed">Kunne ikke oppdatere repositoryet</string>
   <string name="plugins_error_unavailable_build">Plugins er ikke tilgjengelige i denne versjonen.</string>
   <string name="plugins_group_by_repo_desc">Under Strømmer vises én leverandør per repository i stedet for én per kilde.</string>
@@ -3682,6 +3699,7 @@
   <string name="settings_home_display_mode_adaptive_description">Beskjærer hero-bakgrunnen for å holde brennpunktet i bildet når den endres.</string>
   <string name="settings_home_display_mode_basic">Enkel</string>
   <string name="settings_home_display_mode_basic_description">Statisk hero-bakgrunn uten ekstra effekter.</string>
+  <string name="settings_home_display_mode_needs_hero">Krever hero-seksjonen: slå på Vis hero-seksjon lenger ned for å endre den. Så lenge den er av, vises TV-modus som Enkel.</string>
   <string name="settings_home_display_mode_tv">TV-modus</string>
   <string name="settings_home_display_mode_tv_description">Nuvio HTPCs vakre, oppslukende rad-for-rad-oppsett.</string>
   <string name="settings_home_hero_badge_count">Antall hero-merker</string>
@@ -3692,6 +3710,12 @@
   <string name="settings_home_hero_badge_position_bottom">Nederst på bakgrunnen</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Øverst til høyre, horisontalt</string>
   <string name="settings_home_hero_badge_position_top_vertical">Øverst til høyre, vertikalt</string>
+  <string name="settings_home_hero_badge_position_top_center">Øverst i midten</string>
+  <string name="settings_home_adaptive_source_picker">Kildevelger</string>
+  <string name="settings_home_adaptive_source_picker_hero">I toppfeltet</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Åpnes i bakgrunnsområdet ved siden av detaljene, tilpasset høyden på toppfeltet.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Sprettoppvindu</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Åpnes som et vindu over skjermen.</string>
   <string name="settings_home_hero_badge_size">Størrelse på hero-merker</string>
   <string name="settings_home_hero_badge_size_description">Endre merkestørrelser.</string>
   <string name="settings_home_hero_height">Hero-høyde</string>
@@ -3719,6 +3743,7 @@
   <string name="settings_hero_backdrop_crossfade_off">Av</string>
   <string name="settings_home_tv_full_backdrop">Full bakgrunn</string>
   <string name="settings_home_tv_full_backdrop_description">Bakgrunnen blir fullskjerm i stedet for å tone ut over plakatene.</string>
+  <string name="settings_home_adaptive_full_backdrop_description">Bakgrunnen fyller hele vinduet, og radene ligger oppå bildet i stedet for under det.</string>
   <string name="settings_home_tv_ambient_background">Omgivelsesbakgrunn</string>
   <string name="settings_home_tv_ambient_background_description">Tonet skjermen med en uskarp fargetone fra bakgrunnen i stedet for svart.</string>
     <string name="settings_home_tv_two_rows">To rader</string>
@@ -3732,6 +3757,8 @@
   <string name="settings_home_see_more_arrows_description">Åpne katalogikon i stedet for uendelig rulling.</string>
   <string name="settings_home_hover_preview">Forhåndsvisning ved hover</string>
   <string name="settings_home_hover_preview_description">Hold pekeren over en plakat for å åpne et kort med bakgrunn, beskrivelse og hurtighandlinger. Huskes separat for hver visningsmodus.</string>
+    <string name="settings_home_hover_preview_trailer">Spill av trailer i forhåndsvisningen</string>
+    <string name="settings_home_hover_preview_trailer_description">Når kortet er åpent, spiller bildet tittelens trailer, med lyden du har valgt for trailere. Bare i Basic.</string>
   <string name="settings_home_smooth_scrolling">Myk rulling</string>
   <string name="settings_home_smooth_scrolling_description">Myk rulling med musehjul i Enkel- og Adaptiv-modus.</string>
   <string name="settings_home_wheel_scrolling">Musehjul</string>
@@ -3983,7 +4010,7 @@
   <string name="iptv_settings_section_playback">Avspilling</string>
   <string name="iptv_settings_intro">Nuvio inneholder ingen kanaler. Legg til opplysningene IPTV-leverandøren din ga deg.</string>
   <string name="iptv_settings_add_playlist">Legg til spilleliste</string>
-  <string name="iptv_settings_add_playlist_description">En Xtream Codes-innlogging, en Stalker-portal eller en M3U-lenke.</string>
+    <string name="iptv_settings_add_playlist_description">En Xtream Codes-innlogging, en Stalker-portal, en M3U-lenke eller en kanalliste fra et tillegg.</string>
   <string name="iptv_settings_refresh_interval">Oppdater kanaler og guide</string>
   <string name="iptv_settings_refresh_interval_description">Hvor ofte kanallisten og programguiden lastes ned på nytt. Begge beholdes mellom oppstarter.</string>
   <string name="iptv_settings_refresh_every_launch">Ved hver oppstart</string>
@@ -3998,6 +4025,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">M3U-lenke</string>
   <string name="iptv_playlist_type_stalker">Stalker-portal</string>
+    <string name="iptv_playlist_type_addon">Tillegg</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d kanaler</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · ikke lastet inn ennå</string>
   <string name="iptv_playlist_summary_loading">%1$s · oppdaterer…</string>
@@ -4029,6 +4057,13 @@
   <string name="iptv_playlist_missing_fields">Fyll ut server, brukernavn og passord.</string>
   <string name="iptv_playlist_missing_url">Skriv inn spilleliste-URL-en.</string>
   <string name="iptv_playlist_missing_stalker">Skriv inn portal-URL og en MAC som 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Velg en kanalliste fra et installert tillegg.</string>
+    <string name="iptv_playlist_addon_catalog">Kanalliste</string>
+    <string name="iptv_playlist_addon_catalog_description">Velg en kanalliste for Direkte-TV som et installert tillegg tilbyr.</string>
+    <string name="iptv_playlist_addon_all_lists">Alle lister</string>
+    <string name="iptv_playlist_addon_empty">Ingen installerte tillegg tilbyr kanallister for Direkte-TV. Installer et under Tillegg først (for eksempel Pengu Play eller CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (tillegget er ikke installert eller er slått av)</string>
+    <string name="iptv_link_failed">%1$s: tillegget ga ingen avspillbar strøm.</string>
   <string name="iptv_test_ok_channels">Tilkoblet. Fant %1$d kanaler.</string>
   <string name="iptv_test_ok_account">Tilkoblet. Konto %1$s, opptil %2$d tilkoblinger.</string>
   <string name="iptv_test_ok_account_expires">Tilkoblet. Konto %1$s, opptil %2$d tilkoblinger, utløper %3$s.</string>
@@ -4059,6 +4094,18 @@
   <string name="iptv_proxy_password">Proxy-passord</string>
   <string name="iptv_channel_picker_filter">Filtrer kanaler</string>
   <string name="iptv_category_other">Andre</string>
+  <string name="iptv_hide_channel">Skjul denne kanalen</string>
+  <string name="iptv_hide_group">Skjul gruppen «%1$s»</string>
+  <string name="iptv_hidden_title">Skjulte grupper og kanaler</string>
+  <string name="iptv_hidden_description">Skjul grupper som Adult eller XXX, og enkeltkanaler, fra hele Direkte-TV: listene, visningene, guiden, søket og kanalbytte. Gjelder alle typer spillelister; en oppdatering lar dem forbli skjult.</string>
+  <string name="iptv_hidden_summary">Skjult nå: %1$d grupper, %2$d kanaler.</string>
+  <string name="iptv_hidden_filter">Finn en gruppe</string>
+  <string name="iptv_hidden_groups">Grupper (slå av for å skjule)</string>
+  <string name="iptv_hidden_channels">Skjulte kanaler (slå på for å vise igjen)</string>
+  <string name="iptv_hidden_group_channels">%1$d kanaler</string>
+  <string name="iptv_hidden_group_gone">Ikke lenger i spillelisten</string>
+  <string name="iptv_hidden_loading">Laster kanallisten…</string>
+  <string name="iptv_hidden_playlist">Spilleliste</string>
   <string name="iptv_category_favourites">Favoritter</string>
   <string name="iptv_category_recent">Nylig sett</string>
   <string name="iptv_category_all">Alle kanaler</string>
@@ -4066,7 +4113,7 @@
   <string name="iptv_tab_loading">Laster inn kanaler…</string>
   <string name="iptv_tab_retry">Prøv igjen</string>
   <string name="iptv_tab_open_settings">Innstillinger for Direkte-TV</string>
-  <string name="iptv_tab_empty_no_playlist">Ingen spilleliste for Direkte-TV ennå. Legg til en i innstillingene for Direkte-TV: en Xtream Codes-pålogging, en Stalker-portal eller en M3U-lenke.</string>
+    <string name="iptv_tab_empty_no_playlist">Ingen spilleliste for Direkte-TV ennå. Legg til en i innstillingene for Direkte-TV: en Xtream Codes-pålogging, en Stalker-portal, en M3U-lenke eller en kanalliste fra et tillegg.</string>
   <string name="iptv_tab_refresh">Oppdater kanaler og guide</string>
   <string name="iptv_tab_next">Neste %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Legg til i favoritter</string>
@@ -4076,6 +4123,8 @@
   <string name="iptv_tab_empty_filter">Ingen kanaler samsvarer med det navnet.</string>
   <string name="iptv_settings_rewind">Tilbakespolingsbuffer</string>
   <string name="iptv_settings_rewind_description">Hvor langt tilbake du kan spole en direktekanal. Lengre buffere lagres på disk, omtrent 90 MB per minutt, og tømmes når avspillingen stopper.</string>
+  <string name="iptv_settings_direct_hls">Spill av kanaler direkte</string>
+  <string name="iptv_settings_direct_hls_description">Spiller av HLS-kanaler direkte fra leverandørens adresse, som når du limer inn lenken, i stedet for gjennom Nuvios lokale kopi. Prøv det hvis en kanal fryser eller hopper i Nuvio, men spiller jevnt andre steder. Reklamepauser på sammensatte kanaler som Pluto TV kan da hoppe, og gjentatte undertekster fjernes ikke lenger.</string>
   <string name="iptv_settings_rewind_standard">Noen minutter</string>
   <string name="iptv_settings_rewind_minutes">%1$d minutter</string>
   <string name="iptv_tab_show_guide">Vis programguiden</string>
@@ -4879,6 +4928,7 @@
   <string name="library_pvr_no_sources_met_the_score_threshold">Ingen kilder nådde poenggrensen</string>
   <string name="library_pvr_source_exceeds_the_configured_size_limit">Kilden overskrider den konfigurerte størrelsesgrensen</string>
   <string name="library_pvr_debrid_resolve_failed">Løsing av debrid-lenke mislyktes</string>
+  <string name="library_pvr_usenet_open_failed">Kunne ikke åpne Usenet-utgivelsen</string>
   <string name="library_pvr_no_downloadable_source">Ingen nedlastbar kilde</string>
   <string name="library_pvr_no_untried_downloadable_sources_remain">Ingen ikke-prøvde nedlastbare kilder igjen</string>
   <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio ble lukket før denne nedlastingen startet</string>
@@ -5318,4 +5368,21 @@
         <item quantity="one">Om %1$d minutt</item>
         <item quantity="other">Om %1$d minutter</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Spill trailere ved inaktivitet</string>
+    <string name="settings_showcase_enable_description">Etter inaktivitetstiden nedenfor spiller Nuvio trailere i fullskjerm i stedet for å dempe skjermen, for en TV som står på. En hvilken som helst tast eller musebevegelse avslutter; OK åpner tittelen.</string>
+    <string name="settings_showcase_idle_time">Inaktivitet før Showcase</string>
+    <string name="settings_showcase_idle_time_description">Hvor lenge Nuvio venter uten inndata mens du blar. Aldri mens avspilleren er åpen.</string>
+    <string name="settings_showcase_source">Trailere fra</string>
+    <string name="settings_showcase_source_description">Populære filmer og serier, eller en av radene dine på Hjem.</string>
+    <string name="settings_showcase_source_trending">Populært</string>
+    <string name="settings_showcase_sound">Lyd i traileren</string>
+    <string name="settings_showcase_sound_description">Av spiller traileren uten lyd.</string>
+    <string name="settings_showcase_start">Start Showcase nå</string>
+    <string name="settings_showcase_start_description">Spiller trailere til du trykker på en tast eller beveger musa. Også i systemstatusfeltets meny.</string>
+    <string name="settings_showcase_start_action">Start</string>
+    <string name="showcase_hint">OK åpner tittelen · andre taster avslutter</string>
+    <string name="showcase_no_trailers">Showcase avsluttet: ingen trailere kunne spilles</string>
+    <string name="shortcut_app_start_showcase">Start Showcase</string>
+    <string name="tray_start_showcase">Start Showcase</string>
 </resources>

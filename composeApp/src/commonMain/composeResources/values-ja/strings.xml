@@ -1399,6 +1399,10 @@
     <string name="settings_debrid_disconnect_provider">%1$s の連携を解除</string>
     <string name="settings_debrid_disconnect">連携を解除</string>
     <string name="settings_debrid_device_auth_connected">%1$s はこのデバイスで連携済みです。</string>
+    <string name="debrid_key_rejected_toast">%1$s は保存されたキーを受け付けなくなりました。設定で再連携してください。</string>
+    <string name="settings_debrid_key_rejected">キーが拒否されました</string>
+    <string name="settings_debrid_device_auth_rejected">%1$s はこの連携を受け付けなくなりました。多くの場合、%1$s のサイトで API キーがリセットされたためです。再連携すると直ります。</string>
+    <string name="settings_debrid_reconnect">再連携</string>
     <string name="settings_debrid_device_auth_starting">セキュアサインインを開始中...</string>
     <string name="settings_debrid_device_auth_instructions">リンクを開き、このコードを入力してNuvioを承認してください。</string>
     <string name="settings_debrid_device_auth_code_copied">コードをコピーしました。</string>
@@ -2188,6 +2192,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">コミュニティやAPIから得たタイミングによるイントロとあらすじも自動でスキップします。精度はソースによって異なります。</string>
     <string name="settings_playback_skip_auto_accept_outros">アウトロも自動でスキップ</string>
     <string name="settings_playback_skip_auto_accept_outros_description">アウトロとエンディングも、同じソースからイントロと同様にスキップします。アウトロの後に何も続かない場合は、ボタンを押したときと同じく、スキップするとエピソードが終了して次に進みます。</string>
+    <string name="settings_playback_skip_auto_accept_delay">自動スキップまでの待ち時間</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">自動スキップの前にスキップボタンを表示しておく時間です。その間にボタンを閉じるとスキップは取り消されます。</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d 秒</string>
     <string name="settings_playback_source_scope">自動再生のソース範囲</string>
     <string name="settings_playback_source_scope_all_addons">インストール済みのすべてのアドオン</string>
     <string name="settings_playback_source_scope_all_addons_description">自動再生はインストール済みアドオンのストリームのみを対象とします。</string>
@@ -2763,6 +2770,14 @@
     <string name="streams_download_folder_sort_library">ライブラリの順</string>
     <string name="streams_download_season_inspecting">このアドオンから一致するエピソードファイルを探しています…</string>
     <string name="streams_download_season_queued">%1$d 件のエピソードを %2$s のキューに追加しました</string>
+    <string name="streams_download_season_toast_title">%1$s · シーズン%2$d</string>
+    <string name="streams_download_season_progress">同じリリースからエピソード%1$d/%2$dを確認中…</string>
+    <string name="streams_download_season_already_running">このシーズンはすでに検索中です。完了までお待ちください。</string>
+    <string name="streams_download_season_queued_of">%2$d話中%1$d話を%3$sのキューに追加しました。</string>
+    <string name="streams_download_season_all_present">このシーズンのすべてのエピソードはすでにキューまたはライブラリにあります。</string>
+    <string name="streams_download_season_single_release">この行は1話だけのリリースのため、他のエピソードは見つかりませんでした。残りはシーズンパックの行を選んでください。</string>
+    <string name="streams_download_season_not_found">このリリースに見つからなかったもの: %1$s</string>
+    <string name="streams_download_season_already_have">すでにキューまたはライブラリにあるもの: %1$s</string>
     <string name="streams_download_season_no_files">このパックにはエピソードファイルが見つかりませんでした。</string>
     <string name="streams_download_season_not_cached">このパックは連携サービスにキャッシュされていません。</string>
     <string name="streams_download_season_missing_provider">シーズンのダウンロードには、リンク解決を有効にした TorBox または Premiumize が必要です。</string>
@@ -2770,6 +2785,7 @@
     <string name="streams_download_season_failed">シーズンパックを開けませんでした。</string>
     <string name="streams_download_season_failed_reason">シーズンパックを開けませんでした: %1$s</string>
     <string name="streams_inspect_source">内容を確認</string>
+    <string name="streams_inspect_needs_link_resolving">このソースのファイルを表示するには、設定 &gt; Debrid で「%1$s」をオンにしてください。</string>
     <string name="streams_download_pack_title">シーズンパック</string>
     <string name="streams_download_pack_inspecting">連携サービスでこのパックを開いています…</string>
     <string name="streams_download_season_pack_fallback">パックの内容を読み取れませんでした。代わりに各エピソードを検索しています…</string>
@@ -3482,6 +3498,7 @@
     <string name="plugins_error_enter_valid_url">有効なプラグインURLを入力してください。</string>
     <string name="plugins_error_install_failed">プラグインリポジトリをインストールできません</string>
     <string name="plugins_error_provider_not_found">プロバイダーが見つかりません</string>
+    <string name="plugins_error_repo_needs_https">プラグインのリポジトリには HTTPS が必要です。HTTP はホームネットワーク内でのみ使えます。</string>
     <string name="plugins_error_refresh_failed">リポジトリを更新できません</string>
     <string name="plugins_error_unavailable_build">このビルドではプラグインが利用できません。</string>
     <string name="plugins_group_by_repo_desc">ストリームでソースごとではなくリポジトリごとに1つのプロバイダーを表示します。</string>
@@ -3795,6 +3812,7 @@
     <string name="settings_home_display_mode_adaptive_description">ヒーローの背景画像が切り替わっても、焦点が見えるように切り抜きます。</string>
     <string name="settings_home_display_mode_basic">ベーシック</string>
     <string name="settings_home_display_mode_basic_description">追加のエフェクトがない、固定のヒーロー背景画像。</string>
+    <string name="settings_home_display_mode_needs_hero">ヒーローセクションが必要です。変更するには、下の「ヒーローセクションを表示」をオンにしてください。オフの間、TVモードはベーシックとして表示されます。</string>
     <string name="settings_home_display_mode_tv">TVモード</string>
     <string name="settings_home_display_mode_tv_description">Nuvio HTPC の美しく没入感のある、1行ずつ表示するレイアウト。</string>
     <string name="settings_home_hero_badge_count">ヒーローのバッジ数</string>
@@ -3805,6 +3823,12 @@
     <string name="settings_home_hero_badge_position_bottom">背景画像の下部</string>
     <string name="settings_home_hero_badge_position_top_horizontal">右上に横並び</string>
     <string name="settings_home_hero_badge_position_top_vertical">右上に縦並び</string>
+    <string name="settings_home_hero_badge_position_top_center">上部中央</string>
+    <string name="settings_home_adaptive_source_picker">ソース選択</string>
+    <string name="settings_home_adaptive_source_picker_hero">ヒーロー内</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">詳細の横の背景エリアに、ヒーローの高さに合わせて開きます。</string>
+    <string name="settings_home_adaptive_source_picker_popup">ポップアップ</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">画面の上にウィンドウとして開きます。</string>
     <string name="settings_home_hero_badge_size">ヒーローのバッジのサイズ</string>
     <string name="settings_home_hero_badge_size_description">バッジのサイズを調整します。</string>
     <string name="settings_home_hero_height">ヒーローの高さ</string>
@@ -3832,6 +3856,7 @@
     <string name="settings_hero_backdrop_crossfade_off">オフ</string>
     <string name="settings_home_tv_full_backdrop">全面の背景画像</string>
     <string name="settings_home_tv_full_backdrop_description">背景画像がポスターの上でフェードせず、全画面になります。</string>
+    <string name="settings_home_adaptive_full_backdrop_description">背景がウィンドウ全体に広がり、行が画像の下ではなく画像の上に表示されます。</string>
     <string name="settings_home_tv_ambient_background">アンビエント背景</string>
     <string name="settings_home_tv_ambient_background_description">黒の代わりに、背景画像をぼかした色合いで画面を染めます。</string>
     <string name="settings_home_tv_two_rows">2列表示</string>
@@ -3845,6 +3870,8 @@
     <string name="settings_home_see_more_arrows_description">無限スクロールではなく、カタログを開くアイコンを使います。</string>
     <string name="settings_home_hover_preview">ホバープレビュー</string>
     <string name="settings_home_hover_preview_description">ポスターにポインターを置くと、背景画像、説明、クイックアクションを含むカードを開きます。表示モードごとに別々に記憶されます。</string>
+    <string name="settings_home_hover_preview_trailer">ホバープレビューで予告編を再生</string>
+    <string name="settings_home_hover_preview_trailer_description">カードが開くと、画像の部分でタイトルの予告編を再生します。音声は予告編の設定に従います。Basic のみ。</string>
     <string name="settings_home_smooth_scrolling">スムーズスクロール</string>
     <string name="settings_home_smooth_scrolling_description">ベーシックとアダプティブのモードで、マウスホイールのスクロールを滑らかにします。</string>
     <string name="settings_home_wheel_scrolling">マウスホイール</string>
@@ -4096,7 +4123,7 @@
     <string name="iptv_settings_section_playback">再生</string>
     <string name="iptv_settings_intro">Nuvio にはチャンネルは含まれていません。IPTV プロバイダーから提供された情報を追加してください。</string>
     <string name="iptv_settings_add_playlist">プレイリストを追加</string>
-    <string name="iptv_settings_add_playlist_description">Xtream Codes のログイン、Stalker ポータル、または M3U リンク。</string>
+    <string name="iptv_settings_add_playlist_description">Xtream Codes のログイン、Stalker ポータル、M3U リンク、またはアドオンのチャンネルリスト。</string>
     <string name="iptv_settings_refresh_interval">チャンネルと番組表を更新</string>
     <string name="iptv_settings_refresh_interval_description">チャンネルリストと番組表を再ダウンロードする頻度。どちらも起動をまたいで保持されます。</string>
     <string name="iptv_settings_refresh_every_launch">起動のたび</string>
@@ -4111,6 +4138,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3Uリンク</string>
     <string name="iptv_playlist_type_stalker">Stalker ポータル</string>
+    <string name="iptv_playlist_type_addon">アドオン</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d チャンネル</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · 未読み込み</string>
     <string name="iptv_playlist_summary_loading">%1$s · 更新中…</string>
@@ -4142,6 +4170,13 @@
     <string name="iptv_playlist_missing_fields">サーバー、ユーザー名、パスワードを入力してください。</string>
     <string name="iptv_playlist_missing_url">プレイリストのURLを入力してください。</string>
     <string name="iptv_playlist_missing_stalker">ポータルのURLと、00:1A:79:12:34:56 のようなMACを入力してください。</string>
+    <string name="iptv_playlist_missing_addon">インストール済みのアドオンからチャンネルリストを選んでください。</string>
+    <string name="iptv_playlist_addon_catalog">チャンネルリスト</string>
+    <string name="iptv_playlist_addon_catalog_description">インストール済みのアドオンが提供するライブTVのチャンネルリストを選びます。</string>
+    <string name="iptv_playlist_addon_all_lists">すべてのリスト</string>
+    <string name="iptv_playlist_addon_empty">ライブTVのチャンネルリストを提供するアドオンがインストールされていません。先にアドオンからインストールしてください（例: Pengu Play、CNCVerse Bridge）。</string>
+    <string name="iptv_playlist_addon_missing">%1$s（アドオンが未インストールまたはオフ）</string>
+    <string name="iptv_link_failed">%1$s: アドオンから再生可能なストリームが返されませんでした。</string>
     <string name="iptv_test_ok_channels">接続しました。%1$d チャンネルが見つかりました。</string>
     <string name="iptv_test_ok_account">接続しました。アカウント %1$s、最大 %2$d 接続。</string>
     <string name="iptv_test_ok_account_expires">接続しました。アカウント %1$s、最大 %2$d 接続、有効期限 %3$s。</string>
@@ -4172,6 +4207,18 @@
     <string name="iptv_proxy_password">プロキシのパスワード</string>
     <string name="iptv_channel_picker_filter">チャンネルを絞り込み</string>
     <string name="iptv_category_other">その他</string>
+    <string name="iptv_hide_channel">このチャンネルを非表示</string>
+    <string name="iptv_hide_group">グループ「%1$s」を非表示</string>
+    <string name="iptv_hidden_title">非表示のグループとチャンネル</string>
+    <string name="iptv_hidden_description">Adult や XXX などのグループや個別のチャンネルを、ライブTV全体（リスト、ビュー、番組表、検索、チャンネル切り替え）から非表示にします。すべての種類のプレイリストで使え、更新しても非表示のままです。</string>
+    <string name="iptv_hidden_summary">現在非表示: %1$d グループ、%2$d チャンネル。</string>
+    <string name="iptv_hidden_filter">グループを検索</string>
+    <string name="iptv_hidden_groups">グループ（オフで非表示）</string>
+    <string name="iptv_hidden_channels">非表示のチャンネル（オンで再表示）</string>
+    <string name="iptv_hidden_group_channels">%1$d チャンネル</string>
+    <string name="iptv_hidden_group_gone">プレイリストにありません</string>
+    <string name="iptv_hidden_loading">チャンネルリストを読み込み中…</string>
+    <string name="iptv_hidden_playlist">プレイリスト</string>
     <string name="iptv_category_favourites">お気に入り</string>
     <string name="iptv_category_recent">最近視聴</string>
     <string name="iptv_category_all">すべてのチャンネル</string>
@@ -4179,7 +4226,7 @@
     <string name="iptv_tab_loading">チャンネルを読み込み中…</string>
     <string name="iptv_tab_retry">再試行</string>
     <string name="iptv_tab_open_settings">ライブTVの設定</string>
-    <string name="iptv_tab_empty_no_playlist">ライブTVのプレイリストがまだありません。ライブTVの設定で追加してください（Xtream Codes のログイン、Stalker ポータル、または M3U リンク）。</string>
+    <string name="iptv_tab_empty_no_playlist">ライブTVのプレイリストがまだありません。ライブTVの設定で追加してください（Xtream Codes のログイン、Stalker ポータル、M3U リンク、またはアドオンのチャンネルリスト）。</string>
     <string name="iptv_tab_refresh">チャンネルと番組表を更新</string>
     <string name="iptv_tab_next">次 %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">お気に入りに追加</string>
@@ -4189,6 +4236,8 @@
     <string name="iptv_tab_empty_filter">その名前に一致するチャンネルはありません。</string>
     <string name="iptv_settings_rewind">巻き戻しバッファー</string>
     <string name="iptv_settings_rewind_description">ライブチャンネルをどこまで巻き戻せるか。長いバッファーはディスクに保存され（1分あたり約90 MB）、再生を止めると消去されます。</string>
+    <string name="iptv_settings_direct_hls">チャンネルを直接再生</string>
+    <string name="iptv_settings_direct_hls_description">HLS チャンネルを Nuvio のローカルコピーを通さず、リンクを貼り付けたときと同じようにプロバイダーのアドレスから直接再生します。Nuvio ではチャンネルが止まったり飛んだりするのに、ほかでは滑らかに再生される場合に試してください。Pluto TV のようなつなぎ合わせのチャンネルでは CM の切れ目で映像が飛ぶことがあり、繰り返される字幕も取り除かれなくなります。</string>
     <string name="iptv_settings_rewind_standard">数分</string>
     <string name="iptv_settings_rewind_minutes">%1$d 分</string>
     <string name="iptv_tab_show_guide">番組表を表示</string>
@@ -4997,6 +5046,7 @@
     <string name="library_pvr_no_sources_met_the_score_threshold">スコアのしきい値を満たすソースがありません</string>
     <string name="library_pvr_source_exceeds_the_configured_size_limit">ソースが設定したサイズ上限を超えています</string>
     <string name="library_pvr_debrid_resolve_failed">Debridの解決に失敗しました</string>
+    <string name="library_pvr_usenet_open_failed">Usenetリリースを開けませんでした</string>
     <string name="library_pvr_no_downloadable_source">ダウンロードできるソースがありません</string>
     <string name="library_pvr_no_untried_downloadable_sources_remain">未試行のダウンロード可能なソースが残っていません</string>
     <string name="library_pvr_nuvio_closed_before_this_download_started">このダウンロードが始まる前にNuvioが終了しました</string>
@@ -5311,4 +5361,21 @@
     <string name="settings_stream_scoring_apply_what_plays">再生する内容の選択</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">「最高スコア」にすると、このプロファイルが再生と次のエピソードのストリームを選びます。再生 &gt; 再生する内容の「選択方法」と同じ設定です。</string>
     <string name="settings_what_plays_local_position">%1$d / %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">無操作時に予告編を再生</string>
+    <string name="settings_showcase_enable_description">下の無操作時間が過ぎると、画面を暗くする代わりに予告編を全画面で再生します。つけっぱなしのテレビ向けです。キー操作かマウスの移動で終了し、OK でその作品を開きます。</string>
+    <string name="settings_showcase_idle_time">Showcase までの無操作時間</string>
+    <string name="settings_showcase_idle_time_description">閲覧中に操作がないまま Nuvio が待つ時間です。プレーヤーを開いている間は始まりません。</string>
+    <string name="settings_showcase_source">予告編の取得元</string>
+    <string name="settings_showcase_source_description">話題の映画とシリーズ、またはホームの行のいずれか。</string>
+    <string name="settings_showcase_source_trending">話題</string>
+    <string name="settings_showcase_sound">予告編の音声</string>
+    <string name="settings_showcase_sound_description">オフにすると予告編をミュートで再生します。</string>
+    <string name="settings_showcase_start">今すぐ Showcase を開始</string>
+    <string name="settings_showcase_start_description">キーを押すかマウスを動かすまで予告編を再生します。トレイメニューからも開始できます。</string>
+    <string name="settings_showcase_start_action">開始</string>
+    <string name="showcase_hint">OK で作品を開く · ほかのキーで終了</string>
+    <string name="showcase_no_trailers">Showcase を終了しました: 再生できる予告編がありません</string>
+    <string name="shortcut_app_start_showcase">Showcase を開始</string>
+    <string name="tray_start_showcase">Showcase を開始</string>
 </resources>

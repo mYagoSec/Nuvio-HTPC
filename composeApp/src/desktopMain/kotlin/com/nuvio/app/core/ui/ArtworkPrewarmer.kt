@@ -382,7 +382,15 @@ internal object ArtworkPrewarmer {
                         while (true) {
                             val index = next.getAndIncrement()
                             if (index >= jobCount) break
-                            while (DesktopArtworkCaches.isPlaybackActive) delay(PlaybackPollMs)
+                            // isPlaybackActive only starts 5 s into a player session (so a quick
+                            // open-and-back keeps the caches); the player's own flag covers the open
+                            // itself, when 50-odd full-size backdrops used to download beside mpv.
+                            while (
+                                DesktopArtworkCaches.isPlaybackActive ||
+                                com.nuvio.app.features.screensaver.DesktopScreensaver.playerActive
+                            ) {
+                                delay(PlaybackPollMs)
+                            }
                             when {
                                 index < targets.size -> {
                                     val url = targets[index].url

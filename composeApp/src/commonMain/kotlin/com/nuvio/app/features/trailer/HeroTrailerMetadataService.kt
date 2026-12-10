@@ -43,6 +43,7 @@ object HeroTrailerMetadataService {
         cacheMutex.withLock {
             cache.remove(cacheKey(type, id, sharpest = false))
             cache.remove(cacheKey(type, id, sharpest = true))
+            cache.remove(cacheKey(type, id, sharpest = false, maxShortSide = HOVER_CARD_TRAILER_MAX_SHORT_SIDE))
         }
     }
 
@@ -60,9 +61,19 @@ object HeroTrailerMetadataService {
      * [sharpest] (the pre-show) also resolves other uploads of the trailer and plays the sharpest
      * one; that is up to ten lookups, so the Home and details heroes, which start on focus, keep
      * to the listed trailer. The two are cached apart.
+     *
+     * [maxShortSide] (the hover preview card) picks the sharpest encode no taller than that instead of the hero's
+     * 1440p/4K: the card is a few hundred pixels wide and draws through software rendering, where a 4K stream is
+     * decoded, copied back from the GPU and scaled down on the CPU every frame, and buffers six times the data
+     * (slow starts and mid-trailer stalls, Dec 7). Cached apart too.
      */
-    suspend fun resolve(type: String, id: String, sharpest: Boolean = false): TrailerPlaybackSource? {
-        val cacheKey = cacheKey(type, id, sharpest)
+    suspend fun resolve(
+        type: String,
+        id: String,
+        sharpest: Boolean = false,
+        maxShortSide: Int? = null,
+    ): TrailerPlaybackSource? {
+        val cacheKey = cacheKey(type, id, sharpest, maxShortSide)
         val now = LibraryClock.nowEpochMs()
         var ownsRequest = false
         val pending = cacheMutex.withLock {
@@ -80,7 +91,7 @@ object HeroTrailerMetadataService {
         // part way, the extractor reported that as "unavailable", and the next visit started again from nothing (the
         // same trailer ids "failed" two to four times a day, all with "The coroutine scope left the composition").
         // Finishing it means the next visit to that hero plays at once. The caller only stops waiting.
-        resolveScope.launch { pending.complete(computeAndCache(type, id, sharpest, cacheKey, now)) }
+        resolveScope.launch { pending.complete(computeAndCache(type, id, sharpest, maxShortSide, cacheKey, now)) }
         return pending.await()
     }
 
@@ -90,6 +101,7 @@ object HeroTrailerMetadataService {
         type: String,
         id: String,
         sharpest: Boolean,
+        maxShortSide: Int?,
         cacheKey: String,
         now: Long,
     ): TrailerPlaybackSource? {
@@ -114,7 +126,12 @@ object HeroTrailerMetadataService {
                 SharpestTrailerResolver.resolve(meta?.name, meta?.releaseInfo, ranked.map { it.key })
             } else {
                 candidate?.let {
-                    kotlinx.coroutines.withContext(com.nuvio.app.features.music.YouTubeCaller("hero trailer")) {
+                    val caller = if (maxShortSide != null) {
+                        com.nuvio.app.features.music.YouTubeCaller("hover trailer", maxShortSide = maxShortSide)
+                    } else {
+                        com.nuvio.app.features.music.YouTubeCaller("hero trailer")
+                    }
+                    kotlinx.coroutines.withContext(caller) {
                         TrailerPlaybackResolver.resolveTrailerFromYouTubeUrl(it.youtubePlaybackUrl()).sourceOrNull() // fork:trailer-signed-in
                     }
                 }
@@ -139,8 +156,14 @@ object HeroTrailerMetadataService {
         return source
     }
 
-    private fun cacheKey(type: String, id: String, sharpest: Boolean): String =
-        if (sharpest) "$type:$id:sharpest" else "$type:$id"
+    private fun cacheKey(type: String, id: String, sharpest: Boolean, maxShortSide: Int? = null): String = when {
+        sharpest -> "$type:$id:sharpest"
+        maxShortSide != null -> "$type:$id:max$maxShortSide"
+        else -> "$type:$id"
+    }
+
+    /** The hover preview card's trailer: 720p fills a card several times over. */
+    const val HOVER_CARD_TRAILER_MAX_SHORT_SIDE = 720
 
     private data class CachedTrailer(
         val source: TrailerPlaybackSource?,

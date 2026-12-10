@@ -826,6 +826,8 @@ private fun NativePlayerSurface(
             tracePlaybackStart: Boolean,
             onError: (String?) -> Unit,
         ) {
+            // The subtitle-timeline index reads the same file; it follows this link, not the resolver.
+            PlaybackRedirectResolver.noteOpened(sourceUrl, playbackUrl)
             controller.attach(
                 tracePlaybackStart = tracePlaybackStart,
                 sourceUrl = playbackUrl,

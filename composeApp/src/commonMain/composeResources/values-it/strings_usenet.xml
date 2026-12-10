@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Prestazioni</string>
     <string name="usenet_cache_nzb">Conserva i file NZB</string>
     <string name="usenet_cache_nzb_description">Riaprire una release evita di riscaricarne l’NZB dall’indexer.</string>
+    <string name="usenet_check_failover">Controlla le release in anticipo nel failover</string>
+    <string name="usenet_check_failover_description">Se una release non si apre, le successive vengono controllate insieme e quelle guaste saltate. Più veloce, ma ogni controllo scarica un NZB dall’indexer.</string>
     <string name="usenet_dialog_provider">Provider Usenet</string>
     <string name="usenet_dialog_indexer">Indexer Newznab</string>
     <string name="usenet_delete">Elimina</string>

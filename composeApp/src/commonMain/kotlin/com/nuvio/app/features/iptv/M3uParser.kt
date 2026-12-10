@@ -25,6 +25,11 @@ object M3uParser {
         val groups = LinkedHashSet<String>()
         val usedKeys = HashSet<String>()
         var epgUrl: String? = null
+        // Catch-up given once in the #EXTM3U header, for every channel that does not say its own.
+        var headerCatchup: String? = null
+        var headerCatchupSource: String? = null
+        var headerCatchupDays: String? = null
+        var headerCatchupCorrection: String? = null
 
         var pending: Extinf? = null
         var group: String? = null
@@ -70,6 +75,10 @@ object M3uParser {
                     val attrs = attributes(line)
                     epgUrl = (attrs["x-tvg-url"] ?: attrs["url-tvg"])
                         ?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+                    headerCatchup = (attrs["catchup"] ?: attrs["catchup-type"])?.takeIf { it.isNotBlank() }
+                    headerCatchupSource = attrs["catchup-source"]?.takeIf { it.isNotBlank() }
+                    headerCatchupDays = attrs["catchup-days"]?.takeIf { it.isNotBlank() }
+                    headerCatchupCorrection = attrs["catchup-correction"]?.takeIf { it.isNotBlank() }
                 }
                 line.startsWith("#EXTINF") -> {
                     // Only reset props if a previous #EXTINF had no URL line; otherwise keep
@@ -138,6 +147,7 @@ object M3uParser {
                     val key = if (tvgId.isNotEmpty() && usedKeys.add(tvgId)) tvgId else urlKey(streamUrl)
                     usedKeys += key
 
+                    val catchup = catchupOf(info.attrs, headerCatchup, headerCatchupSource, headerCatchupDays)
                     val index = channels.size
                     channels += IptvChannel(
                         uid = index,
@@ -153,6 +163,11 @@ object M3uParser {
                         drmScheme = drmScheme,
                         drmLicenseKey = drmLicenseKey,
                         epgId = tvgId.ifEmpty { null },
+                        archiveDays = catchup?.days ?: 0,
+                        catchup = catchup?.mode,
+                        catchupSource = catchup?.source,
+                        catchupCorrectionMinutes = if (catchup == null) 0 else
+                            ((info.attrs["catchup-correction"] ?: headerCatchupCorrection)?.trim()?.toDoubleOrNull()?.times(60)?.toInt() ?: 0),
                     )
                     resetPendingProps()
                 }
@@ -160,6 +175,27 @@ object M3uParser {
         }
         val categories = groups.filter { it != IptvPlaylistContent.OTHER_CATEGORY }.map { IptvCategory(it, it) }
         return Result(categories, channels, epgUrl)
+    }
+
+    private class Catchup(val mode: String, val source: String?, val days: Int)
+
+    /**
+     * A channel's catch-up: its own `catchup`/`catchup-type`, `catchup-source` and `catchup-days`, else the header's.
+     * Kodi's `timeshift` and the `tvg-rec` some providers write give the days alone; with no mode they mean `shift`
+     * (or `default` when there is a source). A mode with no days keeps [IptvM3uCatchup.DEFAULT_DAYS].
+     */
+    private fun catchupOf(attrs: Map<String, String>, headerMode: String?, headerSource: String?, headerDays: String?): Catchup? {
+        val source = attrs["catchup-source"]?.takeIf { it.isNotBlank() } ?: headerSource
+        val rawDays = attrs["catchup-days"] ?: attrs["timeshift"] ?: attrs["tvg-rec"] ?: headerDays
+        val days = rawDays?.trim()?.toDoubleOrNull()?.toInt()
+        val named = (attrs["catchup"] ?: attrs["catchup-type"])?.takeIf { it.isNotBlank() } ?: headerMode
+        val mode = when {
+            named != null -> IptvM3uCatchup.mode(named, source)
+            days != null && days > 0 -> if (source != null) IptvM3uCatchup.DEFAULT else IptvM3uCatchup.SHIFT
+            else -> null
+        } ?: return null
+        if (days != null && days <= 0) return null
+        return Catchup(mode, source, days ?: IptvM3uCatchup.DEFAULT_DAYS)
     }
 
     private fun parsePipeHeaders(encoded: String, onHeader: (String, String) -> Unit) {

@@ -378,6 +378,14 @@ internal fun LazyListScope.usenetSettingsContent(isTablet: Boolean) {
                         isTablet = isTablet,
                         onCheckedChange = { on -> UsenetSettingsRepository.updateEngine { it.copy(cacheNzb = on) } },
                     )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.usenet_check_failover),
+                        description = stringResource(Res.string.usenet_check_failover_description),
+                        checked = engine.checkFailoverReleases,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> UsenetSettingsRepository.updateEngine { it.copy(checkFailoverReleases = on) } },
+                    )
                 }
             }
         }

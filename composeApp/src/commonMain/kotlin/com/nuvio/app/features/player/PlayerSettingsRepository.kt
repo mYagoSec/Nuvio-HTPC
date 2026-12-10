@@ -64,6 +64,8 @@ fun snapToAllowedTimeout(value: Int): Int {
     return bestValue
 }
 
+const val SKIP_AUTO_ACCEPT_MAX_DELAY_SECONDS = 10
+
 data class PlayerSettingsUiState(
     val showLoadingOverlay: Boolean = true,
     val resizeMode: PlayerResizeMode = PlayerResizeMode.Fit,
@@ -172,6 +174,8 @@ data class PlayerSettingsUiState(
     val skipMovieCreditsToPostCredits: Boolean = false,
     /** Opt-in: outros auto-skipped too, from the sources the auto-accept mode trusts. */
     val skipAutoAcceptOutros: Boolean = false,
+    /** Seconds the skip prompt stays up before an auto-skip happens; 0 skips at once. */
+    val skipAutoAcceptDelaySeconds: Int = 0,
     val stripSdhSubtitles: Boolean = false,
     val automaticSubtitleSyncEnabled: Boolean = true,
     val animeSkipEnabled: Boolean = false,
@@ -379,6 +383,7 @@ object PlayerSettingsRepository {
     private var skipAutoAcceptMode = SkipAutoAcceptMode.MANUAL
     private var skipMovieCreditsToPostCredits = false
     private var skipAutoAcceptOutros = false
+    private var skipAutoAcceptDelaySeconds = 0
     private var stripSdhSubtitles = false
     private var automaticSubtitleSyncEnabled = true
     private var animeSkipEnabled = false
@@ -542,6 +547,7 @@ object PlayerSettingsRepository {
         skipAutoAcceptMode = SkipAutoAcceptMode.MANUAL
         skipMovieCreditsToPostCredits = false
         skipAutoAcceptOutros = false
+        skipAutoAcceptDelaySeconds = 0
         stripSdhSubtitles = false
         automaticSubtitleSyncEnabled = true
         animeSkipEnabled = false
@@ -814,6 +820,8 @@ object PlayerSettingsRepository {
             ?: SkipAutoAcceptMode.MANUAL
         skipMovieCreditsToPostCredits = PlayerSettingsStorage.loadSkipMovieCreditsToPostCredits() ?: false
         skipAutoAcceptOutros = PlayerSettingsStorage.loadSkipAutoAcceptOutros() ?: false
+        skipAutoAcceptDelaySeconds = (PlayerSettingsStorage.loadSkipAutoAcceptDelaySeconds() ?: 0)
+            .coerceIn(0, SKIP_AUTO_ACCEPT_MAX_DELAY_SECONDS)
         stripSdhSubtitles = PlayerSettingsStorage.loadStripSdhSubtitles() ?: false
         automaticSubtitleSyncEnabled = PlayerSettingsStorage.loadAutomaticSubtitleSyncEnabled() ?: true
         animeSkipEnabled = PlayerSettingsStorage.loadAnimeSkipEnabled() ?: false
@@ -1567,6 +1575,15 @@ object PlayerSettingsRepository {
         PlayerSettingsStorage.saveSkipAutoAcceptOutros(enabled)
     }
 
+    fun setSkipAutoAcceptDelaySeconds(seconds: Int) {
+        ensureLoaded()
+        val clamped = seconds.coerceIn(0, SKIP_AUTO_ACCEPT_MAX_DELAY_SECONDS)
+        if (skipAutoAcceptDelaySeconds == clamped) return
+        skipAutoAcceptDelaySeconds = clamped
+        publish()
+        PlayerSettingsStorage.saveSkipAutoAcceptDelaySeconds(clamped)
+    }
+
     fun setSkipMovieCreditsToPostCredits(enabled: Boolean) {
         ensureLoaded()
         if (skipMovieCreditsToPostCredits == enabled) return
@@ -1971,6 +1988,7 @@ object PlayerSettingsRepository {
             skipAutoAcceptMode = skipAutoAcceptMode,
             skipMovieCreditsToPostCredits = skipMovieCreditsToPostCredits,
             skipAutoAcceptOutros = skipAutoAcceptOutros,
+            skipAutoAcceptDelaySeconds = skipAutoAcceptDelaySeconds,
             stripSdhSubtitles = stripSdhSubtitles,
             automaticSubtitleSyncEnabled = automaticSubtitleSyncEnabled,
             animeSkipEnabled = animeSkipEnabled,

@@ -58,6 +58,9 @@ actual fun HeroTrailerPlayerSurface(
     // fork:pip-browse - no trailer over a film playing on in the corner box; the hero keeps its artwork.
     val browsePip by com.nuvio.app.features.player.PlayerBrowsePip.active.collectAsState()
     if (browsePip) return
+    // Showcase plays its own trailer over every screen; this native surface would fight it for the window.
+    val showcase by com.nuvio.app.features.showcase.ShowcaseController.active.collectAsState()
+    if (showcase) return
     val supported = DesktopHostOs.current == DesktopHostOs.WINDOWS ||
         DesktopHostOs.current == DesktopHostOs.MACOS
     val latestOnReady = rememberUpdatedState(onReady)
@@ -268,7 +271,9 @@ actual fun HeroTrailerPlayerSurface(
                 (firstPaintComplete || hasPaintedOnce) &&
                 !readyReported &&
                 snapshot.isPlaying &&
-                snapshot.positionMs >= 150L
+                snapshot.positionMs >= 150L &&
+                // Appear already cropped rather than zoom in once Auto Crop settles.
+                com.nuvio.app.features.home.components.heroTrailerCropReady(controller, snapshot.positionMs)
             ) {
                 readyReported = true
                 // The page's blackout first, then the trailer. The trailer is a heavyweight panel that

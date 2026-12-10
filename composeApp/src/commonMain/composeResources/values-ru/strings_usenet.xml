@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Максимальная скорость</string>
     <string name="usenet_cache_nzb">Хранить файлы NZB</string>
     <string name="usenet_cache_nzb_description">При повторном открытии релиза NZB не скачивается заново из индексатора.</string>
+    <string name="usenet_check_failover">Проверять релизы заранее при сбое</string>
+    <string name="usenet_check_failover_description">Если релиз не открывается, следующие проверяются одновременно, а нерабочие пропускаются. Быстрее, но каждая проверка скачивает NZB из индексатора.</string>
     <string name="usenet_dialog_provider">Провайдер Usenet</string>
     <string name="usenet_dialog_indexer">Индексатор Newznab</string>
     <string name="usenet_delete">Удалить</string>

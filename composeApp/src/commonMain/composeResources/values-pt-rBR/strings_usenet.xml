@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Vazão</string>
     <string name="usenet_cache_nzb">Manter arquivos NZB</string>
     <string name="usenet_cache_nzb_description">Abrir um lançamento de novo dispensa baixar o NZB do indexador.</string>
+    <string name="usenet_check_failover">Verificar lançamentos antes no failover</string>
+    <string name="usenet_check_failover_description">Quando um lançamento não abre, os próximos são verificados juntos e os quebrados são pulados. Mais rápido, mas cada verificação baixa um NZB do indexador.</string>
     <string name="usenet_dialog_provider">Provedor de Usenet</string>
     <string name="usenet_dialog_indexer">Indexador Newznab</string>
     <string name="usenet_delete">Excluir</string>

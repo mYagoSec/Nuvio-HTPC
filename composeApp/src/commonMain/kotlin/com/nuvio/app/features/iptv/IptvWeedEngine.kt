@@ -49,7 +49,7 @@ object IptvWeedEngine {
         var reloaded = false
         try {
             for (playlist in settings.playlists) {
-                if (playlist.type == IptvPlaylistType.Stalker) continue
+                if (playlist.type == IptvPlaylistType.Stalker || playlist.type == IptvPlaylistType.Addon) continue
                 val wasInMemory = IptvRepository.contentState(playlist.id).value.content != null
                 val content = IptvRepository.contentForBackgroundUse(playlist.id) ?: continue
                 if (!wasInMemory) reloaded = true

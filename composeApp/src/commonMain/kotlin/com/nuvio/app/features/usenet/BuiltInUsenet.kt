@@ -427,6 +427,7 @@ object BuiltInUsenet {
         val names = tmdbInt?.let { quietly { TmdbService.fetchOtherTitles(it, if (request.series) "series" else "movie") } }
         // An anime entry's meta names the entry ("... 2nd Season"); TMDB names the show.
         val title = if (native) names?.title ?: meta?.name else meta?.name ?: names?.title
+        var ownEpisodeFacts: UsenetEpisodeFacts? = null
         val namesakes = if (request.series && !title.isNullOrBlank()) {
             val tvResults = if (prefetchedNamesakes != null && prefetchedTitle.equals(title, ignoreCase = true)) {
                 prefetchedNamesakes.await()
@@ -434,13 +435,26 @@ object BuiltInUsenet {
                 prefetchedNamesakes?.cancel()
                 withTimeoutOrNull(NAMESAKE_LOOKUP_TIMEOUT_MS) { quietly { TmdbService.fetchTvSearch(title) } }
             }
-            tvResults?.filter {
+            val found = tvResults?.filter {
                 it.id != tmdbInt && (NewznabProtocol.sameName(it.name, title) || NewznabProtocol.sameName(it.originalName, title))
-            }?.map {
+            }
+            // The searched episode of the series and of its best-known namesakes, briefly: their air days
+            // and names tell whose a release name without a year is (NuvioTV PR #4991).
+            val known = found.orEmpty().filter { it.voteCount >= NewznabProtocol.MIN_NAMESAKE_VOTES }
+                .sortedByDescending { it.voteCount }.take(MAX_NAMESAKE_EPISODES).map { it.id }
+            val season = request.season
+            val episode = request.episode
+            val episodes = if (tmdbInt == null || season == null || episode == null || known.isEmpty()) emptyMap()
+                else withTimeoutOrNull(NAMESAKE_EPISODE_WAIT_MS) {
+                    (known + tmdbInt).map { show -> async { show to episodeFacts(show, season, episode) } }.awaitAll().toMap()
+                }.orEmpty()
+            ownEpisodeFacts = episodes[tmdbInt]
+            found?.map {
                 UsenetNamesake(
                     year = yearOf(it.firstAirDate),
                     countries = it.originCountry.toSet(),
                     votes = it.voteCount,
+                    episode = episodes[it.id],
                 )
             }
         } else {
@@ -475,6 +489,7 @@ object BuiltInUsenet {
             countries = names?.originCountry.orEmpty().toSet(),
             namesakes = namesakes,
             votes = names?.voteCount,
+            episodeFacts = ownEpisodeFacts,
         )
         if (!request.series || ids?.isAnime != true) return@coroutineScope base
         val numbered = animeNumbering(base, ids, native = native && videoId.explicitFranchiseCoords() == null,
@@ -628,5 +643,21 @@ object BuiltInUsenet {
     }
 
     private const val NAMESAKE_LOOKUP_TIMEOUT_MS = 3_000L
+    /** How many of a series' namesakes, the best known first, have their episode looked up. */
+    private const val MAX_NAMESAKE_EPISODES = 3
+    /** How long a series' metadata waits for its namesakes' episodes. */
+    private const val NAMESAKE_EPISODE_WAIT_MS = 1_500L
+
+    /** Episode [season]x[episode] of series [tmdbId]; null when it has none or TMDB did not answer. */
+    private suspend fun episodeFacts(tmdbId: Int, season: Int, episode: Int): UsenetEpisodeFacts? =
+        quietly { TmdbService.fetchSeasonEpisodeAirFacts(tmdbId, season) }
+            ?.firstOrNull { it.number == episode }?.let { found ->
+                val aired = found.airDate?.let { day ->
+                    runCatching {
+                        java.time.LocalDate.parse(day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                    }.getOrNull()
+                }
+                UsenetEpisodeFacts(aired, found.name)
+            }
     private val YEAR = Regex("(19|20)\\d{2}")
 }

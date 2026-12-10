@@ -140,12 +140,20 @@ internal fun HeroAmbientBackdrop(
      * decoded bitmaps through Coil's memory cache and the accents through [HeroAmbientAccentCache].
      */
     prefetchNeighbours: Boolean = false,
+    /**
+     * Adaptive's full backdrop: the same blurred picture, but shown at full strength under only a
+     * light darkening toward a deep shade of its own accent, instead of at 58% under the tint. The
+     * colours of the picture carry down the page (blue on one side, warm on the other) rather
+     * than settling to one dim tone, so the sharp hero above reads as dissolving into itself.
+     */
+    fullBackdrop: Boolean = false,
 ) {
-    val ambientBackdropColorFilter = remember {
+    val ambientBackdropColorFilter = remember(fullBackdrop) {
         ColorFilter.colorMatrix(
-            ColorMatrix().apply { setToSaturation(1.7f) },
+            ColorMatrix().apply { setToSaturation(if (fullBackdrop) FullBackdropSaturation else 1.7f) },
         )
     }
+    val washImageAlpha = if (fullBackdrop) 1f else AmbientWashImageAlpha
     val currentOnAccentChanged by rememberUpdatedState(onAccentChanged)
     val normalizedBackdrop = backdrop?.takeIf { it.isNotBlank() }
 
@@ -226,15 +234,17 @@ internal fun HeroAmbientBackdrop(
                 .forEach { url ->
                     key(url) {
                         Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0f }) {
+                            val cacheAccent: (AsyncImagePainter.State.Success) -> Unit = { state ->
+                                if (HeroAmbientAccentCache.size > 128) HeroAmbientAccentCache.clear()
+                                HeroAmbientAccentCache[url] =
+                                    extractHeroAccentColor(state.result.image) ?: Color.Unspecified
+                            }
                             CheapBlurredBackdropImage(
                                 imageUrl = url,
                                 colorFilter = if (variant == AmbientWashVariant.NoColorFilter) null else ambientBackdropColorFilter,
                                 blurred = variant != AmbientWashVariant.NoBlur,
-                                onSuccess = { state ->
-                                    if (HeroAmbientAccentCache.size > 128) HeroAmbientAccentCache.clear()
-                                    HeroAmbientAccentCache[url] =
-                                        extractHeroAccentColor(state.result.image) ?: Color.Unspecified
-                                },
+                                imageAlpha = washImageAlpha,
+                                onSuccess = cacheAccent,
                             )
                         }
                     }
@@ -287,6 +297,13 @@ internal fun HeroAmbientBackdrop(
                         .background(background),
                 ) {
                     if (layer.backdrop != null) {
+                        val onLayerSuccess: (AsyncImagePainter.State.Success) -> Unit = { state ->
+                            val extracted = extractHeroAccentColor(state.result.image) ?: Color.Unspecified
+                            if (HeroAmbientAccentCache.size > 128) HeroAmbientAccentCache.clear()
+                            HeroAmbientAccentCache[layer.backdrop] = extracted
+                            layer.extractedAccent = extracted
+                            layer.resolved = true
+                        }
                         CheapBlurredBackdropImage(
                             imageUrl = layer.backdrop,
                             colorFilter = if (variant == AmbientWashVariant.NoColorFilter) {
@@ -295,19 +312,28 @@ internal fun HeroAmbientBackdrop(
                                 ambientBackdropColorFilter
                             },
                             blurred = variant != AmbientWashVariant.NoBlur,
-                            onSuccess = { state ->
-                                val extracted = extractHeroAccentColor(state.result.image) ?: Color.Unspecified
-                                if (HeroAmbientAccentCache.size > 128) HeroAmbientAccentCache.clear()
-                                HeroAmbientAccentCache[layer.backdrop] = extracted
-                                layer.extractedAccent = extracted
-                                layer.resolved = true
-                            },
+                            imageAlpha = washImageAlpha,
+                            onSuccess = onLayerSuccess,
                             onError = {
                                 layer.resolved = true
                             },
                         )
                     }
-                    if (variant != AmbientWashVariant.NoTint) {
+                    if (fullBackdrop) {
+                        val deep = fullBackdropShade(
+                            accent = when (val extracted = layer.extractedAccent) {
+                                null -> accent ?: background
+                                Color.Unspecified -> background
+                                else -> extracted
+                            },
+                            background = background,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Brush.verticalGradient(colorStops = fullBackdropVerticalStops(deep))),
+                        )
+                    } else if (variant != AmbientWashVariant.NoTint) {
                         val layerAccent = when (val extracted = layer.extractedAccent) {
                             null -> accent ?: background
                             Color.Unspecified -> background
@@ -362,6 +388,42 @@ internal fun HeroAmbientBackdrop(
 }
 
 private const val AmbientLightsOutOutMs = 400
+
+/**
+ * The colour full backdrop's fades end on: the backdrop's accent sunk most of the way into the
+ * theme background, so the picture darkens toward a shade of itself (a deep navy under a blue
+ * poster) rather than toward black, and the hero and the rows read as one picture. Mixed on the
+ * encoded values, as [ambientWashStops] does.
+ */
+internal fun fullBackdropShade(accent: Color, background: Color): Color {
+    val weight = FullBackdropAccentWeight
+    return Color(
+        red = background.red + (accent.red - background.red) * weight,
+        green = background.green + (accent.green - background.green) * weight,
+        blue = background.blue + (accent.blue - background.blue) * weight,
+        alpha = 1f,
+    )
+}
+
+private const val FullBackdropAccentWeight = 0.26f
+
+/** The wash's blurred picture: livelier than the ambient wash's, short of garish. */
+private const val FullBackdropSaturation = 1.3f
+
+/** The ambient wash's picture strength, under its tint. */
+private const val AmbientWashImageAlpha = 0.58f
+
+/**
+ * Top to bottom over the full backdrop's wash: light where the hero's picture covers it, easing
+ * darker under the rows so cards and titles read, and never opaque, so the picture's colours are
+ * still there at the bottom edge.
+ */
+internal fun fullBackdropVerticalStops(shade: Color): Array<Pair<Float, Color>> = arrayOf(
+    0f to shade.copy(alpha = 0.18f),
+    0.45f to shade.copy(alpha = 0.26f),
+    0.75f to shade.copy(alpha = 0.42f),
+    1f to shade.copy(alpha = 0.56f),
+)
 
 /**
  * The accent gradient and the flat dim above it, folded into a single gradient.
@@ -421,6 +483,7 @@ private fun CheapBlurredBackdropImage(
     imageUrl: String,
     colorFilter: ColorFilter?,
     blurred: Boolean,
+    imageAlpha: Float = AmbientWashImageAlpha,
     onSuccess: (AsyncImagePainter.State.Success) -> Unit,
     onError: () -> Unit = {},
 ) {
@@ -455,7 +518,7 @@ private fun CheapBlurredBackdropImage(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = 0.58f
+                        alpha = imageAlpha
                         scaleX = 1.18f
                         scaleY = 1.18f
                     },

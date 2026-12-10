@@ -7,7 +7,20 @@ object IptvStreamFormat {
 }
 
 /** One way to open a channel. The player tries them in order (`ts` ⇄ `m3u8` fallback). */
-data class IptvStreamCandidate(val url: String, val format: String) {
+/**
+ * One URL to try. [headers] are this link's own HTTP headers on top of the channel's
+ * ([IptvChannel.requestHeaders]): an add-on stream's `behaviorHints.proxyHeaders.request`.
+ */
+data class IptvStreamCandidate(
+    val url: String,
+    val format: String,
+    val headers: Map<String, String> = emptyMap(),
+    /** fork:live-tv-stream-picker - an add-on stream's own name and description, for the player's Sources panel. */
+    val label: String = "",
+    val detail: String = "",
+    /** False for a stream only offered in the Sources panel: failover stops before it. */
+    val autoTry: Boolean = true,
+) {
     val isHls: Boolean get() = format == IptvStreamFormat.HLS
     val isDash: Boolean get() = format == IptvStreamFormat.DASH
 }
@@ -40,6 +53,7 @@ fun iptvStreamCandidates(
     val url = channel.url ?: return emptyList()
     // The URL as the channel's command has it; IptvPlaybackSession asks the portal when it needs to.
     if (playlist.type == IptvPlaylistType.Stalker) return listOf(StalkerUrls.candidate(url, playlist))
+    if (playlist.type == IptvPlaylistType.Addon) return emptyList()
     val path = url.substringBefore('?').substringBefore('#')
     return when {
         path.endsWith(".mpd", ignoreCase = true) || !channel.drmScheme.isNullOrBlank() -> listOf(
@@ -73,6 +87,17 @@ fun IptvChannel.requestHeaders(): Map<String, String> = buildMap {
     put("User-Agent", userAgent?.takeIf { it.isNotBlank() } ?: IPTV_USER_AGENT)
     referrer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
 }
+
+/**
+ * [base] with [override] on top. HTTP header names are case-insensitive: an add-on's `user-agent` must replace
+ * the channel's default `User-Agent`, not go out beside it.
+ */
+internal fun mergeIptvHeaders(base: Map<String, String>, override: Map<String, String>): Map<String, String> =
+    if (override.isEmpty()) {
+        base
+    } else {
+        base.filterKeys { name -> override.keys.none { it.equals(name, ignoreCase = true) } } + override
+    }
 
 /** Some IPTV servers block the default OkHttp / FFmpeg user agents; GoatTV sends VLC's. */
 const val IPTV_USER_AGENT = "VLC/3.0.20 LibVLC/3.0.20"

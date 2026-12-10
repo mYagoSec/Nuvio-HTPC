@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Doorvoer</string>
     <string name="usenet_cache_nzb">NZB-bestanden bewaren</string>
     <string name="usenet_cache_nzb_description">Bij het opnieuw openen van een release wordt het downloaden van de NZB van de indexer overgeslagen.</string>
+    <string name="usenet_check_failover">Releases vooraf controleren bij failover</string>
+    <string name="usenet_check_failover_description">Als een release niet opent, worden de volgende tegelijk gecontroleerd en kapotte overgeslagen. Sneller, maar elke controle downloadt een NZB van de indexer.</string>
     <string name="usenet_dialog_provider">Usenet-provider</string>
     <string name="usenet_dialog_indexer">Newznab-indexer</string>
     <string name="usenet_delete">Verwijderen</string>

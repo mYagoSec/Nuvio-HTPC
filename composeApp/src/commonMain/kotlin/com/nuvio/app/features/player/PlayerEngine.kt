@@ -146,6 +146,12 @@ data class PlayerControlIptvState(
     val channels: List<PlayerControlIptvChannel> = emptyList(),
     /** "Showing 600 of 57,053. Pick a category to see the rest.", when the list was cut. */
     val channelsNote: String = "",
+    /**
+     * Catch-up: the programme's length while one plays from the provider's recordings (0 = live). The seek bar then
+     * covers the programme, and its positions are [recordingOffsetMs] (where the recording's link starts) plus mpv's.
+     */
+    val recordingDurationMs: Long = 0L,
+    val recordingOffsetMs: Long = 0L,
 )
 
 data class PlayerControlIptvGroup(val index: Int, val name: String, val count: Int, val selected: Boolean)

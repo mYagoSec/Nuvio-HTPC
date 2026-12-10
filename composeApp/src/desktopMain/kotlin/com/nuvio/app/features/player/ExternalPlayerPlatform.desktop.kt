@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.storage.DesktopStorage
 import com.nuvio.app.core.ui.NuvioToastController
+import com.nuvio.app.features.downloads.hasExecutableDownloadExtension
 import com.nuvio.app.features.lights.LightsController
 import com.nuvio.app.features.lights.LightsPlaybackSource
 import java.awt.Desktop
@@ -325,6 +326,26 @@ internal actual object ExternalPlayerPlatform {
         request: ExternalPlayerPlaybackRequest,
         playerId: String?,
     ): ExternalPlayerOpenResult {
+        // Titles, headers and subtitle paths become player arguments: see ExternalProcessArgs.
+        val argSafe = request.withSafeProcessArgs()
+        // Subtitles get the same source check as the stream: a `\\host\x.srt` handed to the player
+        // signs in to that host. Checked here, where every launch passes, not only in the cache.
+        val safeRequest = argSafe.copy(subtitles = argSafe.subtitles?.filter(::isAllowedExternalSubtitle))
+        val droppedHeaders = request.sourceHeaders.size - safeRequest.sourceHeaders.size
+        val droppedSubtitles = request.subtitles.orEmpty().size - safeRequest.subtitles.orEmpty().size
+        if (droppedHeaders > 0 || droppedSubtitles > 0) {
+            externalPlayerLog.w {
+                "External playback: left out $droppedHeaders header(s) and $droppedSubtitles subtitle(s) " +
+                    "with a quote or control character, or a source the policy refuses"
+            }
+        }
+        return openSafe(safeRequest, playerId)
+    }
+
+    private fun openSafe(
+        request: ExternalPlayerPlaybackRequest,
+        playerId: String?,
+    ): ExternalPlayerOpenResult {
         val sourceSummary = externalPlayerSourceSummary(request.sourceUrl)
         val effectiveId = playerId?.takeIf { id ->
             id == systemPlayerId || definitions.any { it.id == id }
@@ -383,7 +404,7 @@ internal actual object ExternalPlayerPlatform {
                     return ExternalPlayerOpenResult.NoPlayerAvailable
                 }
                 externalPlayerLog.i { "System default: no usable video association; using ${fallback.id} source=$sourceSummary" }
-                return open(request, fallback.id)
+                return openSafe(request, fallback.id)
             }
             return if (openUri(request.sourceUrl, sourceSummary)) ExternalPlayerOpenResult.Opened
             else ExternalPlayerOpenResult.Failed
@@ -777,6 +798,9 @@ internal actual object ExternalPlayerPlatform {
             }.isSuccess
             if (opened) return true
         }
+        // rundll32's FileProtocolHandler runs whatever a file: URL names once it has dropped the
+        // fragment; a file the Desktop API could not open is not handed to it.
+        if (uri.scheme.equals("file", ignoreCase = true)) return false
 
         return openWithPlatformCommand(rawUri, sourceSummary)
     }
@@ -867,3 +891,25 @@ internal fun String.hasVlcSubtitleExtension(): Boolean =
         .substringAfterLast('\\')
         .substringAfterLast('.', missingDelimiterValue = "")
         .lowercase(Locale.ROOT) in VLC_SUBTITLE_EXTENSIONS
+
+/**
+ * A subtitle an external player may be given: its path or URL passes [PlaybackSourcePolicy.check],
+ * so does the address a cached copy came from, and a web subtitle does not name an executable.
+ */
+internal fun isAllowedExternalSubtitle(
+    subtitle: SubtitleInput,
+    trustedShareRoots: List<String>? = null,
+): Boolean {
+    fun allowed(value: String): Boolean {
+        val verdict = if (trustedShareRoots == null) {
+            PlaybackSourcePolicy.check(value)
+        } else {
+            PlaybackSourcePolicy.check(value, trustedShareRoots)
+        }
+        return verdict == PlaybackSourcePolicy.Verdict.Allowed
+    }
+    if (!allowed(subtitle.url)) return false
+    if (subtitle.sourceUrl != null && !allowed(subtitle.sourceUrl)) return false
+    return listOfNotNull(subtitle.url, subtitle.sourceUrl)
+        .none { it.isRemoteHttpUrl() && it.hasExecutableDownloadExtension() }
+}

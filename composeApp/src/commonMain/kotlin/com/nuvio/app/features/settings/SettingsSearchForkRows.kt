@@ -43,6 +43,7 @@ internal val forkSearchRows: List<ForkSearchRow> = listOf(
     ForkSearchRow(SettingsPage.Discover, "x-discover-ai-base-url", Res.string.settings_discover_ai_base_url, Res.string.settings_discover_ai_base_url_description, Res.string.compose_settings_page_discover, Res.string.settings_discover_ai_section),
     ForkSearchRow(SettingsPage.Discover, "x-discover-ai-model", Res.string.settings_discover_ai_model, Res.string.settings_discover_ai_model_description, Res.string.compose_settings_page_discover, Res.string.settings_discover_ai_section),
     ForkSearchRow(SettingsPage.Player, "x-playback-hud-button-order", Res.string.settings_playback_hud_button_order, Res.string.settings_playback_hud_button_order_description, Res.string.compose_settings_page_player, Res.string.settings_playback_section_player, desktopOnly = true, noCategory = true),
+    ForkSearchRow(SettingsPage.Iptv, "x-iptv-hidden", Res.string.iptv_hidden_title, Res.string.iptv_hidden_description, Res.string.iptv_settings_page, Res.string.iptv_settings_section_playlists),
     ForkSearchRow(SettingsPage.Iptv, "x-proxy-host", Res.string.iptv_proxy_host, Res.string.iptv_proxy_host_description, Res.string.iptv_settings_page, Res.string.iptv_settings_section_connection),
     ForkSearchRow(SettingsPage.Iptv, "x-proxy-port", Res.string.iptv_proxy_port, null, Res.string.iptv_settings_page, Res.string.iptv_settings_section_connection),
     ForkSearchRow(SettingsPage.Iptv, "x-proxy-username", Res.string.iptv_proxy_username, Res.string.iptv_proxy_username_description, Res.string.iptv_settings_page, Res.string.iptv_settings_section_connection),
@@ -122,6 +123,7 @@ internal val forkSearchRows: List<ForkSearchRow> = listOf(
     ForkSearchRow(SettingsPage.Streams, "x-stream-player-badges-title", Res.string.settings_stream_player_badges_title, null, Res.string.compose_settings_page_streams, Res.string.settings_stream_badges_section),
     ForkSearchRow(SettingsPage.TmdbEnrichment, "x-tmdb-hero-artwork-title", Res.string.settings_tmdb_hero_artwork_title, Res.string.settings_tmdb_hero_artwork_description, Res.string.compose_settings_page_tmdb_enrichment, Res.string.settings_tmdb_artwork_catalogs_section),
     ForkSearchRow(SettingsPage.TmdbEnrichment, "x-tvdb-api-key", Res.string.settings_tvdb_api_key, Res.string.settings_tvdb_api_key_description, Res.string.compose_settings_page_tmdb_enrichment, Res.string.settings_tmdb_artwork_catalogs_section),
+    ForkSearchRow(SettingsPage.Usenet, "x-usenet-check-failover", Res.string.usenet_check_failover, Res.string.usenet_check_failover_description, Res.string.compose_settings_page_usenet, Res.string.usenet_section_engine),
 )
 
 internal fun forkSearchRowsForPlatform(): List<ForkSearchRow> =

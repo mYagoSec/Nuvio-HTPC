@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">スループット重視</string>
     <string name="usenet_cache_nzb">NZBファイルを保持</string>
     <string name="usenet_cache_nzb_description">リリースをもう一度開くときに、インデクサーからNZBを再ダウンロードしなくなります。</string>
+    <string name="usenet_check_failover">フェイルオーバー時にリリースを先に確認</string>
+    <string name="usenet_check_failover_description">リリースを開けないとき、次の数件をまとめて確認し、壊れたものを飛ばします。速くなりますが、確認ごとにインデクサーからNZBをダウンロードします。</string>
     <string name="usenet_dialog_provider">Usenetプロバイダー</string>
     <string name="usenet_dialog_indexer">Newznabインデクサー</string>
     <string name="usenet_delete">削除</string>

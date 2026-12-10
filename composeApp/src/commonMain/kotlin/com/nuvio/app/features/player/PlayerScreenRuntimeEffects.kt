@@ -341,7 +341,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         if (!p2pRebuffering) return@LaunchedEffect
         val startedAt = playbackSnapshot.positionMs
         val bufferedAheadMs = (playbackSnapshot.bufferedPositionMs - playbackSnapshot.positionMs).coerceAtLeast(0L)
-        val engine = p2pStreamingState as? P2pStreamingState.Streaming
+        val engine = P2pStreamingEngine.state.value as? P2pStreamingState.Streaming
         P2pRebufferLog.i {
             "P2P rebuffer begin: position=${startedAt / 1000}s bufferedAhead=${bufferedAheadMs}ms " +
                 "engine=${engine?.let { "peers=${it.peers} seeds=${it.seeds} downBps=${it.downloadSpeed} " +
@@ -383,6 +383,12 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         if (playerSettingsUiState.automaticSubtitleSyncEnabled && !isIptvPlayback &&
             (sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))
         ) {
+            // Not before the first frame: started at mount, its range reads (three per Comet play,
+            // each one a fresh resolve through the addon) ran beside the placeholder probe, the
+            // redirect walk and mpv's own open. Once playing, the desktop reads follow the link
+            // mpv opened rather than the resolver URL. A sync asked for sooner loads it itself.
+            androidx.compose.runtime.snapshotFlow { playerStartedSourceUrl }
+                .first { it == sourceUrl }
             prefetchAutomaticSubtitleSyncIndex(sourceUrl, activeSourceHeaders)
         }
     }
@@ -1725,9 +1731,13 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         initialLoadCompleted,
         playbackSnapshot.isPlaying,
         pausedOverlayVisible,
+        playerSettingsUiState.skipAutoAcceptDelaySeconds,
+        skipIntervalDismissed,
     ) {
         val interval = activeSkipInterval ?: return@LaunchedEffect
         if (isProviderDiagnosticVideoPlayback) return@LaunchedEffect
+        // Dismissing the prompt while an auto-skip waits out its delay cancels that skip.
+        if (skipIntervalDismissed) return@LaunchedEffect
         // Mirrors the gates the prompt itself is shown behind — nothing is skipped silently in a
         // state where the viewer would never have been offered the button.
         if (!initialLoadCompleted || !playbackSnapshot.isPlaying || pausedOverlayVisible) {
@@ -1752,6 +1762,11 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         }
         // A host-only party member follows the host's skips instead of making their own.
         if (isPartyControlLocked) return@LaunchedEffect
+        if (interval.identityKey() in autoAcceptedSkipIntervals) return@LaunchedEffect
+        // The optional delay leaves the prompt up first. Leaving the segment, pausing or dismissing
+        // restarts this effect and so cancels the wait; a pause starts the full wait again on resume.
+        val delaySeconds = playerSettingsUiState.skipAutoAcceptDelaySeconds
+        if (delaySeconds > 0) delay(delaySeconds * 1000L)
         if (!autoAcceptedSkipIntervals.add(interval.identityKey())) return@LaunchedEffect
         acceptSkipInterval(interval)
     }

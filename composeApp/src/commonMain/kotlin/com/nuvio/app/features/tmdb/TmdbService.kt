@@ -990,6 +990,7 @@ object TmdbService {
     /** TMDB `episode_number`s of one season, keyed `"<tmdbId>:<season>"`, for the session. */
     private val seasonEpisodeNumbersCache = java.util.concurrent.ConcurrentHashMap<String, List<Int>>()
     private val seasonEpisodeNamesCache = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Int, String>>>()
+    private val seasonEpisodeAirFactsCache = java.util.concurrent.ConcurrentHashMap<String, List<TmdbEpisodeAirFacts>>()
 
     /**
      * Episode count of every season of a TV show, in season order, specials (season 0) left out.
@@ -1028,6 +1029,18 @@ object TmdbService {
         val names = body.episodes.mapNotNull { e -> e.name?.takeIf { it.isNotBlank() }?.let { e.episodeNumber to it } }
         seasonEpisodeNamesCache[key] = names
         return names
+    }
+
+    /** Each episode of a season with its name and air day (yyyy-mm-dd), or null when TMDB did not answer. */
+    suspend fun fetchSeasonEpisodeAirFacts(tmdbId: Int, season: Int): List<TmdbEpisodeAirFacts>? {
+        if (tmdbId <= 0 || season < 0) return null
+        val key = "$tmdbId:$season"
+        seasonEpisodeAirFactsCache[key]?.let { return it }
+        val apiKey = currentApiKey() ?: return null
+        val body = fetch<TmdbSeasonEpisodesResponse>(endpoint = "tv/$tmdbId/season/$season", apiKey = apiKey) ?: return null
+        val facts = body.episodes.map { TmdbEpisodeAirFacts(it.episodeNumber, it.name?.takeIf(String::isNotBlank), it.airDate) }
+        seasonEpisodeAirFactsCache[key] = facts
+        return facts
     }
 
     suspend fun fetchSeasonEpisodeNumbers(tmdbId: Int, season: Int): List<Int>? {
@@ -1239,6 +1252,7 @@ data class TmdbArtwork(
 data class TmdbSearchResult(
     val id: Int = 0,
     val title: String? = null,
+    @SerialName("original_title") val originalTitle: String? = null,
     val name: String? = null,
     @SerialName("original_name") val originalName: String? = null,
     val overview: String? = null,
@@ -1317,7 +1331,11 @@ private data class TmdbSeasonEpisodeNumber(
     @SerialName("episode_number") val episodeNumber: Int,
     /** fork:live-tv-on-demand - matched against a TV guide's description. */
     val name: String? = null,
+    @SerialName("air_date") val airDate: String? = null,
 )
+
+/** An episode of a season as built-in Usenet weighs it against a namesake's: its number, name and air day. */
+data class TmdbEpisodeAirFacts(val number: Int, val name: String?, val airDate: String?)
 
 @Serializable
 private data class TmdbFindResponse(

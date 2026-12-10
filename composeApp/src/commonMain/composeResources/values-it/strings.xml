@@ -1318,6 +1318,10 @@
   <string name="settings_debrid_disconnect_provider">Disconnetti %1$s</string>
   <string name="settings_debrid_disconnect">Disconnetti</string>
   <string name="settings_debrid_device_auth_connected">%1$s è connesso su questo dispositivo.</string>
+  <string name="debrid_key_rejected_toast">%1$s non accetta più la chiave salvata. Ricollegala nelle Impostazioni.</string>
+  <string name="settings_debrid_key_rejected">Chiave rifiutata</string>
+  <string name="settings_debrid_device_auth_rejected">%1$s non accetta più questa connessione, di solito perché la chiave API è stata reimpostata sul sito di %1$s. Ricollegati per risolvere.</string>
+  <string name="settings_debrid_reconnect">Ricollega</string>
   <string name="settings_debrid_device_auth_starting">Avvio dell'accesso sicuro...</string>
   <string name="settings_debrid_device_auth_instructions">Apri il link e inserisci questo codice per approvare Nuvio.</string>
   <string name="settings_debrid_device_auth_code_copied">Codice copiato.</string>
@@ -2084,6 +2088,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Salta automaticamente anche intro e riassunti da tempi della community e delle API, la cui precisione varia in base alla sorgente.</string>
   <string name="settings_playback_skip_auto_accept_outros">Salta anche le sigle finali</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Le sigle finali vengono saltate come le intro, dalle stesse fonti. Se non segue nulla, saltarle chiude l'episodio e prosegue, come il pulsante.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Ritardo del salto automatico</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Per quanto tempo il pulsante Salta resta visibile prima del salto automatico. Chiudendo il pulsante in quel tempo il salto viene annullato.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
   <string name="settings_playback_source_scope">Ambito sorgente</string>
   <string name="settings_playback_source_scope_all_addons">Tutti gli addon</string>
   <string name="settings_playback_source_scope_all_addons_description">Considera i flussi da tutti gli addon installati.</string>
@@ -2654,6 +2661,14 @@
   <string name="streams_download_folder_sort_library">Ordine della libreria</string>
   <string name="streams_download_season_inspecting">Ricerca dei file degli episodi corrispondenti da questo addon…</string>
   <string name="streams_download_season_queued">%1$d episodi in coda verso %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Stagione %2$d</string>
+  <string name="streams_download_season_progress">Controllo dell’episodio %1$d di %2$d nella stessa release…</string>
+  <string name="streams_download_season_already_running">Questa stagione è già in ricerca. Attendi che finisca.</string>
+  <string name="streams_download_season_queued_of">Messi in coda %1$d episodi su %2$d in %3$s.</string>
+  <string name="streams_download_season_all_present">Tutti gli episodi di questa stagione sono già in coda o nella libreria.</string>
+  <string name="streams_download_season_single_release">Questa riga è una release di un solo episodio, quindi non ne sono arrivati altri. Scegli una riga con il pacchetto della stagione per il resto.</string>
+  <string name="streams_download_season_not_found">Non trovati in questa release: %1$s.</string>
+  <string name="streams_download_season_already_have">Già in coda o nella libreria: %1$s.</string>
   <string name="streams_download_season_no_files">Nessun file di episodio trovato in questo pacchetto.</string>
   <string name="streams_download_season_not_cached">Questo pacchetto non è in cache sul tuo servizio debrid.</string>
   <string name="streams_download_season_missing_provider">I download delle stagioni richiedono TorBox o Premiumize con la risoluzione dei link abilitata.</string>
@@ -2661,6 +2676,7 @@
   <string name="streams_download_season_failed">Impossibile aprire il pacchetto stagione.</string>
   <string name="streams_download_season_failed_reason">Impossibile aprire il pacchetto stagione: %1$s</string>
   <string name="streams_inspect_source">Ispeziona contenuto</string>
+  <string name="streams_inspect_needs_link_resolving">Attiva «%1$s» in Impostazioni &gt; Debrid per vedere i file di questa fonte.</string>
   <string name="streams_download_pack_title">Pacchetto stagione</string>
   <string name="streams_download_pack_inspecting">Apertura di questo pacchetto sul tuo servizio debrid…</string>
   <string name="streams_download_season_pack_fallback">Impossibile leggere il contenuto del pacchetto - cerco invece ogni episodio…</string>
@@ -3372,6 +3388,7 @@
   <string name="plugins_error_enter_valid_url">Inserisci un URL plugin valido.</string>
   <string name="plugins_error_install_failed">Impossibile installare il repository di plugin</string>
   <string name="plugins_error_provider_not_found">Provider non trovato</string>
+  <string name="plugins_error_repo_needs_https">I repository dei plugin richiedono HTTPS. L’HTTP semplice funziona solo sulla rete di casa.</string>
   <string name="plugins_error_refresh_failed">Impossibile aggiornare il repository</string>
   <string name="plugins_error_unavailable_build">I plugin non sono disponibili in questa build.</string>
   <string name="plugins_group_by_repo_desc">In Stream, mostra un provider per repository invece di uno per sorgente.</string>
@@ -3684,6 +3701,7 @@
   <string name="settings_home_display_mode_adaptive_description">Ritaglia lo sfondo hero per mantenere in vista il punto focale mentre cambia.</string>
   <string name="settings_home_display_mode_basic">Base</string>
   <string name="settings_home_display_mode_basic_description">Sfondo hero statico, senza effetti aggiuntivi.</string>
+  <string name="settings_home_display_mode_needs_hero">Richiede la sezione Hero: attiva Mostra Hero più in basso per cambiarla. Finché l’Hero è disattivato, la Modalità TV viene mostrata come Base.</string>
   <string name="settings_home_display_mode_tv">Modalità TV</string>
   <string name="settings_home_display_mode_tv_description">Il bellissimo layout immersivo a righe di Nuvio HTPC.</string>
   <string name="settings_home_hero_badge_count">Numero di badge hero</string>
@@ -3694,6 +3712,12 @@
   <string name="settings_home_hero_badge_position_bottom">In basso sullo sfondo</string>
   <string name="settings_home_hero_badge_position_top_horizontal">In alto a destra in orizzontale</string>
   <string name="settings_home_hero_badge_position_top_vertical">In alto a destra in verticale</string>
+  <string name="settings_home_hero_badge_position_top_center">In alto al centro</string>
+  <string name="settings_home_adaptive_source_picker">Selettore delle fonti</string>
+  <string name="settings_home_adaptive_source_picker_hero">Nel banner</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Si apre nell'area dello sfondo accanto ai dettagli, alla stessa altezza del banner.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Finestra a comparsa</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Si apre come finestra sopra lo schermo.</string>
   <string name="settings_home_hero_badge_size">Dimensione dei badge hero</string>
   <string name="settings_home_hero_badge_size_description">Modifica le dimensioni dei badge.</string>
   <string name="settings_home_hero_height">Altezza dell'hero</string>
@@ -3721,6 +3745,7 @@
   <string name="settings_hero_backdrop_crossfade_off">No</string>
   <string name="settings_home_tv_full_backdrop">Sfondo a schermo intero</string>
   <string name="settings_home_tv_full_backdrop_description">Lo sfondo occupa tutto lo schermo invece di sfumare sopra le locandine.</string>
+  <string name="settings_home_adaptive_full_backdrop_description">Lo sfondo riempie tutta la finestra e le righe stanno sopra l’immagine invece che sotto.</string>
   <string name="settings_home_tv_ambient_background">Sfondo ambientale</string>
   <string name="settings_home_tv_ambient_background_description">Tinge lo schermo con una sfumatura sfocata dello sfondo invece del nero.</string>
     <string name="settings_home_tv_two_rows">Due righe</string>
@@ -3734,6 +3759,8 @@
   <string name="settings_home_see_more_arrows_description">Icona per aprire il catalogo invece dello scorrimento infinito.</string>
   <string name="settings_home_hover_preview">Anteprima al passaggio del mouse</string>
   <string name="settings_home_hover_preview_description">Appoggia il puntatore su una locandina per aprire una scheda con sfondo, descrizione e azioni rapide. Ricordata separatamente per ogni modalità di visualizzazione.</string>
+    <string name="settings_home_hover_preview_trailer">Riproduci il trailer nell’anteprima</string>
+    <string name="settings_home_hover_preview_trailer_description">Quando la scheda è aperta, la sua immagine riproduce il trailer del titolo, con l’audio impostato per i trailer. Solo in Basic.</string>
   <string name="settings_home_smooth_scrolling">Scorrimento fluido</string>
   <string name="settings_home_smooth_scrolling_description">Scorrimento fluido con la rotellina del mouse nelle modalità Base e Adattiva.</string>
   <string name="settings_home_wheel_scrolling">Rotella del mouse</string>
@@ -3985,7 +4012,7 @@
   <string name="iptv_settings_section_playback">Riproduzione</string>
   <string name="iptv_settings_intro">Nuvio non include alcun canale. Aggiungi i dati forniti dal tuo provider IPTV.</string>
   <string name="iptv_settings_add_playlist">Aggiungi playlist</string>
-  <string name="iptv_settings_add_playlist_description">Un login Xtream Codes, un portale Stalker o un link M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Un login Xtream Codes, un portale Stalker, un link M3U o un elenco di canali da un addon.</string>
   <string name="iptv_settings_refresh_interval">Aggiorna canali e guida</string>
   <string name="iptv_settings_refresh_interval_description">Ogni quanto scaricare di nuovo l'elenco dei canali e la guida ai programmi. Entrambi vengono conservati tra un avvio e l'altro.</string>
   <string name="iptv_settings_refresh_every_launch">A ogni avvio</string>
@@ -4000,6 +4027,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">Link M3U</string>
   <string name="iptv_playlist_type_stalker">Portale Stalker</string>
+    <string name="iptv_playlist_type_addon">Addon</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d canali</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · non ancora caricata</string>
   <string name="iptv_playlist_summary_loading">%1$s · aggiornamento…</string>
@@ -4031,6 +4059,13 @@
   <string name="iptv_playlist_missing_fields">Compila server, nome utente e password.</string>
   <string name="iptv_playlist_missing_url">Inserisci l'URL della playlist.</string>
   <string name="iptv_playlist_missing_stalker">Inserisci l'URL del portale e un MAC come 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Scegli un elenco di canali da un addon installato.</string>
+    <string name="iptv_playlist_addon_catalog">Elenco canali</string>
+    <string name="iptv_playlist_addon_catalog_description">Scegli un elenco di canali TV in diretta offerto da un addon installato.</string>
+    <string name="iptv_playlist_addon_all_lists">Tutti gli elenchi</string>
+    <string name="iptv_playlist_addon_empty">Nessun addon installato offre elenchi di canali TV in diretta. Installane prima uno in Addon (per esempio Pengu Play o CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (addon non installato o disattivato)</string>
+    <string name="iptv_link_failed">%1$s: l’addon non ha fornito alcuno stream riproducibile.</string>
   <string name="iptv_test_ok_channels">Connesso. Trovati %1$d canali.</string>
   <string name="iptv_test_ok_account">Connesso. Account %1$s, fino a %2$d connessioni.</string>
   <string name="iptv_test_ok_account_expires">Connesso. Account %1$s, fino a %2$d connessioni, scade il %3$s.</string>
@@ -4061,6 +4096,18 @@
   <string name="iptv_proxy_password">Password proxy</string>
   <string name="iptv_channel_picker_filter">Filtra canali</string>
   <string name="iptv_category_other">Altro</string>
+  <string name="iptv_hide_channel">Nascondi questo canale</string>
+  <string name="iptv_hide_group">Nascondi il gruppo «%1$s»</string>
+  <string name="iptv_hidden_title">Gruppi e canali nascosti</string>
+  <string name="iptv_hidden_description">Nascondi gruppi come Adulti o XXX, e singoli canali, da tutta la TV in diretta: elenchi, viste, guida, ricerca e cambio canale. Vale per ogni tipo di playlist; un aggiornamento li lascia nascosti.</string>
+  <string name="iptv_hidden_summary">Nascosti ora: %1$d gruppi, %2$d canali.</string>
+  <string name="iptv_hidden_filter">Trova un gruppo</string>
+  <string name="iptv_hidden_groups">Gruppi (disattiva per nascondere)</string>
+  <string name="iptv_hidden_channels">Canali nascosti (attiva per mostrarli di nuovo)</string>
+  <string name="iptv_hidden_group_channels">%1$d canali</string>
+  <string name="iptv_hidden_group_gone">Non più nella playlist</string>
+  <string name="iptv_hidden_loading">Caricamento dell'elenco canali…</string>
+  <string name="iptv_hidden_playlist">Playlist</string>
   <string name="iptv_category_favourites">Preferiti</string>
   <string name="iptv_category_recent">Guardati di recente</string>
   <string name="iptv_category_all">Tutti i canali</string>
@@ -4068,7 +4115,7 @@
   <string name="iptv_tab_loading">Caricamento dei canali…</string>
   <string name="iptv_tab_retry">Riprova</string>
   <string name="iptv_tab_open_settings">Impostazioni TV in diretta</string>
-  <string name="iptv_tab_empty_no_playlist">Ancora nessuna playlist TV in diretta. Aggiungine una nelle impostazioni TV in diretta: un accesso Xtream Codes, un portale Stalker o un link M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Ancora nessuna playlist TV in diretta. Aggiungine una nelle impostazioni TV in diretta: un accesso Xtream Codes, un portale Stalker, un link M3U o un elenco di canali da un addon.</string>
   <string name="iptv_tab_refresh">Aggiorna canali e guida</string>
   <string name="iptv_tab_next">Prossimo %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Aggiungi ai preferiti</string>
@@ -4078,6 +4125,8 @@
   <string name="iptv_tab_empty_filter">Nessun canale corrisponde a questo nome.</string>
   <string name="iptv_settings_rewind">Buffer di riavvolgimento</string>
   <string name="iptv_settings_rewind_description">Quanto indietro puoi riavvolgere un canale in diretta. I buffer più lunghi vengono salvati su disco, circa 90 MB al minuto, e cancellati quando la riproduzione si interrompe.</string>
+  <string name="iptv_settings_direct_hls">Riproduci i canali direttamente</string>
+  <string name="iptv_settings_direct_hls_description">Riproduce i canali HLS dall’indirizzo del fornitore, come quando incolli il link, invece che tramite la copia locale di Nuvio. Provalo se un canale si blocca o salta in Nuvio ma altrove va fluido. Le pause pubblicitarie dei canali assemblati come Pluto TV possono allora saltare, e i sottotitoli ripetuti non vengono più rimossi.</string>
   <string name="iptv_settings_rewind_standard">Qualche minuto</string>
   <string name="iptv_settings_rewind_minutes">%1$d minuti</string>
   <string name="iptv_tab_show_guide">Mostra la guida ai programmi</string>
@@ -4881,6 +4930,7 @@
   <string name="library_pvr_no_sources_met_the_score_threshold">Nessuna sorgente ha raggiunto la soglia di punteggio</string>
   <string name="library_pvr_source_exceeds_the_configured_size_limit">La sorgente supera il limite di dimensione impostato</string>
   <string name="library_pvr_debrid_resolve_failed">Risoluzione Debrid non riuscita</string>
+  <string name="library_pvr_usenet_open_failed">Impossibile aprire la release Usenet</string>
   <string name="library_pvr_no_downloadable_source">Nessuna sorgente scaricabile</string>
   <string name="library_pvr_no_untried_downloadable_sources_remain">Non restano sorgenti scaricabili da provare</string>
   <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio è stato chiuso prima dell'avvio di questo download</string>
@@ -5318,4 +5368,21 @@
         <item quantity="one">Tra %1$d minuto</item>
         <item quantity="other">Tra %1$d minuti</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Riproduci trailer in inattività</string>
+    <string name="settings_showcase_enable_description">Dopo il tempo di inattività qui sotto, Nuvio riproduce trailer a schermo intero invece di oscurare, per una TV lasciata accesa. Qualsiasi tasto o movimento del mouse lo interrompe; OK apre il titolo.</string>
+    <string name="settings_showcase_idle_time">Inattività prima di Showcase</string>
+    <string name="settings_showcase_idle_time_description">Quanto attende Nuvio senza input mentre navighi. Mai con il lettore aperto.</string>
+    <string name="settings_showcase_source">Trailer da</string>
+    <string name="settings_showcase_source_description">Film e serie di tendenza, o una delle tue righe della Home.</string>
+    <string name="settings_showcase_source_trending">Di tendenza</string>
+    <string name="settings_showcase_sound">Audio dei trailer</string>
+    <string name="settings_showcase_sound_description">Se disattivato, i trailer sono riprodotti senza audio.</string>
+    <string name="settings_showcase_start">Avvia Showcase ora</string>
+    <string name="settings_showcase_start_description">Riproduce trailer finché non premi un tasto o muovi il mouse. Anche nel menu dell’area di notifica.</string>
+    <string name="settings_showcase_start_action">Avvia</string>
+    <string name="showcase_hint">OK apre il titolo · qualsiasi altro tasto esce</string>
+    <string name="showcase_no_trailers">Showcase terminato: nessun trailer riproducibile</string>
+    <string name="shortcut_app_start_showcase">Avvia Showcase</string>
+    <string name="tray_start_showcase">Avvia Showcase</string>
 </resources>

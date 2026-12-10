@@ -44,8 +44,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,6 +87,10 @@ import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.playlist.isPlaylistPreview
 import com.nuvio.app.features.home.hoverPreviewEnabledFor
+import com.nuvio.app.features.home.hoverPreviewTrailerActive
+import com.nuvio.app.features.details.HeroTrailerAudioState
+import com.nuvio.app.features.trailer.HeroTrailerMetadataService
+import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.library.toLibraryItem
 import com.nuvio.app.features.watching.application.WatchingActions
@@ -102,6 +108,8 @@ import nuvio.composeapp.generated.resources.poster_logo_content_description
 import org.jetbrains.compose.resources.stringResource
 
 private const val HoverPreviewOpenDelayMillis = 2_000L
+/** How long the pointer rests on a poster before its card trailer is looked up (half the card's open delay). */
+private const val HoverTrailerPrefetchDwellMillis = 1_000L
 private const val HoverPreviewCloseDelayMillis = 120L
 private const val HoverPreviewEnterDurationMillis = 260
 private const val HoverPreviewExitDurationMillis = 170
@@ -163,6 +171,40 @@ internal fun HomePosterHoverPreview(
     var previewVisible by remember(item.type, item.id) { mutableStateOf(false) }
     var popupMounted by remember(item.type, item.id) { mutableStateOf(false) }
     var previewDismissedByScroll by remember(item.type, item.id) { mutableStateOf(false) }
+
+    // Basic's "Play trailer in hover preview": the card's picture plays the title's trailer while it is open, drawn as
+    // part of the card (HomePosterHoverTrailerSurface), so the card's own hover and clicks cover it too.
+    // Not while Nuvio is behind another app or minimised (HomeHeroTrailerGate.homeActive): a card left open on
+    // alt-tab would otherwise play to nobody.
+    val homeInFront by HomeHeroTrailerGate.homeActive.collectAsStateWithLifecycle()
+    val trailerEnabled = homeSettings.hoverPreviewTrailerActive() && homeInFront &&
+        item.type != "collection" && !item.isPlaylistPreview()
+    var trailerSource by remember(item.type, item.id) { mutableStateOf<TrailerPlaybackSource?>(null) }
+    var trailerFinished by remember(item.type, item.id) { mutableStateOf(false) }
+    // Bumped by the card's trailer button: plays it again from the start, in the card.
+    var trailerPlayKey by remember(item.type, item.id) { mutableIntStateOf(0) }
+    val trailerMounted = trailerEnabled && trailerSource != null && !trailerFinished
+    val hoverTrailerMuted by HeroTrailerAudioState.muted.collectAsStateWithLifecycle()
+    val hoverTrailerVolume by HeroTrailerAudioState.volume.collectAsStateWithLifecycle()
+
+    // Looked up as the card opens (the 2 s hover has already shown intent), and forgotten when it closes, so the
+    // next opening plays it from the start. Also tells Basic's full-screen trailer to hold its auto-play meanwhile.
+    LaunchedEffect(popupMounted, trailerEnabled, trailerPlayKey) {
+        trailerSource = null
+        trailerFinished = false
+        if (!popupMounted || !trailerEnabled) return@LaunchedEffect
+        // A stream sized for the card, not the hero's 1440p/4K (see resolve's maxShortSide).
+        val resolved = HeroTrailerMetadataService.resolve(
+            item.type,
+            item.id,
+            maxShortSide = HeroTrailerMetadataService.HOVER_CARD_TRAILER_MAX_SHORT_SIDE,
+        )
+        if (resolved == null) trailerFinished = true else trailerSource = resolved
+    }
+    DisposableEffect(popupMounted) {
+        if (popupMounted) HomeHoverPreviewState.cardOpened()
+        onDispose { if (popupMounted) HomeHoverPreviewState.cardClosed() }
+    }
     val actionScope = rememberCoroutineScope()
     val libraryItem = remember(item) { item.toLibraryItem(savedAtEpochMs = 0L) }
 
@@ -214,6 +256,19 @@ internal fun HomePosterHoverPreview(
         }
     }
 
+    // The trailer's lookup starts while the card is still waiting to open, once the pointer has settled on the poster
+    // (not for every poster swept past), so it is ready, or nearly, when the card opens; the card's own resolve joins
+    // it (HeroTrailerMetadataService shares one request per title). It runs on even if the pointer moves away.
+    LaunchedEffect(anchorHovered, trailerEnabled) {
+        if (!anchorHovered || !trailerEnabled || popupMounted) return@LaunchedEffect
+        delay(HoverTrailerPrefetchDwellMillis)
+        HeroTrailerMetadataService.resolve(
+            item.type,
+            item.id,
+            maxShortSide = HeroTrailerMetadataService.HOVER_CARD_TRAILER_MAX_SHORT_SIDE,
+        )
+    }
+
     val onWatchedClick = remember(item) {
         {
             actionScope.launch {
@@ -238,6 +293,16 @@ internal fun HomePosterHoverPreview(
             HomeHeroTrailerManualTrigger.trigger(item)
         }
     }
+    // With the card's own trailer on, the button plays it here, from the start, instead of full screen.
+    val onCardTrailerClick: () -> Unit = {
+        trailerPlayKey += 1
+    }
+    val trailerButton: (() -> Unit)? = when {
+        trailerEnabled -> onCardTrailerClick
+        trailerActionAvailable -> onTrailerClick
+        else -> null
+    }
+    val trailerActionScope = rememberCoroutineScope()
 
     Box(modifier = modifier) {
         content(Modifier.hoverable(anchorInteractionSource))
@@ -278,21 +343,44 @@ internal fun HomePosterHoverPreview(
                         targetOffsetY = { height -> height / 32 },
                     ),
                 ) {
+                    val dismissByScroll = {
+                        previewDismissedByScroll = true
+                        previewVisible = false
+                        popupMounted = false
+                    }
                     HomePosterPreviewCard(
                         item = item,
                         isWatched = isWatched,
                         isSaved = previewIsSaved,
-                        onTrailerClick = onTrailerClick.takeIf { trailerActionAvailable },
+                        onTrailerClick = trailerButton,
+                        pictureTrailer = trailerSource?.takeIf { trailerMounted }?.let { source ->
+                            {
+                                // Keyed so the button's replay starts a fresh player even for the same source.
+                                androidx.compose.runtime.key(trailerPlayKey) {
+                                    HomePosterHoverTrailerSurface(
+                                        source = source,
+                                        muted = hoverTrailerMuted,
+                                        volume = hoverTrailerVolume,
+                                        modifier = Modifier.fillMaxSize(),
+                                        onFinished = { failed ->
+                                            trailerFinished = true
+                                            // Its googlevideo URLs may be dead: the next opening resolves afresh.
+                                            if (failed) {
+                                                trailerActionScope.launch {
+                                                    HeroTrailerMetadataService.invalidate(item.type, item.id)
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        },
                         modifier = Modifier
                             .hoverable(previewInteractionSource)
                             // A scroll under the card means the user has moved on: the row slides
                             // out from behind a preview still anchored to a poster that is no
                             // longer where the pointer is.
-                            .onPointerEvent(PointerEventType.Scroll) {
-                                previewDismissedByScroll = true
-                                previewVisible = false
-                                popupMounted = false
-                            },
+                            .onPointerEvent(PointerEventType.Scroll) { dismissByScroll() },
                         onClick = onClick,
                         onLongClick = onLongClick,
                         onWatchedClick = onWatchedClick,
@@ -310,6 +398,8 @@ private fun HomePosterPreviewCard(
     isWatched: Boolean,
     isSaved: Boolean,
     onTrailerClick: (() -> Unit)?,
+    /** The hover trailer, drawn over the artwork and under the fade, logo and watched mark. */
+    pictureTrailer: (@Composable () -> Unit)?,
     modifier: Modifier,
     onClick: (() -> Unit)?,
     onLongClick: (() -> Unit)?,
@@ -355,6 +445,8 @@ private fun HomePosterPreviewCard(
                     contentScale = ContentScale.Crop,
                 )
             }
+
+            pictureTrailer?.invoke()
 
             Box(
                 modifier = Modifier

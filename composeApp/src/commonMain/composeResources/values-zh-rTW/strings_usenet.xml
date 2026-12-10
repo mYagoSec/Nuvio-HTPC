@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">高吞吐量</string>
     <string name="usenet_cache_nzb">保留 NZB 檔案</string>
     <string name="usenet_cache_nzb_description">再次開啟發行版時，會略過從索引器下載其 NZB。</string>
+    <string name="usenet_check_failover">容錯移轉時預先檢查發布</string>
+    <string name="usenet_check_failover_description">某個發布無法開啟時，同時檢查接下來的幾個並略過失效的。更快，但每次檢查都會從索引器下載一個 NZB。</string>
     <string name="usenet_dialog_provider">Usenet 提供者</string>
     <string name="usenet_dialog_indexer">Newznab 索引器</string>
     <string name="usenet_delete">刪除</string>

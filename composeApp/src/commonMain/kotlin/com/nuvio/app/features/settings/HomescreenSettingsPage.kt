@@ -83,6 +83,7 @@ import com.nuvio.app.features.home.HomeDisplayMode
 import com.nuvio.app.features.home.HomeTvRowDotsAnchor
 import com.nuvio.app.features.home.HomeTvRowTransition
 import com.nuvio.app.features.home.homeDisplayModeOf
+import com.nuvio.app.features.home.homeShownDisplayModeOf
 import com.nuvio.app.features.home.hoverPreviewEnabledFor
 import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.player.HERO_TV_TRAILER_DELAY_VALUES
@@ -155,10 +156,13 @@ internal fun LazyListScope.homescreenSettingsContent(
         item {
             val playerSettings by PlayerSettingsRepository.uiState.collectAsStateWithLifecycle()
             val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsStateWithLifecycle()
-            val currentMode = homeDisplayModeOf(
+            val chosenMode = homeDisplayModeOf(
                 adaptiveHeroEnabled = adaptiveHeroEnabled,
                 tvModeEnabled = tvModeEnabled,
             )
+            // The rows below follow the mode Home is drawn in, not the one chosen: TV Mode with the hero off is laid
+            // out as Basic, and showing TV's rows there hid Basic's hover preview and wheel scrolling.
+            val currentMode = homeShownDisplayModeOf(chosenMode, heroEnabled)
             // Where the trailer plays is independent of whether it autoplays: the area selector only
             // sets heroTvTrailerFullscreen, so manual (T) playback can be full screen without turning
             // autoplay on. Autoplay lives entirely in the wait selector below (0 == Manual).
@@ -179,9 +183,14 @@ internal fun LazyListScope.homescreenSettingsContent(
                 SettingsGroup(isTablet = isTablet) {
                     SettingsChoiceRow(
                         title = stringResource(Res.string.settings_home_display_mode),
-                        description = currentMode.localizedDescription(),
+                        // Greyed with the hero off, so it says why and where the switch is (it is further down).
+                        description = if (heroEnabled) {
+                            chosenMode.localizedDescription()
+                        } else {
+                            stringResource(Res.string.settings_home_display_mode_needs_hero)
+                        },
                         options = HomeDisplayMode.entries.map { SettingsChoiceOption(it, it.localizedLabel()) },
-                        selectedValue = currentMode,
+                        selectedValue = chosenMode,
                         enabled = heroEnabled,
                         isTablet = isTablet,
                         modifier = Modifier.settingsScrollAnchor(SettingsScrollAnchor.DisplayMode),
@@ -237,6 +246,76 @@ internal fun LazyListScope.homescreenSettingsContent(
                             ),
                             onCheckedChange = HomeCatalogSettingsRepository::setHeroAmbientBackgroundEnabled,
                         )
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_home_tv_full_backdrop),
+                            description = stringResource(
+                                Res.string.settings_home_adaptive_full_backdrop_description,
+                            ),
+                            checked = homeSettings.adaptiveFullBackdropEnabled,
+                            enabled = heroEnabled,
+                            isTablet = isTablet,
+                            modifier = Modifier.settingsScrollAnchor(
+                                SettingsScrollAnchor.searchKey("home-adaptive-full-backdrop"),
+                            ),
+                            onCheckedChange = HomeCatalogSettingsRepository::setAdaptiveFullBackdropEnabled,
+                        )
+                        // Docked in the hero (as TV Mode) or the pop-up: the dock follows the hero height,
+                        // so it gets tight on small heroes and people pick for themselves.
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsChoiceRow(
+                            title = stringResource(Res.string.settings_home_adaptive_source_picker),
+                            description = stringResource(
+                                if (homeSettings.adaptiveDockedPickerEnabled) {
+                                    Res.string.settings_home_adaptive_source_picker_hero_description
+                                } else {
+                                    Res.string.settings_home_adaptive_source_picker_popup_description
+                                },
+                            ),
+                            options = listOf(
+                                SettingsChoiceOption(true, stringResource(Res.string.settings_home_adaptive_source_picker_hero)),
+                                SettingsChoiceOption(false, stringResource(Res.string.settings_home_adaptive_source_picker_popup)),
+                            ),
+                            selectedValue = homeSettings.adaptiveDockedPickerEnabled,
+                            enabled = heroEnabled,
+                            isTablet = isTablet,
+                            modifier = Modifier.settingsScrollAnchor(
+                                SettingsScrollAnchor.searchKey("home-adaptive-source-picker"),
+                            ),
+                            onSelected = HomeCatalogSettingsRepository::setAdaptiveDockedPickerEnabled,
+                        )
+                        // The same switch and position as TV Mode's: one preference, read by whichever
+                        // mode is on. Adaptive draws the dots at the hero's bottom edge, in the badges'
+                        // Bottom of backdrop slot, so those badges move to Top centre while it is on.
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_home_row_jump_dots),
+                            description = stringResource(Res.string.settings_home_row_jump_dots_description),
+                            checked = homeSettings.tvRowDotsEnabled,
+                            enabled = heroEnabled,
+                            isTablet = isTablet,
+                            modifier = Modifier.settingsScrollAnchor(
+                                SettingsScrollAnchor.searchKey("home-tv-row-dots"),
+                            ),
+                            onCheckedChange = HomeCatalogSettingsRepository::setTvRowDotsEnabled,
+                        )
+                        if (homeSettings.tvRowDotsEnabled) {
+                            SettingsGroupDivider(isTablet = isTablet)
+                            SettingsChoiceRow(
+                                title = stringResource(Res.string.settings_home_row_jump_dot_position),
+                                description = homeSettings.tvRowDotsAnchor.localizedDescription(),
+                                options = HomeTvRowDotsAnchor.entries.map {
+                                    SettingsChoiceOption(it, it.localizedLabel())
+                                },
+                                selectedValue = homeSettings.tvRowDotsAnchor,
+                                enabled = heroEnabled,
+                                isTablet = isTablet,
+                                modifier = Modifier.settingsScrollAnchor(
+                                    SettingsScrollAnchor.searchKey("home-tv-row-dots-anchor"),
+                                ),
+                                onSelected = HomeCatalogSettingsRepository::setTvRowDotsAnchor,
+                            )
+                        }
                     }
                     val crossfadeOffLabel = stringResource(Res.string.settings_hero_backdrop_crossfade_off)
                     SettingsGroupDivider(isTablet = isTablet)
@@ -409,6 +488,21 @@ internal fun LazyListScope.homescreenSettingsContent(
                                 HomeCatalogSettingsRepository.setHoverPreviewEnabled(currentMode, enabled)
                             },
                         )
+                        // Basic only: Adaptive's hero already plays the trailer of the row under the pointer.
+                        if (currentMode == HomeDisplayMode.Basic) {
+                            SettingsGroupDivider(isTablet = isTablet)
+                            SettingsSwitchRow(
+                                title = stringResource(Res.string.settings_home_hover_preview_trailer),
+                                description = stringResource(Res.string.settings_home_hover_preview_trailer_description),
+                                checked = homeSettings.hoverPreviewTrailerEnabled,
+                                enabled = homeSettings.hoverPreviewEnabledFor(currentMode),
+                                isTablet = isTablet,
+                                modifier = Modifier.settingsScrollAnchor(
+                                    SettingsScrollAnchor.searchKey("home-hover-preview-trailer"),
+                                ),
+                                onCheckedChange = HomeCatalogSettingsRepository::setHoverPreviewTrailerEnabled,
+                            )
+                        }
                     }
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
@@ -897,6 +991,7 @@ private fun Int.heroBadgeCountLabel(): String =
 private fun HeroBadgePlacement.settingsLabel(): String =
     when (this) {
         HeroBadgePlacement.BottomBackdrop -> stringResource(Res.string.settings_home_hero_badge_position_bottom)
+        HeroBadgePlacement.TopCenter -> stringResource(Res.string.settings_home_hero_badge_position_top_center)
         HeroBadgePlacement.TopRightHorizontal -> stringResource(Res.string.settings_home_hero_badge_position_top_horizontal)
         HeroBadgePlacement.TopRightVertical -> stringResource(Res.string.settings_home_hero_badge_position_top_vertical)
     }

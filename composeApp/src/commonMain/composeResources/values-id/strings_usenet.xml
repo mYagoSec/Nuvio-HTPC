@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Kecepatan</string>
     <string name="usenet_cache_nzb">Simpan berkas NZB</string>
     <string name="usenet_cache_nzb_description">Membuka rilis lagi tidak mengunduh ulang NZB dari pengindeks.</string>
+    <string name="usenet_check_failover">Periksa rilis lebih dulu saat failover</string>
+    <string name="usenet_check_failover_description">Jika rilis tidak bisa dibuka, beberapa rilis berikutnya diperiksa sekaligus dan yang rusak dilewati. Lebih cepat, tetapi tiap pemeriksaan mengunduh NZB dari pengindeks.</string>
     <string name="usenet_dialog_provider">Penyedia Usenet</string>
     <string name="usenet_dialog_indexer">Pengindeks Newznab</string>
     <string name="usenet_delete">Hapus</string>

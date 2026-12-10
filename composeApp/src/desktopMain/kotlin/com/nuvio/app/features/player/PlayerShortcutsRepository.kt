@@ -181,6 +181,8 @@ object AppShortcutsRepository {
         AppShortcutAction.VoiceCommand to KeyEvent.VK_N,
         // R for Ring: the panel ring (features/panelring). The player's R (speed toggle) is a separate set of keys.
         AppShortcutAction.OpenPanelRing to KeyEvent.VK_R,
+        // I for Idle: Showcase. W would clash with WASD navigation; the player's I (diagnostics) is a separate set of keys.
+        AppShortcutAction.StartShowcase to KeyEvent.VK_I,
     )
     private val store = DesktopStorage.store("nuvio_app_shortcuts")
     @Volatile private var bindings: Map<AppShortcutAction, Int> = defaults

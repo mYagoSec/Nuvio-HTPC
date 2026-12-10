@@ -104,6 +104,7 @@ internal actual object PlayerSettingsStorage {
     private const val skipAutoAcceptModeKey = "skip_auto_accept_mode"
     private const val skipMovieCreditsToPostCreditsKey = "skip_movie_credits_to_post_credits"
     private const val skipAutoAcceptOutrosKey = "skip_auto_accept_outros"
+    private const val skipAutoAcceptDelaySecondsKey = "skip_auto_accept_delay_seconds"
     private const val stripSdhSubtitlesKey = "strip_sdh_subtitles"
     private const val automaticSubtitleSyncEnabledKey = "automatic_subtitle_sync_enabled"
     private const val animeSkipEnabledKey = "animeskip_enabled"
@@ -235,6 +236,7 @@ internal actual object PlayerSettingsStorage {
         skipAutoAcceptModeKey,
         skipMovieCreditsToPostCreditsKey,
         skipAutoAcceptOutrosKey,
+        skipAutoAcceptDelaySecondsKey,
         stripSdhSubtitlesKey,
         automaticSubtitleSyncEnabledKey,
         animeSkipEnabledKey,
@@ -484,6 +486,8 @@ internal actual object PlayerSettingsStorage {
     actual fun saveSkipMovieCreditsToPostCredits(enabled: Boolean) = saveBoolean(skipMovieCreditsToPostCreditsKey, enabled)
     actual fun loadSkipAutoAcceptOutros(): Boolean? = loadBoolean(skipAutoAcceptOutrosKey)
     actual fun saveSkipAutoAcceptOutros(enabled: Boolean) = saveBoolean(skipAutoAcceptOutrosKey, enabled)
+    actual fun loadSkipAutoAcceptDelaySeconds(): Int? = loadInt(skipAutoAcceptDelaySecondsKey)
+    actual fun saveSkipAutoAcceptDelaySeconds(seconds: Int) = saveInt(skipAutoAcceptDelaySecondsKey, seconds)
     actual fun loadStripSdhSubtitles(): Boolean? = loadBoolean(stripSdhSubtitlesKey)
     actual fun saveStripSdhSubtitles(enabled: Boolean) = saveBoolean(stripSdhSubtitlesKey, enabled)
     actual fun loadAutomaticSubtitleSyncEnabled(): Boolean? = loadBoolean(automaticSubtitleSyncEnabledKey)
@@ -719,6 +723,7 @@ internal actual object PlayerSettingsStorage {
         loadSkipAutoAcceptMode()?.let { put(skipAutoAcceptModeKey, encodeSyncString(it)) }
         loadSkipMovieCreditsToPostCredits()?.let { put(skipMovieCreditsToPostCreditsKey, encodeSyncBoolean(it)) }
         loadSkipAutoAcceptOutros()?.let { put(skipAutoAcceptOutrosKey, encodeSyncBoolean(it)) }
+        loadSkipAutoAcceptDelaySeconds()?.let { put(skipAutoAcceptDelaySecondsKey, encodeSyncInt(it)) }
         loadStripSdhSubtitles()?.let { put(stripSdhSubtitlesKey, encodeSyncBoolean(it)) }
         loadAutomaticSubtitleSyncEnabled()?.let { put(automaticSubtitleSyncEnabledKey, encodeSyncBoolean(it)) }
         loadAnimeSkipEnabled()?.let { put(animeSkipEnabledKey, encodeSyncBoolean(it)) }
@@ -818,6 +823,7 @@ internal actual object PlayerSettingsStorage {
         payload.decodeSyncString(skipAutoAcceptModeKey)?.let(::saveSkipAutoAcceptMode)
         payload.decodeSyncBoolean(skipMovieCreditsToPostCreditsKey)?.let(::saveSkipMovieCreditsToPostCredits)
         payload.decodeSyncBoolean(skipAutoAcceptOutrosKey)?.let(::saveSkipAutoAcceptOutros)
+        payload.decodeSyncInt(skipAutoAcceptDelaySecondsKey)?.let(::saveSkipAutoAcceptDelaySeconds)
         payload.decodeSyncBoolean(stripSdhSubtitlesKey)?.let(::saveStripSdhSubtitles)
         payload.decodeSyncBoolean(automaticSubtitleSyncEnabledKey)?.let(::saveAutomaticSubtitleSyncEnabled)
         payload.decodeSyncBoolean(animeSkipEnabledKey)?.let(::saveAnimeSkipEnabled)

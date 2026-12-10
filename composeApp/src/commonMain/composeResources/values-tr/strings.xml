@@ -1318,6 +1318,10 @@
   <string name="settings_debrid_disconnect_provider">%1$s Bağlantısını Kes</string>
   <string name="settings_debrid_disconnect">Bağlantıyı Kes</string>
   <string name="settings_debrid_device_auth_connected">%1$s bu cihazda bağlı.</string>
+  <string name="debrid_key_rejected_toast">%1$s kayıtlı anahtarı artık kabul etmiyor. Ayarlar’dan yeniden bağlayın.</string>
+  <string name="settings_debrid_key_rejected">Anahtar reddedildi</string>
+  <string name="settings_debrid_device_auth_rejected">%1$s bu bağlantıyı artık kabul etmiyor; genellikle API anahtarı %1$s sitesinde sıfırlandığı için. Düzeltmek için yeniden bağlanın.</string>
+  <string name="settings_debrid_reconnect">Yeniden bağlan</string>
   <string name="settings_debrid_device_auth_starting">Güvenli giriş başlatılıyor...</string>
   <string name="settings_debrid_device_auth_instructions">Bağlantıyı aç ve Nuvio'yu onaylamak için bu kodu gir.</string>
   <string name="settings_debrid_device_auth_code_copied">Kod kopyalandı.</string>
@@ -2084,6 +2088,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Doğruluğu kaynağa göre değişen topluluk ve API zamanlamalarından gelen girişleri ve özetleri de otomatik atla.</string>
   <string name="settings_playback_skip_auto_accept_outros">Kapanışları da otomatik atla</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Kapanışlar, intro gibi aynı kaynaklardan atlanır. Ardından bir şey yoksa atlamak bölümü bitirir ve devam eder, düğmeye basmak gibi.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Otomatik atlama gecikmesi</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Otomatik atlamadan önce atla düğmesinin ekranda kalma süresi. Bu sürede düğmeyi kapatmak atlamayı iptal eder.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d sn</string>
   <string name="settings_playback_source_scope">Kaynak kapsamı</string>
   <string name="settings_playback_source_scope_all_addons">Tüm eklentiler</string>
   <string name="settings_playback_source_scope_all_addons_description">Tüm kurulu eklentilerden gelen yayınları dikkate al.</string>
@@ -2654,6 +2661,14 @@
   <string name="streams_download_folder_sort_library">Kitaplık sırası</string>
   <string name="streams_download_season_inspecting">Bu eklentiden eşleşen bölüm dosyaları bulunuyor…</string>
   <string name="streams_download_season_queued">%1$d bölüm %2$s konumuna sıraya alındı</string>
+  <string name="streams_download_season_toast_title">%1$s · Sezon %2$d</string>
+  <string name="streams_download_season_progress">Bölüm %1$d / %2$d aynı sürüm için kontrol ediliyor…</string>
+  <string name="streams_download_season_already_running">Bu sezon zaten aranıyor. Bitmesini bekleyin.</string>
+  <string name="streams_download_season_queued_of">%2$d bölümden %1$d tanesi %3$s için sıraya eklendi.</string>
+  <string name="streams_download_season_all_present">Bu sezonun tüm bölümleri zaten sırada veya kütüphanede.</string>
+  <string name="streams_download_season_single_release">Bu satır tek bölümlük bir sürüm, bu yüzden ondan başka bölüm gelmedi. Geri kalanı için bir sezon paketi satırı seçin.</string>
+  <string name="streams_download_season_not_found">Bu sürümde bulunamadı: %1$s.</string>
+  <string name="streams_download_season_already_have">Zaten sırada veya kütüphanede: %1$s.</string>
   <string name="streams_download_season_no_files">Bu pakette hiç bölüm dosyası bulunamadı.</string>
   <string name="streams_download_season_not_cached">Bu paket debrid servisinde önbelleğe alınmamış.</string>
   <string name="streams_download_season_missing_provider">Sezon indirmeleri için bağlantı çözmesi etkin TorBox veya Premiumize gerekir.</string>
@@ -2661,6 +2676,7 @@
   <string name="streams_download_season_failed">Sezon paketi açılamadı.</string>
   <string name="streams_download_season_failed_reason">Sezon paketi açılamadı: %1$s</string>
   <string name="streams_inspect_source">İçeriği incele</string>
+  <string name="streams_inspect_needs_link_resolving">Bu kaynaktaki dosyaları görmek için Ayarlar &gt; Debrid bölümünde “%1$s” seçeneğini açın.</string>
   <string name="streams_download_pack_title">Sezon paketi</string>
   <string name="streams_download_pack_inspecting">Bu paket debrid servisinde açılıyor…</string>
   <string name="streams_download_season_pack_fallback">Paket içeriği okunamadı - bunun yerine her bölüm tek tek aranıyor…</string>
@@ -3371,6 +3387,7 @@
   <string name="plugins_error_enter_valid_url">Geçerli bir plugin URL'si gir.</string>
   <string name="plugins_error_install_failed">Plugin deposu kurulamadı</string>
   <string name="plugins_error_provider_not_found">Sağlayıcı bulunamadı</string>
+  <string name="plugins_error_repo_needs_https">Eklenti depoları HTTPS gerektirir. Düz HTTP yalnızca ev ağınızda çalışır.</string>
   <string name="plugins_error_refresh_failed">Depo yenilenemedi</string>
   <string name="plugins_error_unavailable_build">Pluginler bu sürümde mevcut değil.</string>
   <string name="plugins_group_by_repo_desc">Yayınlar'da kaynak başına değil, depo başına tek bir sağlayıcı göster.</string>
@@ -3681,6 +3698,7 @@
   <string name="settings_home_display_mode_adaptive_description">Hero arka planını değiştikçe odak noktası görünür kalacak şekilde kırpar.</string>
   <string name="settings_home_display_mode_basic">Temel</string>
   <string name="settings_home_display_mode_basic_description">Ekstra efekt olmadan sabit hero arka planı.</string>
+  <string name="settings_home_display_mode_needs_hero">Öne çıkanlar bölümü gerekir: değiştirmek için aşağıdan Öne çıkanları göster seçeneğini açın. Kapalıyken TV modu Temel olarak gösterilir.</string>
   <string name="settings_home_display_mode_tv">TV modu</string>
   <string name="settings_home_display_mode_tv_description">Nuvio HTPC'nin güzel, sürükleyici, satır satır düzeni.</string>
   <string name="settings_home_hero_badge_count">Hero rozet sayısı</string>
@@ -3691,6 +3709,12 @@
   <string name="settings_home_hero_badge_position_bottom">Arka planın altı</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Sağ üst yatay</string>
   <string name="settings_home_hero_badge_position_top_vertical">Sağ üst dikey</string>
+  <string name="settings_home_hero_badge_position_top_center">Üst orta</string>
+  <string name="settings_home_adaptive_source_picker">Kaynak seçici</string>
+  <string name="settings_home_adaptive_source_picker_hero">Vitrinde</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Ayrıntıların yanındaki arka plan alanında, vitrin yüksekliğine göre açılır.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Açılır pencere</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Ekranın üzerinde bir pencere olarak açılır.</string>
   <string name="settings_home_hero_badge_size">Hero rozet boyutu</string>
   <string name="settings_home_hero_badge_size_description">Rozet boyutlarını değiştir.</string>
   <string name="settings_home_hero_height">Hero yüksekliği</string>
@@ -3718,6 +3742,7 @@
   <string name="settings_hero_backdrop_crossfade_off">Kapalı</string>
   <string name="settings_home_tv_full_backdrop">Tam arka plan</string>
   <string name="settings_home_tv_full_backdrop_description">Arka plan, posterlerin üstünde solmak yerine tam ekran olur.</string>
+  <string name="settings_home_adaptive_full_backdrop_description">Arka plan tüm pencereyi doldurur ve satırlar resmin altında değil üzerinde durur.</string>
   <string name="settings_home_tv_ambient_background">Ortam arka planı</string>
   <string name="settings_home_tv_ambient_background_description">Ekranı siyah yerine arka planın bulanık bir renk yıkamasıyla renklendirir.</string>
     <string name="settings_home_tv_two_rows">İki sıra</string>
@@ -3731,6 +3756,8 @@
   <string name="settings_home_see_more_arrows_description">Sonsuz kaydırma yerine kataloğu aç simgesi.</string>
   <string name="settings_home_hover_preview">Üzerine gelince önizleme</string>
   <string name="settings_home_hover_preview_description">İşaretçiyi bir posterin üzerinde beklet; arka planı, açıklaması ve hızlı eylemleriyle bir kart açılır. Her görüntüleme modu için ayrı hatırlanır.</string>
+    <string name="settings_home_hover_preview_trailer">Önizlemede fragman oynat</string>
+    <string name="settings_home_hover_preview_trailer_description">Kart açıldığında, görselinde başlığın fragmanı fragmanlar için ayarladığınız sesle oynatılır. Yalnızca Basic.</string>
   <string name="settings_home_smooth_scrolling">Yumuşak kaydırma</string>
   <string name="settings_home_smooth_scrolling_description">Temel ve Uyarlanabilir modlarda yumuşak fare tekerleği kaydırması.</string>
   <string name="settings_home_wheel_scrolling">Fare tekerleği</string>
@@ -3982,7 +4009,7 @@
   <string name="iptv_settings_section_playback">Oynatma</string>
   <string name="iptv_settings_intro">Nuvio hiçbir kanal içermez. IPTV sağlayıcının verdiği bilgileri ekle.</string>
   <string name="iptv_settings_add_playlist">Oynatma listesi ekle</string>
-  <string name="iptv_settings_add_playlist_description">Bir Xtream Codes girişi, Stalker portalı veya M3U bağlantısı.</string>
+    <string name="iptv_settings_add_playlist_description">Bir Xtream Codes girişi, Stalker portalı, M3U bağlantısı veya bir eklentiden kanal listesi.</string>
   <string name="iptv_settings_refresh_interval">Kanalları ve rehberi yenile</string>
   <string name="iptv_settings_refresh_interval_description">Kanal listesinin ve program rehberinin ne sıklıkla yeniden indirileceği. İkisi de açılışlar arasında saklanır.</string>
   <string name="iptv_settings_refresh_every_launch">Her açılışta</string>
@@ -3997,6 +4024,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">M3U bağlantısı</string>
   <string name="iptv_playlist_type_stalker">Stalker portalı</string>
+    <string name="iptv_playlist_type_addon">Eklenti</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d kanal</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · henüz yüklenmedi</string>
   <string name="iptv_playlist_summary_loading">%1$s · güncelleniyor…</string>
@@ -4028,6 +4056,13 @@
   <string name="iptv_playlist_missing_fields">Sunucu, kullanıcı adı ve parolayı doldur.</string>
   <string name="iptv_playlist_missing_url">Oynatma listesi URL'sini gir.</string>
   <string name="iptv_playlist_missing_stalker">Portal URL'sini ve 00:1A:79:12:34:56 gibi bir MAC gir.</string>
+    <string name="iptv_playlist_missing_addon">Yüklü bir eklentiden kanal listesi seç.</string>
+    <string name="iptv_playlist_addon_catalog">Kanal listesi</string>
+    <string name="iptv_playlist_addon_catalog_description">Yüklü bir eklentinin sunduğu Canlı TV kanal listesini seç.</string>
+    <string name="iptv_playlist_addon_all_lists">Tüm listeler</string>
+    <string name="iptv_playlist_addon_empty">Yüklü hiçbir eklenti Canlı TV kanal listesi sunmuyor. Önce Eklentiler bölümünden bir tane yükle (örneğin Pengu Play veya CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (eklenti yüklü değil veya kapalı)</string>
+    <string name="iptv_link_failed">%1$s: eklenti oynatılabilir bir yayın vermedi.</string>
   <string name="iptv_test_ok_channels">Bağlandı. %1$d kanal bulundu.</string>
   <string name="iptv_test_ok_account">Bağlandı. Hesap %1$s, en fazla %2$d bağlantı.</string>
   <string name="iptv_test_ok_account_expires">Bağlandı. Hesap %1$s, en fazla %2$d bağlantı, bitiş: %3$s.</string>
@@ -4058,6 +4093,18 @@
   <string name="iptv_proxy_password">Proxy parolası</string>
   <string name="iptv_channel_picker_filter">Kanalları filtrele</string>
   <string name="iptv_category_other">Diğer</string>
+  <string name="iptv_hide_channel">Bu kanalı gizle</string>
+  <string name="iptv_hide_group">“%1$s” grubunu gizle</string>
+  <string name="iptv_hidden_title">Gizli gruplar ve kanallar</string>
+  <string name="iptv_hidden_description">Adult veya XXX gibi grupları ve tek tek kanalları tüm Canlı TV'den gizleyin: listeler, görünümler, rehber, arama ve kanal değiştirme. Her tür oynatma listesinde çalışır; yenileme sonrası gizli kalırlar.</string>
+  <string name="iptv_hidden_summary">Şu an gizli: %1$d grup, %2$d kanal.</string>
+  <string name="iptv_hidden_filter">Grup bul</string>
+  <string name="iptv_hidden_groups">Gruplar (gizlemek için kapatın)</string>
+  <string name="iptv_hidden_channels">Gizli kanallar (yeniden göstermek için açın)</string>
+  <string name="iptv_hidden_group_channels">%1$d kanal</string>
+  <string name="iptv_hidden_group_gone">Artık listede yok</string>
+  <string name="iptv_hidden_loading">Kanal listesi yükleniyor…</string>
+  <string name="iptv_hidden_playlist">Oynatma listesi</string>
   <string name="iptv_category_favourites">Favoriler</string>
   <string name="iptv_category_recent">Son izlenenler</string>
   <string name="iptv_category_all">Tüm kanallar</string>
@@ -4065,7 +4112,7 @@
   <string name="iptv_tab_loading">Kanallar yükleniyor…</string>
   <string name="iptv_tab_retry">Tekrar dene</string>
   <string name="iptv_tab_open_settings">Canlı TV ayarları</string>
-  <string name="iptv_tab_empty_no_playlist">Henüz Canlı TV oynatma listesi yok. Canlı TV ayarlarından bir tane ekleyin: Xtream Codes girişi, Stalker portalı veya M3U bağlantısı.</string>
+    <string name="iptv_tab_empty_no_playlist">Henüz Canlı TV oynatma listesi yok. Canlı TV ayarlarından bir tane ekleyin: Xtream Codes girişi, Stalker portalı, M3U bağlantısı veya bir eklentiden kanal listesi.</string>
   <string name="iptv_tab_refresh">Kanalları ve rehberi yenile</string>
   <string name="iptv_tab_next">Sıradaki %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Favorilere ekle</string>
@@ -4075,6 +4122,8 @@
   <string name="iptv_tab_empty_filter">Bu ada uyan kanal yok.</string>
   <string name="iptv_settings_rewind">Geri sarma arabelleği</string>
   <string name="iptv_settings_rewind_description">Canlı bir kanalı ne kadar geriye sarabileceğin. Daha uzun arabellekler diskte tutulur, dakika başına yaklaşık 90 MB, ve oynatma durunca temizlenir.</string>
+  <string name="iptv_settings_direct_hls">Kanalları doğrudan oynat</string>
+  <string name="iptv_settings_direct_hls_description">HLS kanallarını Nuvio'nun yerel kopyası yerine, bağlantıyı yapıştırdığında olduğu gibi doğrudan sağlayıcının adresinden oynatır. Bir kanal Nuvio'da donuyor veya atlıyor ama başka yerde akıcı oynuyorsa dene. Pluto TV gibi birleştirilmiş kanallarda reklam araları atlayabilir ve tekrarlanan altyazılar artık kaldırılmaz.</string>
   <string name="iptv_settings_rewind_standard">Birkaç dakika</string>
   <string name="iptv_settings_rewind_minutes">%1$d dakika</string>
   <string name="iptv_tab_show_guide">Program rehberini göster</string>
@@ -4878,6 +4927,7 @@
   <string name="library_pvr_no_sources_met_the_score_threshold">Hiçbir kaynak puan eşiğini karşılamadı</string>
   <string name="library_pvr_source_exceeds_the_configured_size_limit">Kaynak ayarlanan boyut sınırını aşıyor</string>
   <string name="library_pvr_debrid_resolve_failed">Debrid çözümlemesi başarısız</string>
+  <string name="library_pvr_usenet_open_failed">Usenet sürümü açılamadı</string>
   <string name="library_pvr_no_downloadable_source">İndirilebilir kaynak yok</string>
   <string name="library_pvr_no_untried_downloadable_sources_remain">Denenmemiş indirilebilir kaynak kalmadı</string>
   <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio bu indirme başlamadan önce kapandı</string>
@@ -5315,4 +5365,21 @@
         <item quantity="one">%1$d dakika içinde</item>
         <item quantity="other">%1$d dakika içinde</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Boştayken fragman oynat</string>
+    <string name="settings_showcase_enable_description">Aşağıdaki boşta kalma süresinden sonra Nuvio ekranı karartmak yerine fragmanları tam ekran oynatır; açık bırakılan bir TV için. Herhangi bir tuş ya da fare hareketi bitirir; OK yapımı açar.</string>
+    <string name="settings_showcase_idle_time">Showcase öncesi boşta kalma süresi</string>
+    <string name="settings_showcase_idle_time_description">Gezinirken Nuvio’nun giriş olmadan ne kadar bekleyeceği. Oynatıcı açıkken asla.</string>
+    <string name="settings_showcase_source">Fragman kaynağı</string>
+    <string name="settings_showcase_source_description">Trend filmler ve diziler ya da Ana Sayfa satırlarınızdan biri.</string>
+    <string name="settings_showcase_source_trending">Trend</string>
+    <string name="settings_showcase_sound">Fragman sesi</string>
+    <string name="settings_showcase_sound_description">Kapalıyken fragmanlar sessiz oynatılır.</string>
+    <string name="settings_showcase_start">Showcase’i şimdi başlat</string>
+    <string name="settings_showcase_start_description">Bir tuşa basana ya da fareyi oynatana kadar fragman oynatır. Sistem tepsisi menüsünde de var.</string>
+    <string name="settings_showcase_start_action">Başlat</string>
+    <string name="showcase_hint">OK yapımı açar · başka bir tuş çıkar</string>
+    <string name="showcase_no_trailers">Showcase bitti: hiçbir fragman oynatılamadı</string>
+    <string name="shortcut_app_start_showcase">Showcase’i başlat</string>
+    <string name="tray_start_showcase">Showcase’i başlat</string>
 </resources>

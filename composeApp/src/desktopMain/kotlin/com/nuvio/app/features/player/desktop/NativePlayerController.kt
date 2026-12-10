@@ -505,7 +505,12 @@ internal class NativePlayerController(
                 // playlist fetch, made here off the UI thread and outside the lifecycle lock.
                 val isIptv = com.nuvio.app.features.iptv.IptvPlaybackSession.isIptvUrl(pending.sourceUrl)
                 val mpvSourceUrl = if (isIptv) {
-                    com.nuvio.app.features.iptv.IptvHlsSubtitleServer.playbackUrlFor(pending.sourceUrl, pending.headerLines)
+                    // Settings > Live TV > Play channels directly: the provider's own URL, as Ctrl+V plays it.
+                    if (com.nuvio.app.features.iptv.IptvRepository.settings.value.directHls) {
+                        pending.sourceUrl
+                    } else {
+                        com.nuvio.app.features.iptv.IptvHlsSubtitleServer.playbackUrlFor(pending.sourceUrl, pending.headerLines)
+                    }
                 } else {
                     // fork:faststream-optin - the loopback copy while FastStream is on for this stream.
                     com.nuvio.app.features.youtube.YouTubeFastStream.playbackUrl(pending.sourceUrl)
@@ -929,6 +934,20 @@ internal class NativePlayerController(
         try {
             NativePlayerBridge.mpvCommand(current, args)
         } catch (_: UnsatisfiedLinkError) {
+        }
+    }
+
+    /**
+     * Hero trailers: whether the quick Auto Crop has decided the bars and its crop is on screen, so the reveal can wait
+     * for it and the trailer appears at its cropped size instead of zooming in about 1.5 s later. False with no player
+     * yet; true on a bridge without the call (an older DLL, macOS), where there is nothing to wait for.
+     */
+    fun isAutoCropSettled(): Boolean {
+        val current = handle.takeIf { it != 0L } ?: return false
+        return try {
+            NativePlayerBridge.isAutoCropSettled(current)
+        } catch (_: UnsatisfiedLinkError) {
+            true
         }
     }
 
@@ -2438,6 +2457,12 @@ internal class NativePlayerController(
     }
 
     override fun setSubtitleUri(url: String) {
+        // mpv opens a subtitle the moment it is added, so a share path would sign in to that host.
+        val verdict = com.nuvio.app.features.player.PlaybackSourcePolicy.checkInProcess(url)
+        if (verdict is com.nuvio.app.features.player.PlaybackSourcePolicy.Verdict.Rejected) {
+            Logger.withTag("PlaybackSourcePolicy").w { "Refusing subtitle source: ${verdict.reason}" }
+            return
+        }
         handle.takeIf { it != 0L }?.let { current ->
             NativePlayerBridge.addSubtitleUrl(current, url)
             applyPendingSubtitleConfiguration(current)
@@ -2765,7 +2790,7 @@ internal class NativePlayerController(
             // The chip's fill and border as StreamBadgeChip draws them in the stream list.
             val fill = badgeFillCssColorOrNull(badge.tagColor, badge.tagStyle).orEmpty()
             val border = badge.borderColor.toBadgeCssColorOrNull().orEmpty()
-            "{\"name\":${badge.name.toJsonString()},\"imageURL\":${badge.imageURL.toJsonString()}," +
+            "{\"name\":${badge.name.toJsonString()},\"imageURL\":${hudImage(badge.imageURL).toJsonString()}," +
                 "\"backgroundColor\":${fill.toJsonString()},\"borderColor\":${border.toJsonString()}}"
         }
         NativePlayerBridge.runJavaScript(current, "window.nuvioSetPlayerBadges && window.nuvioSetPlayerBadges($payload)")
@@ -3426,7 +3451,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("pauseOverlayWatchingLabel", pauseOverlay.pauseOverlayWatchingLabel)
         append(',')
-        appendJsonField("pauseOverlayLogo", pauseOverlay.pauseOverlayLogo.orEmpty())
+        appendJsonField("pauseOverlayLogo", hudImage(pauseOverlay.pauseOverlayLogo.orEmpty()))
         append(',')
         appendJsonField("pauseOverlayEpisodeInfo", pauseOverlay.pauseOverlayEpisodeInfo)
         append(',')
@@ -3508,11 +3533,11 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("seekThumbnailsEnabled", seekPreview.seekThumbnailsEnabled)
         append(',')
-        appendJsonField("seekrVttUrl", seekPreview.seekrVttUrl)
+        appendJsonField("seekrVttUrl", hudImage(seekPreview.seekrVttUrl))
         append(',')
         appendJsonField("seekrScale", seekPreview.seekrScale)
         append(',')
-        appendJsonField("storyboardUrl", seekPreview.storyboardUrl)
+        appendJsonField("storyboardUrl", hudImage(seekPreview.storyboardUrl))
         append(',')
         appendJsonField("storyboardWidth", seekPreview.storyboardWidth)
         append(',')
@@ -3769,9 +3794,9 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("showOpeningOverlay", opening.showOpeningOverlay)
         append(',')
-        appendJsonField("openingArtwork", opening.openingArtwork.orEmpty())
+        appendJsonField("openingArtwork", hudImage(opening.openingArtwork.orEmpty()))
         append(',')
-        appendJsonField("openingLogo", opening.openingLogo.orEmpty())
+        appendJsonField("openingLogo", hudImage(opening.openingLogo.orEmpty()))
         append(',')
         appendJsonField("openingTitle", opening.openingTitle)
         append(',')
@@ -3815,7 +3840,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("nextEpisodeTitle", nextEpisode.nextEpisodeTitle)
         append(',')
-        appendJsonField("nextEpisodeThumbnail", nextEpisode.nextEpisodeThumbnail)
+        appendJsonField("nextEpisodeThumbnail", hudImage(nextEpisode.nextEpisodeThumbnail))
         append(',')
         appendJsonField("nextEpisodeStatus", nextEpisode.nextEpisodeStatus)
         append(',')
@@ -3869,7 +3894,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonArrayField("episodeItems", episodes.episodeItems) { appendEpisodeItemJson(it) }
         append(',')
-        appendJsonField("episodeFallbackThumbnail", episodes.episodeFallbackThumbnail)
+        appendJsonField("episodeFallbackThumbnail", hudImage(episodes.episodeFallbackThumbnail))
         append(',')
         appendJsonArrayField("episodeSeasons", episodes.episodeSeasons) { appendSeasonItemJson(it) }
         append(',')
@@ -3945,7 +3970,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("heroTrailerBackgroundColor", heroTrailer.backgroundColor)
         append(',')
-        appendJsonField("heroTrailerLogoUrl", heroTrailer.logoUrl)
+        appendJsonField("heroTrailerLogoUrl", hudImage(heroTrailer.logoUrl))
         append(',')
         appendJsonField("heroTrailerTitle", heroTrailer.title)
         append(',')
@@ -3969,7 +3994,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("postShowInput", heroTrailer.postShowInput)
         append(',')
-        appendJsonField("heroTrailerRevealCoverUrl", heroTrailer.revealCoverUrl)
+        appendJsonField("heroTrailerRevealCoverUrl", hudImage(heroTrailer.revealCoverUrl))
         append(',')
         appendJsonField("heroTrailerRevealCoverPosition", heroTrailer.revealCoverPosition)
         append(',')
@@ -3986,6 +4011,14 @@ private fun PlayerControlsState.nativeControlsStructureKey(): PlayerControlsStat
         // Volatile data (driven by the overlay volume slider); not a structural change.
         heroTrailer = heroTrailer.copy(volume = 0),
     )
+
+/**
+ * Artwork and preview addresses the HUD loads (`img.src`, `fetch`). The HUD is a file: page in WebView2,
+ * so a share address from an addon (`file://host/x.png`, a UNC path) would make Windows sign in to that
+ * host. Those are blanked, as NetworkShareImageGuard does for the Compose image loader.
+ */
+private fun hudImage(value: String): String =
+    if (value.isNotEmpty() && com.nuvio.app.core.ui.isNetworkShareAddress(value)) "" else value
 
 private fun StringBuilder.appendJsonField(name: String, value: String) {
     append('"').append(name).append("\":")
@@ -4062,7 +4095,7 @@ private fun StringBuilder.appendPartyChatMessageJson(message: com.nuvio.app.feat
     append(',')
     appendJsonField("color", message.color)
     append(',')
-    appendJsonField("avatarUrl", message.avatarUrl)
+    appendJsonField("avatarUrl", hudImage(message.avatarUrl))
     append(',')
     appendJsonField("body", message.body)
     append(',')
@@ -4115,7 +4148,7 @@ private fun StringBuilder.appendPartyMemberJson(member: PlayerControlPartyMember
     append(',')
     appendJsonField("color", member.color)
     append(',')
-    appendJsonField("avatarUrl", member.avatarUrl)
+    appendJsonField("avatarUrl", hudImage(member.avatarUrl))
     append(',')
     appendJsonField("status", member.status)
     append(',')
@@ -4165,6 +4198,10 @@ private fun StringBuilder.appendIptvStateJson(iptv: com.nuvio.app.features.playe
     append(',')
     appendJsonField("rewindWindowMs", iptv.rewindWindowMs)
     append(',')
+    appendJsonField("recordingDurationMs", iptv.recordingDurationMs)
+    append(',')
+    appendJsonField("recordingOffsetMs", iptv.recordingOffsetMs)
+    append(',')
     appendJsonField("channelsLabel", iptv.channelsLabel)
     append(',')
     appendJsonField("groupsLabel", iptv.groupsLabel)
@@ -4193,7 +4230,7 @@ private fun StringBuilder.appendIptvStateJson(iptv: com.nuvio.app.features.playe
         append(',')
         appendJsonField("name", channel.name)
         append(',')
-        appendJsonField("logo", channel.logo)
+        appendJsonField("logo", hudImage(channel.logo))
         append(',')
         appendJsonField("nowTitle", channel.nowTitle)
         append(',')
@@ -4301,7 +4338,7 @@ private fun StringBuilder.appendSourceItemJson(item: PlayerControlSourceItem) {
         append('{')
         appendJsonField("name", badge.name)
         append(',')
-        appendJsonField("imageUrl", badge.imageUrl)
+        appendJsonField("imageUrl", hudImage(badge.imageUrl))
         append(',')
         appendJsonField("backgroundColor", badge.backgroundColor)
         append(',')
@@ -4336,7 +4373,7 @@ private fun StringBuilder.appendEpisodeItemJson(item: PlayerControlEpisodeItem) 
     append(',')
     appendJsonField("overview", item.overview)
     append(',')
-    appendJsonField("thumbnail", item.thumbnail)
+    appendJsonField("thumbnail", hudImage(item.thumbnail))
     append(',')
     appendJsonField("season", item.season)
     append(',')
@@ -4360,7 +4397,7 @@ private fun StringBuilder.appendCastItemJson(item: PlayerControlCastItem) {
     append(',')
     appendJsonField("role", item.role)
     append(',')
-    appendJsonField("photo", item.photo)
+    appendJsonField("photo", hudImage(item.photo))
     append('}')
 }
 

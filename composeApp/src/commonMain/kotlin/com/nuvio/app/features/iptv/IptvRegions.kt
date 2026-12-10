@@ -91,7 +91,8 @@ object IptvRegions {
     private val lead = Regex("""^\s*[|\[(]?\s*([^|\[\]():\-–•/]+?)\s*(?:[|\]):\-–•/]|$)""")
 
     /** fork:live-tv-triage - the country a category name spells out, if it starts with one. */
-    fun regionByName(categoryName: String): String? {
+    fun regionByName(name: String): String? {
+        val categoryName = groupPart(name)
         val match = lead.find(categoryName)
         val before = match?.groupValues?.get(1)?.let(::plain).orEmpty()
         // Written before a separator: the whole of it must be a country.
@@ -117,7 +118,19 @@ object IptvRegions {
     /** The ISO alpha-2 region a category name starts with, if any: a country written out, or a code. */
     fun regionOf(categoryName: String): String? = regionByName(categoryName) ?: regionByCode(categoryName)
 
-    private fun regionByCode(categoryName: String): String? {
+    /**
+     * The provider's own group name inside a category name. An add-on's group is "<list> · <group>"
+     * ("Channels - TV · 📺 US| ESPN+"), so the country is read after the last " · ". Leading emoji go,
+     * and a heavy bar is a bar ("AFR┃ CANAL+").
+     */
+    internal fun groupPart(categoryName: String): String {
+        val group = if (" · " in categoryName) categoryName.substringAfterLast(" · ") else categoryName
+        val barred = if ('┃' in group) group.replace('┃', '|') else group
+        return barred.trimStart { !it.isLetterOrDigit() && it !in "|[(" }
+    }
+
+    private fun regionByCode(name: String): String? {
+        val categoryName = groupPart(name)
         val match = prefix.find(categoryName) ?: return null
         val raw = match.groupValues[1]
         val separated = match.groupValues[2].isNotBlank() || categoryName.trimStart().startsWith("|") ||
@@ -165,7 +178,33 @@ object IptvRegions {
         else -> 0
     }
 
+    /**
+     * Region score using both [home] and all [preferred] (triage-selected) regions:
+     * home gets +[HOME_BONUS], other preferred regions get +[PREFERRED_REGION_BONUS], and explicit
+     * foreign regions outside [preferred] are penalised even when multiple regions are selected in triage.
+     */
+    fun regionBonus(region: String?, home: String?, preferred: Set<String>, kind: String?): Int = when {
+        region == null -> 0
+        home != null && region == home -> HOME_BONUS
+        region in preferred -> PREFERRED_REGION_BONUS
+        home != null || preferred.isNotEmpty() ->
+            if (kind == IptvProgrammeKind.NEWS) -FOREIGN_NEWS_PENALTY else -FOREIGN_REGION_PENALTY
+        else -> 0
+    }
+
+    /** Channel's country: its category's region first, else a country prefix on the channel name itself (e.g. "DE: SKY SPORT NEWS"). */
+    fun channelRegion(channel: IptvChannel, categoryRegions: Map<String, String>): String? =
+        categoryRegions[channel.categoryId] ?: regionOf(channel.name)
+
+    /** Every 2-letter region the viewer prefers: explicit home setting plus any countries picked in triage. */
+    fun preferredRegions(setting: String?, triageRegions: Set<String>?): Set<String> = buildSet {
+        setting?.takeIf { it.length == 2 }?.let(::add)
+        triageRegions?.forEach { if (it.length == 2) add(it) }
+    }
+
     const val HOME_BONUS = 20
+    const val PREFERRED_REGION_BONUS = 12
+    const val FOREIGN_REGION_PENALTY = 25
     const val FOREIGN_NEWS_PENALTY = 40
 
     /** The home country in use: the one set in Settings, else the triage's only country when it kept just one. */

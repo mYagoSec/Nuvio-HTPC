@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Throughput</string>
     <string name="usenet_cache_nzb">Keep NZB files</string>
     <string name="usenet_cache_nzb_description">Opening a release again skips downloading its NZB from the indexer.</string>
+    <string name="usenet_check_failover">Check releases ahead on failover</string>
+    <string name="usenet_check_failover_description">When a release won’t open, check the next few at once and skip the dead ones. Faster, but each check downloads an NZB from your indexer.</string>
     <string name="usenet_dialog_provider">Usenet provider</string>
     <string name="usenet_dialog_indexer">Newznab indexer</string>
     <string name="usenet_delete">Delete</string>

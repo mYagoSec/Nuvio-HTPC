@@ -630,25 +630,11 @@ private fun settingsSearchEntries(
             "A Live TV button in the sidebar and top bar.",
             "General",
         ),
-        // fork:live-tv-on-now
-        PlaybackSearchRow(
-            "iptv-on-now",
-            "On Now",
-            "Live TV opens on what is on: sport with scores, films, your usual channels. Merges copies of a channel and adds Start over.",
-            "General",
-        ),
         // fork:live-tv-decide
         PlaybackSearchRow(
             "iptv-decide",
             "Decide for me",
             "Three things, I have 25 minutes, Earlier today and Following: Live TV views that offer very little.",
-            "General",
-        ),
-        // fork:live-tv-stage
-        PlaybackSearchRow(
-            "iptv-stage",
-            "Live TV stage",
-            "Live TV as full-screen stages: Three things, Starting soon, I have N minutes, Tonight, Earlier today, Following, Just ask, Your 40.",
             "General",
         ),
         // fork:live-tv-polish
@@ -732,6 +718,7 @@ private fun settingsSearchEntries(
         PlaybackSearchRow("iptv-refresh-now", resolve(Res.string.iptv_settings_refresh_now), resolve(Res.string.iptv_settings_refresh_now_description), resolve(Res.string.iptv_settings_section_updates)),
         PlaybackSearchRow("iptv-preferred-format", resolve(Res.string.iptv_settings_preferred_format), resolve(Res.string.iptv_settings_preferred_format_description), resolve(Res.string.iptv_settings_section_playback)),
         PlaybackSearchRow("iptv-rewind", resolve(Res.string.iptv_settings_rewind), resolve(Res.string.iptv_settings_rewind_description), resolve(Res.string.iptv_settings_section_playback)),
+        PlaybackSearchRow("iptv-direct-hls", resolve(Res.string.iptv_settings_direct_hls), resolve(Res.string.iptv_settings_direct_hls_description), resolve(Res.string.iptv_settings_section_playback)),
         PlaybackSearchRow("iptv-proxy", resolve(Res.string.iptv_proxy), resolve(Res.string.iptv_proxy_description), resolve(Res.string.iptv_settings_section_connection)),
     ).forEach { row ->
         addRow(
@@ -2173,6 +2160,11 @@ private fun settingsSearchEntries(
                 resolve(Res.string.settings_playback_skip_auto_accept_outros_description),
             ),
             PlaybackSearchRow(
+                "skip-auto-accept-delay",
+                resolve(Res.string.settings_playback_skip_auto_accept_delay),
+                resolve(Res.string.settings_playback_skip_auto_accept_delay_description),
+            ),
+            PlaybackSearchRow(
                 "skip-movie-credits-post-credits",
                 resolve(Res.string.settings_playback_skip_movie_credits_to_post_credits),
                 resolve(Res.string.settings_playback_skip_movie_credits_to_post_credits_description),
@@ -2378,8 +2370,11 @@ private fun settingsSearchEntries(
         PlaybackSearchRow("home-adaptive-hero-position", resolve(Res.string.settings_home_backdrop_vertical_position), resolve(Res.string.settings_search_manually_tune_how_adaptive_hero_backdrops), anchor = SettingsScrollAnchor.AdaptiveHeroPosition),
         PlaybackSearchRow("home-adaptive-hero-height", resolve(Res.string.settings_home_hero_height), resolve(Res.string.settings_home_hero_height_description), anchor = SettingsScrollAnchor.AdaptiveHeroHeight),
         PlaybackSearchRow("home-adaptive-ambient-background", resolve(Res.string.settings_home_adaptive_ambient_background), resolve(Res.string.settings_home_adaptive_ambient_background_description)),
+        PlaybackSearchRow("home-adaptive-full-backdrop", resolve(Res.string.settings_home_tv_full_backdrop), resolve(Res.string.settings_home_adaptive_full_backdrop_description)),
+        PlaybackSearchRow("home-adaptive-source-picker", resolve(Res.string.settings_home_adaptive_source_picker), resolve(Res.string.settings_home_adaptive_source_picker_hero_description)),
         PlaybackSearchRow("home-smooth-scrolling", resolve(Res.string.settings_home_wheel_scrolling), resolve(Res.string.settings_home_wheel_snap_description)),
         PlaybackSearchRow("home-hover-preview", resolve(Res.string.settings_home_hover_preview), resolve(Res.string.settings_home_hover_preview_description)),
+        PlaybackSearchRow("home-hover-preview-trailer", resolve(Res.string.settings_home_hover_preview_trailer), resolve(Res.string.settings_home_hover_preview_trailer_description)),
         PlaybackSearchRow("home-catalog-see-more", resolve(Res.string.settings_home_see_more_arrows), resolve(Res.string.settings_home_see_more_arrows_description)),
         PlaybackSearchRow("home-catalog-row-numbers", resolve(Res.string.settings_home_number_catalog_rows), resolve(Res.string.settings_search_append_each_rows_position_to_its)),
         PlaybackSearchRow("home-collection-gifs-on-focus", resolve(Res.string.settings_search_animate_collection_gifs_on_focus_only), resolve(Res.string.settings_search_collection_gifs_play_only_on_the)),
@@ -2819,6 +2814,7 @@ private fun settingsSearchEntries(
     if (isDesktop) {
         val screensaverSection = resolve(Res.string.settings_screensaver_section_title)
         val shutdownSection = resolve(Res.string.settings_screensaver_section_shutdown)
+        val showcaseSection = resolve(Res.string.settings_screensaver_section_showcase)
         addPage(
             page = SettingsPage.Screensaver,
             key = "screensaver",
@@ -2833,6 +2829,11 @@ private fun settingsSearchEntries(
             PlaybackSearchRow("screensaver-dim-amount", resolve(Res.string.settings_screensaver_dim_amount), resolve(Res.string.settings_screensaver_dim_amount_description), screensaverSection),
             PlaybackSearchRow("screensaver-during-playback", resolve(Res.string.settings_screensaver_during_playback), resolve(Res.string.settings_screensaver_during_playback_description), screensaverSection),
             PlaybackSearchRow("screensaver-playback-dim-delay", resolve(Res.string.settings_screensaver_playback_idle_time), resolve(Res.string.settings_screensaver_playback_idle_time_description), screensaverSection),
+            PlaybackSearchRow("showcase-enable", resolve(Res.string.settings_showcase_enable), resolve(Res.string.settings_showcase_enable_description), showcaseSection),
+            PlaybackSearchRow("showcase-delay", resolve(Res.string.settings_showcase_idle_time), resolve(Res.string.settings_showcase_idle_time_description), showcaseSection),
+            PlaybackSearchRow("showcase-source", resolve(Res.string.settings_showcase_source), resolve(Res.string.settings_showcase_source_description), showcaseSection),
+            PlaybackSearchRow("showcase-sound", resolve(Res.string.settings_showcase_sound), resolve(Res.string.settings_showcase_sound_description), showcaseSection),
+            PlaybackSearchRow("showcase-start", resolve(Res.string.settings_showcase_start), resolve(Res.string.settings_showcase_start_description), showcaseSection),
             PlaybackSearchRow("screensaver-shutdown-enable", resolve(Res.string.settings_screensaver_shutdown_enable), resolve(Res.string.settings_screensaver_shutdown_enable_description), shutdownSection),
             PlaybackSearchRow("screensaver-shutdown-delay", resolve(Res.string.settings_screensaver_shutdown_idle_time), resolve(Res.string.settings_screensaver_shutdown_idle_time_description), shutdownSection),
             PlaybackSearchRow("screensaver-playback-shutdown-delay", resolve(Res.string.settings_screensaver_playback_shutdown_idle_time), resolve(Res.string.settings_screensaver_playback_shutdown_idle_time_description), shutdownSection),

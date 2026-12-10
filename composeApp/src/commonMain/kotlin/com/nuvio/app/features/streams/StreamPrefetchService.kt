@@ -529,6 +529,21 @@ internal object StreamPrefetchService {
     }
 
     /**
+     * Keeps a provider answer an interactive load (the picker, failover, the player's Sources panel)
+     * fetched live, as if a sweep had fetched it. The next load of the same target (failover, the
+     * Sources panel, a replay) is then served from memory, and the target counts as attempted, so
+     * the Details sweep after leaving the player does not search it again while the answers are
+     * fresh. Before 2026-12-05 only sweeps wrote here, and that sweep re-sent every request and
+     * spent one of the four budget slots on a title just played.
+     */
+    fun keepInteractiveAnswer(contentKey: String, providerId: String, streams: List<StreamItem>) {
+        if (PlayerSettingsRepository.uiState.value.streamPrefetchCacheMinutes <= 0 || providerId.isBlank()) return
+        val now = epochMs()
+        StreamPrefetchCache.put(contentKey, providerId.toCacheProviderId(), streams)
+        recordAttempt(contentKey, now)
+    }
+
+    /**
      * Deliberately its own budget rather than `DirectDebridStreamPreparer`'s: a guess must never be
      * able to consume the allowance a real playback is about to need.
      */

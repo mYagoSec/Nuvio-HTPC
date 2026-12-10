@@ -479,14 +479,20 @@ object StreamsRepository {
                 }
             }
             fun presentStreamGroup(group: AddonStreamGroup): AddonStreamGroup {
-                val badgeGroup = StreamBadgePresentation.apply(
-                    groups = listOf(group),
-                    rules = streamBadgeRules,
-                ).firstOrNull() ?: group
-                return DebridStreamPresentation.apply(
-                    groups = listOf(badgeGroup),
-                    settings = debridSettings,
-                ).firstOrNull() ?: badgeGroup
+                val (badgeGroup, badgeMs) = StreamPresentationTiming.measure {
+                    StreamBadgePresentation.apply(
+                        groups = listOf(group),
+                        rules = streamBadgeRules,
+                    ).firstOrNull() ?: group
+                }
+                val (presented, presentationMs) = StreamPresentationTiming.measure {
+                    DebridStreamPresentation.apply(
+                        groups = listOf(badgeGroup),
+                        settings = debridSettings,
+                    ).firstOrNull() ?: badgeGroup
+                }
+                StreamPresentationTiming.report("picker", group, streamBadgeRules, badgeMs, presentationMs)
+                return presented
             }
 
             fun publishAddonGroup(group: AddonStreamGroup) {
@@ -575,10 +581,13 @@ object StreamsRepository {
                 ).firstOrNull() ?: group
 
                 val availabilityJob = launch {
-                    val availabilityGroup = LocalDebridAvailabilityService.annotateCachedAvailability(
-                        groups = listOf(checkingGroup),
-                        eligibleGroupIds = eligibleGroupIds,
-                    ).firstOrNull() ?: checkingGroup
+                    val (availabilityGroup, cacheCheckMs) = StreamPresentationTiming.measure {
+                        LocalDebridAvailabilityService.annotateCachedAvailability(
+                            groups = listOf(checkingGroup),
+                            eligibleGroupIds = eligibleGroupIds,
+                        ).firstOrNull() ?: checkingGroup
+                    }
+                    StreamPresentationTiming.reportCacheCheck("picker", group, cacheCheckMs)
                     publishAddonGroup(presentStreamGroup(availabilityGroup))
                     autoSelectOnResponse()
                 }
@@ -803,6 +812,7 @@ object StreamsRepository {
                     }.fold(
                         onSuccess = { streams ->
                             log.d { "Got ${streams.size} streams from ${displayName}" }
+                            StreamPrefetchService.keepInteractiveAnswer(prefetchContentKey, addon.addonId, streams)
                             StreamLoadCompletion.Addon(
                                 AddonStreamGroup(
                                     addonName = displayName,
@@ -895,6 +905,7 @@ object StreamsRepository {
                                         includeScraperNameInSubtitle = includeScraperNameInSubtitle,
                                     )
                                 }
+                                StreamPrefetchService.keepInteractiveAnswer(prefetchContentKey, scraperProviderId, streams)
                                 StreamLoadCompletion.PluginScraper(
                                     addonId = providerGroup.addonId,
                                     streams = streams,

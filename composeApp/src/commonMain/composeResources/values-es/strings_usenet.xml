@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Rendimiento</string>
     <string name="usenet_cache_nzb">Guardar archivos NZB</string>
     <string name="usenet_cache_nzb_description">Abrir de nuevo una publicación no vuelve a descargar su NZB del indexador.</string>
+    <string name="usenet_check_failover">Comprobar publicaciones al cambiar de fuente</string>
+    <string name="usenet_check_failover_description">Si una publicación no abre, se comprueban varias siguientes a la vez y se saltan las rotas. Más rápido, pero cada comprobación descarga un NZB del indexador.</string>
     <string name="usenet_dialog_provider">Proveedor de Usenet</string>
     <string name="usenet_dialog_indexer">Indexador Newznab</string>
     <string name="usenet_delete">Eliminar</string>

@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Απόδοση</string>
     <string name="usenet_cache_nzb">Διατήρηση αρχείων NZB</string>
     <string name="usenet_cache_nzb_description">Το ξανάνοιγμα μιας κυκλοφορίας δεν κατεβάζει ξανά το NZB από τον indexer.</string>
+    <string name="usenet_check_failover">Έλεγχος κυκλοφοριών εκ των προτέρων στην εναλλαγή</string>
+    <string name="usenet_check_failover_description">Όταν μια κυκλοφορία δεν ανοίγει, ελέγχονται μαζί οι επόμενες και παραλείπονται οι χαλασμένες. Πιο γρήγορο, αλλά κάθε έλεγχος κατεβάζει ένα NZB από τον indexer.</string>
     <string name="usenet_dialog_provider">Πάροχος Usenet</string>
     <string name="usenet_dialog_indexer">Newznab indexer</string>
     <string name="usenet_delete">Διαγραφή</string>

@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Durchsatz</string>
     <string name="usenet_cache_nzb">NZB-Dateien behalten</string>
     <string name="usenet_cache_nzb_description">Ein erneut geöffnetes Release lädt seine NZB nicht nochmal vom Indexer.</string>
+    <string name="usenet_check_failover">Releases beim Failover vorab prüfen</string>
+    <string name="usenet_check_failover_description">Lässt sich ein Release nicht öffnen, werden die nächsten gleichzeitig geprüft und defekte übersprungen. Schneller, aber jede Prüfung lädt eine NZB vom Indexer.</string>
     <string name="usenet_dialog_provider">Usenet-Anbieter</string>
     <string name="usenet_dialog_indexer">Newznab-Indexer</string>
     <string name="usenet_delete">Löschen</string>

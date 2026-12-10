@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Débit</string>
     <string name="usenet_cache_nzb">Garder les fichiers NZB</string>
     <string name="usenet_cache_nzb_description">Rouvrir une release évite de retélécharger son NZB depuis l'indexeur.</string>
+    <string name="usenet_check_failover">Vérifier les releases à l’avance en cas d’échec</string>
+    <string name="usenet_check_failover_description">Quand une release ne s’ouvre pas, les suivantes sont vérifiées en même temps et celles qui sont mortes sont ignorées. Plus rapide, mais chaque vérification télécharge un NZB depuis l’indexeur.</string>
     <string name="usenet_dialog_provider">Fournisseur Usenet</string>
     <string name="usenet_dialog_indexer">Indexeur Newznab</string>
     <string name="usenet_delete">Supprimer</string>

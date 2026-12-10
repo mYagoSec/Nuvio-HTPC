@@ -216,4 +216,54 @@ class M3uParserTest {
         assertNull(r.channels[1].drmScheme)
         assertNull(r.channels[1].drmLicenseKey)
     }
+
+    @Test
+    fun `reads catch-up from a channel, else from the header`() {
+        val r = parse(
+            """
+            #EXTM3U catchup="shift" catchup-days="3"
+            #EXTINF:-1 tvg-id="a",A
+            http://h/a.m3u8
+            #EXTINF:-1 tvg-id="b" catchup="default" catchup-source="http://h/b?start={utc}&d={duration}" catchup-days="7",B
+            http://h/b.m3u8
+            #EXTINF:-1 tvg-id="c" catchup="vod",C
+            http://h/c.ts
+            #EXTINF:-1 tvg-id="d" catchup-type="fs",D
+            http://h/d/index.m3u8
+            """.trimIndent(),
+        )
+        val (a, b, c, d) = r.channels
+        assertEquals(IptvM3uCatchup.SHIFT, a.catchup)
+        assertEquals(3, a.archiveDays)
+        assertEquals(IptvM3uCatchup.DEFAULT, b.catchup)
+        assertEquals("http://h/b?start={utc}&d={duration}", b.catchupSource)
+        assertEquals(7, b.archiveDays)
+        assertNull(c.catchup)
+        assertEquals(0, c.archiveDays)
+        assertEquals(IptvM3uCatchup.FLUSSONIC, d.catchup)
+        assertEquals(3, d.archiveDays)
+    }
+
+    @Test
+    fun `days alone mean shift, a mode alone keeps five days`() {
+        val r = parse(
+            """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="a" timeshift="2",A
+            http://h/a.ts
+            #EXTINF:-1 tvg-id="b" tvg-rec="4" catchup-source="http://h/b/{utc}.ts",B
+            http://h/b.ts
+            #EXTINF:-1 tvg-id="c" catchup="xc",C
+            http://h:8080/u/p/77
+            #EXTINF:-1 tvg-id="e",E
+            http://h/e.ts
+            """.trimIndent(),
+        )
+        val (a, b, c, e) = r.channels
+        assertEquals(IptvM3uCatchup.SHIFT to 2, a.catchup to a.archiveDays)
+        assertEquals(IptvM3uCatchup.DEFAULT to 4, b.catchup to b.archiveDays)
+        assertEquals(IptvM3uCatchup.XC to IptvM3uCatchup.DEFAULT_DAYS, c.catchup to c.archiveDays)
+        assertNull(e.catchup)
+        assertEquals(0, e.archiveDays)
+    }
 }

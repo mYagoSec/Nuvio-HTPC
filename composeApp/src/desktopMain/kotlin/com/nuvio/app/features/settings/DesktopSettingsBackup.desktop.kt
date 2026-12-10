@@ -39,6 +39,10 @@ private val CredentialStoreNames = setOf(
     // fork:ytmusic-login — the saved Google session cookies; its only key is "cookie_header",
     // which no key-name marker would catch, so the whole store has to be excluded.
     "nuvio_youtube_music_auth.properties",
+    // Phone Remote: the pairing PIN ("pin") and each paired phone's bearer token
+    // ("paired_devices"), which together let a phone drive the mouse. Neither key name is caught
+    // by the markers below.
+    "nuvio_phone_remote.properties",
 )
 
 private val SensitiveKeyFragments = listOf(
@@ -281,7 +285,7 @@ private fun writeRestoredStore(target: Path, properties: Properties) {
     }
 }
 
-private fun settingsPropertiesForBackup(file: Path, includeCredentials: Boolean): Properties? {
+internal fun settingsPropertiesForBackup(file: Path, includeCredentials: Boolean): Properties? {
     if (!includeCredentials && file.name in CredentialStoreNames) return null
     val source = Properties()
     Files.newInputStream(file).use(source::load)

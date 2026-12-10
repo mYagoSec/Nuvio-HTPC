@@ -44,6 +44,8 @@
     <string name="usenet_profile_throughput">Максимальна пропускна здатність</string>
     <string name="usenet_cache_nzb">Зберігати файли NZB</string>
     <string name="usenet_cache_nzb_description">Повторне відкриття релізу не завантажує його NZB з індексатора знову.</string>
+    <string name="usenet_check_failover">Перевіряти релізи заздалегідь під час збою</string>
+    <string name="usenet_check_failover_description">Якщо реліз не відкривається, наступні перевіряються одночасно, а непрацюючі пропускаються. Швидше, але кожна перевірка завантажує NZB з індексатора.</string>
     <string name="usenet_dialog_provider">Провайдер Usenet</string>
     <string name="usenet_dialog_indexer">Індексатор Newznab</string>
     <string name="usenet_delete">Видалити</string>

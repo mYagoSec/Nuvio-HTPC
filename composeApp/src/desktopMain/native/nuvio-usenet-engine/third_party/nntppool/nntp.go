@@ -1999,10 +1999,13 @@ func (c *NNTPConnection) readerLoop() {
 		c.releaseBackground(req)
 		c.pokeWriter()
 
-		// If we hit a timeout, cancellation-related network error, or protocol
-		// desync, close the connection so the pool replaces it with a fresh one.
+		// If we hit a timeout, a dead socket or protocol desync, close the
+		// connection so the pool replaces it with a fresh one. A read that ends
+		// in EOF, a reset or a closed socket means the server is gone; kept, the
+		// connection would take the next request onto that socket, and so would
+		// the fresh-connection retry, since the pool still holds it.
 		if resp.Err != nil {
-			if isTimeoutErr(resp.Err) || abortDrain {
+			if isTimeoutErr(resp.Err) || abortDrain || isConnectionDeathError(resp.Err) {
 				_ = c.conn.Close()
 				c.failOutstanding()
 				return

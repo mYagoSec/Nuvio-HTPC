@@ -129,7 +129,9 @@ object IptvTriageRules {
             val categoryLanguage = IptvLanguages.named(category.name)
             val regionLanguage = IptvLanguages.ofCountry(categoryRegions[category.id])
             channels.forEach { channel ->
-                out[channel.key] = IptvLanguages.ofChannelResolved(channel.name, categoryLanguage, regionLanguage)
+                val epgCountry = channel.epgId?.substringBefore('@')?.substringAfterLast('.', "")?.takeIf { it.length in 2..3 }
+                val epgLanguage = IptvLanguages.ofCountry(epgCountry)
+                out[channel.key] = IptvLanguages.ofChannelResolved(channel.name, categoryLanguage, regionLanguage, epgLanguage)
             }
         }
         return out

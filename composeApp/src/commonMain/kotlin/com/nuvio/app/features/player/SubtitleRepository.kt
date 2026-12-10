@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.AddonResource
 import com.nuvio.app.features.addons.ManagedAddon
+import com.nuvio.app.features.streams.RemoteSourceUrls
 import com.nuvio.app.features.addons.buildAddonResourceUrl
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.httpGetText
@@ -145,7 +146,9 @@ object SubtitleRepository {
             for (element in subtitlesArray) {
                 val obj = element.jsonObject
                 val id = obj.stringValue("id") ?: "${manifest.id}_${subs.size}"
-                val url = obj.stringValue("url") ?: continue
+                // Web links only: a network-share or file: subtitle would be opened by the player at
+                // playback start (see RemoteSourceUrls).
+                val url = obj.stringValue("url")?.takeIf(RemoteSourceUrls::isWebUrl) ?: continue
                 val rawLang = obj.subtitleLanguage() ?: "unknown"
                 val normalizedLang = normalizeLanguageCode(rawLang) ?: rawLang
                 val languageLabel = getLanguageLabelForCode(rawLang)
