@@ -10403,8 +10403,9 @@ document.addEventListener("keydown", event => {
     if (state.iptv) send("iptvChannel", command === "iptvChannelUp" ? 1 : -1);
     return;
   }
-  // Live TV has no sources or episodes panels; their keys open the channel switcher instead.
-  if (state.iptv && (command === "keyboardOpenSources" || command === "keyboardOpenEpisodes")) {
+  // Live TV has no episodes panel, and Sources only for a channel with streams or copies to choose
+  // from; otherwise their keys open the channel switcher instead.
+  if (state.iptv && (command === "keyboardOpenEpisodes" || (command === "keyboardOpenSources" && !state.showSources))) {
     event.preventDefault();
     openIptvPanel(true);
     return;

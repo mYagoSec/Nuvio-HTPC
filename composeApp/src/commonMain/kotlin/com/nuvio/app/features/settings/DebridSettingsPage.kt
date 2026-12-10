@@ -135,7 +135,6 @@ import nuvio.composeapp.generated.resources.settings_debrid_provider_device_desc
 import nuvio.composeapp.generated.resources.settings_debrid_resolve_with
 import nuvio.composeapp.generated.resources.settings_debrid_resolve_with_description
 import nuvio.composeapp.generated.resources.settings_debrid_section_instant_playback
-import nuvio.composeapp.generated.resources.settings_debrid_section_formatting
 import nuvio.composeapp.generated.resources.settings_debrid_section_providers
 import nuvio.composeapp.generated.resources.settings_debrid_section_result_management
 import nuvio.composeapp.generated.resources.settings_debrid_section_title
@@ -516,73 +515,6 @@ internal fun LazyListScope.debridSettingsContent(
         }
     }
 
-    item {
-        var activeTemplateField by rememberSaveable { mutableStateOf<DebridTemplateField?>(null) }
-
-        SettingsSection(
-            title = stringResource(Res.string.settings_debrid_section_formatting),
-            isTablet = isTablet,
-        ) {
-            SettingsGroup(isTablet = isTablet) {
-                DebridPreferenceRow(
-                    isTablet = isTablet,
-                    title = stringResource(Res.string.settings_debrid_name_template),
-                    description = stringResource(Res.string.settings_debrid_name_template_description),
-                    value = templatePreview(
-                        value = settings.streamNameTemplate,
-                        defaultValue = DebridStreamFormatterDefaults.NAME_TEMPLATE,
-                    ),
-                    enabled = settings.canResolvePlayableLinks,
-                    modifier = Modifier.settingsScrollAnchor(SettingsScrollAnchor.searchKey("debrid-template-name")),
-                    onClick = { activeTemplateField = DebridTemplateField.NAME },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                DebridPreferenceRow(
-                    isTablet = isTablet,
-                    title = stringResource(Res.string.settings_debrid_description_template),
-                    description = stringResource(Res.string.settings_debrid_description_template_description),
-                    value = templatePreview(
-                        value = settings.streamDescriptionTemplate,
-                        defaultValue = DebridStreamFormatterDefaults.DESCRIPTION_TEMPLATE,
-                    ),
-                    enabled = settings.canResolvePlayableLinks,
-                    modifier = Modifier.settingsScrollAnchor(SettingsScrollAnchor.searchKey("debrid-template-description")),
-                    onClick = { activeTemplateField = DebridTemplateField.DESCRIPTION },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                DebridPreferenceRow(
-                    isTablet = isTablet,
-                    title = stringResource(Res.string.settings_debrid_formatter_reset_title),
-                    description = stringResource(Res.string.settings_debrid_formatter_reset_subtitle),
-                    value = stringResource(Res.string.action_reset),
-                    enabled = settings.canResolvePlayableLinks,
-                    onClick = DebridSettingsRepository::resetStreamTemplates,
-                )
-            }
-        }
-
-        when (activeTemplateField) {
-            DebridTemplateField.NAME -> DebridTemplateDialog(
-                title = stringResource(Res.string.settings_debrid_name_template),
-                description = stringResource(Res.string.settings_debrid_name_template_description),
-                currentValue = settings.streamNameTemplate,
-                defaultValue = DebridStreamFormatterDefaults.NAME_TEMPLATE,
-                onSave = DebridSettingsRepository::setStreamNameTemplate,
-                onDismiss = { activeTemplateField = null },
-            )
-            DebridTemplateField.DESCRIPTION -> DebridTemplateDialog(
-                title = stringResource(Res.string.settings_debrid_description_template),
-                description = stringResource(Res.string.settings_debrid_description_template_description),
-                currentValue = settings.streamDescriptionTemplate,
-                defaultValue = DebridStreamFormatterDefaults.DESCRIPTION_TEMPLATE,
-                onSave = DebridSettingsRepository::setStreamDescriptionTemplate,
-                onDismiss = { activeTemplateField = null },
-            )
-            null -> Unit
-        }
-
-    }
-
     debridLearnMoreFooterItem(isTablet)
 }
 
@@ -613,12 +545,12 @@ private fun DebridLearnMoreFooter(
     }
 }
 
-private enum class DebridTemplateField {
+internal enum class DebridTemplateField {
     NAME,
     DESCRIPTION,
 }
 
-private fun templatePreview(value: String, defaultValue: String): String {
+internal fun templatePreview(value: String, defaultValue: String): String {
     val defaultFormat = runBlocking { getString(Res.string.settings_debrid_template_default_format) }
     val originalFormat = runBlocking { getString(Res.string.settings_debrid_template_original_format) }
     val trimmed = value.trim()
@@ -721,7 +653,7 @@ private fun DebridPrepareCountDialog(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun DebridTemplateDialog(
+internal fun DebridTemplateDialog(
     title: String,
     description: String,
     currentValue: String,

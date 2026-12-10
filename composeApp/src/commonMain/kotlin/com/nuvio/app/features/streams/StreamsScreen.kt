@@ -1142,11 +1142,19 @@ fun StreamsScreen(
             isEpisodeView = isEpisode,
         )
 
-        val usenetFormatSubject = remember(title, releaseYear, isEpisode) {
+        val usenetFormatSubject = remember(title, releaseYear, isEpisode, parentMetaId, seasonNumber, episodeNumber) {
             com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
                 title = title,
                 year = releaseYear,
                 series = isEpisode,
+                runtimeMinutes = com.nuvio.app.features.details.MetaDetailsRepository.runtimeMinutesOf(
+                    type = parentMetaType.ifBlank { type },
+                    id = parentMetaId,
+                    season = seasonNumber,
+                    episode = episodeNumber,
+                ),
+                season = seasonNumber.takeIf { isEpisode },
+                episode = episodeNumber.takeIf { isEpisode },
             )
         }
         CompositionLocalProvider(

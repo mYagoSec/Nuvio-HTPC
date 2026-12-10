@@ -22,20 +22,26 @@ object IptvProgrammeKind {
     const val NEWS = "news"
     const val KIDS = "kids"
 
-    private val film = listOf("movie", "film", "cinema")
+    private val ACCENTS = Regex("""\p{Mn}+""")
+
+    private val film = listOf("movie", "film", "cinema", "pelicula")
+    // Whole words: "cine" is also in "medicine", "luta" in "absolutamente".
+    private val filmWord = Regex("""\bcine\b""")
+    private val sportWord = Regex("""\b(lutas?|volei(bol)?|tenis|corridas?|jogos)\b""")
     private val sport = listOf(
         "sport", "football", "soccer", "rugby", "cricket", "tennis", "golf", "boxing", "motorsport", "formula",
         "basketball", "baseball", "darts", "snooker", "cycling", "athletics", "hockey", "racing", "wrestling", "martial",
+        "esporte", "deporte", "futebol", "futbol", "basquete",
     )
-    private val news = listOf("news", "current affairs")
-    private val kids = listOf("children", "kids")
+    private val news = listOf("news", "current affairs", "noticia", "jornalismo", "jornal")
+    private val kids = listOf("children", "kids", "infantil", "desenho", "ninos")
 
     /** The kind [category] names, or null. "Sports documentary" style categories count as what they are about. */
     fun of(category: String): String? {
-        val text = category.lowercase()
+        val text = ACCENTS.replace(Normalizer.normalize(category, Normalizer.Form.NFKD), "").lowercase()
         return when {
-            sport.any { it in text } -> SPORT
-            film.any { it in text } -> FILM
+            sport.any { it in text } || sportWord.containsMatchIn(text) -> SPORT
+            film.any { it in text } || filmWord.containsMatchIn(text) -> FILM
             news.any { it in text } -> NEWS
             kids.any { it in text } -> KIDS
             else -> null
@@ -64,14 +70,20 @@ object IptvOnNow {
     const val SOON_MS = 30 * 60_000L
 
     private const val MINUTE = 60_000L
-    private val filmPlace = Regex("""\b(movies?|films?|cinema|cine|kino)\b""")
-    private val sportPlace = Regex("""\b(sports?|espn|dazn|eurosport|bein|racing|golf|cricket|nba|wnba|nfl|nhl|mlb|ufc|wwe|f1|tennis|football|futbol|rugby)\b""")
-    private val filmLead = Regex("""^\s*(film|movie)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
-    private val titleLead = Regex("""^\s*(new|live|film|movie|premiere)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
+    private val ACCENTS = Regex("""\p{Mn}+""")
+    private val filmPlace = Regex("""\b(movies?|films?|filmes?|peliculas?|cinema|cine|kino|telecine|hbo|megapix|cinemax|tcm|amc)\b""")
+    private val sportPlace = Regex("""\b(sports?|esportes?|deportes?|espn|dazn|eurosport|bein|racing|golf|cricket|nba|wnba|nfl|nhl|mlb|ufc|wwe|f1|tennis|tenis|football|futebol|futbol|rugby|sportv|combate|bandsports|band sports|caze ?tv|xsports|nsports|sportynet|lutas|jogos)\b""")
+    /** Brazil's football channels ("Premiere 2", "BR: Premiere Clubes"); "Sky Cinema Premiere" is a film channel. */
+    private val premiereChannel = Regex("""^(?:\W*[a-z]{2}\W+)?premiere\b""")
+    private val filmLead = Regex("""^\s*(film|movie|filme|pel[ií]cula)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
+    private val titleLead = Regex("""^\s*(new|live|ao vivo|en vivo|film|movie|filme|pel[ií]cula|premiere|estreia)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
     private val titleYear = Regex("""\s*[(\[]\s*((?:19|20)\d{2})\s*[)\]]\s*$""")
-    private val versus = Regex("""\b(v|vs|versus)\b""")
+    // "Flamengo x Palmeiras", but not "The X Factor" or "American History X".
+    private val versus = Regex("""\b(v|vs|versus)\b|(?<!\bthe)\sx\s+\S""")
 
-    private fun place(programme: IptvChannelNow): String = (programme.channel.primary.name + " " + programme.categoryName).lowercase()
+    private fun fold(text: String): String = ACCENTS.replace(Normalizer.normalize(text, Normalizer.Form.NFKD), "").lowercase()
+
+    private fun place(programme: IptvChannelNow): String = fold(programme.channel.primary.name + " " + programme.categoryName)
 
     /**
      * Whether [entry] is a film: the guide says so, its title says so ("Film: Heat"), or it is feature length on a
@@ -81,7 +93,7 @@ object IptvOnNow {
         val minutes = (entry.endMs - entry.startMs) / MINUTE
         if (entry.kind == IptvProgrammeKind.FILM) return minutes >= 45
         if (entry.kind != null) return false
-        if (filmLead.containsMatchIn(entry.title)) return true
+        if (filmLead.containsMatchIn(Normalizer.normalize(entry.title, Normalizer.Form.NFC))) return true
         return minutes in 70..240 && filmPlace.containsMatchIn(place(on))
     }
 
@@ -89,19 +101,24 @@ object IptvOnNow {
     fun isSport(entry: IptvEpgEntry, on: IptvChannelNow): Boolean {
         if (entry.kind == IptvProgrammeKind.SPORT) return true
         if (entry.kind != null) return false
-        return sportPlace.containsMatchIn(place(on))
+        val place = place(on)
+        return sportPlace.containsMatchIn(place) || (premiereChannel.containsMatchIn(place) && !filmPlace.containsMatchIn(place))
     }
 
     /** Sport that is an event rather than a studio show: "Live: ...", or one side against another. */
     fun looksLikeEvent(title: String): Boolean {
-        val text = title.lowercase()
+        val text = fold(title)
         // fork:live-tv-us-sports - US guides write "Away at Home" / "AWY @ HOM" instead of a versus.
-        return text.startsWith("live") || versus.containsMatchIn(text) || IptvTeamRules.teamsIn(title, null).isNotEmpty()
+        return text.startsWith("live") ||
+            text.startsWith("ao vivo") ||
+            text.startsWith("en vivo") ||
+            versus.containsMatchIn(text) ||
+            IptvTeamRules.teamsIn(title, null).isNotEmpty()
     }
 
     /** A guide title as something to look up: "New: Heat (1995)" is "Heat", 1995. */
     fun filmQuery(title: String): Pair<String, Int?> {
-        var text = title.trim()
+        var text = Normalizer.normalize(title.trim(), Normalizer.Form.NFC)
         while (true) {
             val stripped = titleLead.replace(text, "")
             if (stripped == text) break

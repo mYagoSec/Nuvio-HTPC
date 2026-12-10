@@ -47,6 +47,12 @@ data class IptvSettings(
      */
     val directHls: Boolean = false,
     /**
+     * Settings > Live TV > Try other playlists: a channel that fails carries on from another playlist's copy, and the
+     * player's Sources lists those copies. Off by default: it can move the viewer to another provider, and it keeps
+     * every playlist in memory while a channel plays.
+     */
+    val tryOtherPlaylists: Boolean = false,
+    /**
      * Settings > Live TV > Show in navigation. Null until the switch is first used: the tab then shows
      * while a playlist exists, as it always did, so turning the switch into a setting moves nobody's bar.
      */
@@ -249,6 +255,7 @@ object IptvRepository {
         lastFailureAt.clear()
         checkedThisLaunch.clear()
         IptvEpgRepository.clear()
+        IptvSourceCooldown.clear()
     }
 
     fun clearLocalState() {
@@ -690,6 +697,11 @@ object IptvRepository {
         mutate { it.copy(directHls = enabled) }
     }
 
+    fun setTryOtherPlaylists(enabled: Boolean) {
+        ensureLoaded()
+        mutate { it.copy(tryOtherPlaylists = enabled) }
+    }
+
     fun setTabEnabled(enabled: Boolean) {
         ensureLoaded()
         mutate { it.copy(tabEnabled = enabled) }
@@ -746,6 +758,8 @@ object IptvRepository {
                 // A sports add-on's matches come and go through the day: they are left out until shortly before
                 // kick-off, so a playlist holding them is read again every 15 minutes whatever the setting says.
                 || (cached != null && IptvAddonEvents.hasEvents(cached) && now - cached.fetchedAt >= IptvAddonEvents.REFRESH_MS)
+                // A guide written in the channels' descriptions holds only now and next, and is only as new as the list.
+                || (cached != null && IptvAddonUrls.isInlineEpgUrl(cached.guideUrl) && now - cached.fetchedAt >= IptvAddonInlineGuide.REFRESH_MS)
             val backingOff = !force && cached != null &&
                 (lastFailureAt[playlistId]?.let { now - it < IptvRefreshPolicy.RETRY_MS } == true)
             if (!due || backingOff) return
@@ -792,6 +806,19 @@ object IptvRepository {
             val cached = shown(readCachedContent(playlist) ?: return null)
             state.update { it.copy(content = cached) }
             return cached
+        }
+    }
+
+    /**
+     * Loaded (or disk-cached) content of every playlist other than [playlistId], without triggering network downloads.
+     * Used to discover cross-playlist copies of a channel for on-demand failover and the player's Sources panel.
+     */
+    suspend fun loadedContentsExcluding(playlistId: String): List<IptvPlaylistContent> {
+        ensureLoaded()
+        val others = _settings.value.playlists.filter { it.id != playlistId }
+        if (others.isEmpty()) return emptyList()
+        return others.mapNotNull { other ->
+            contentStates[other.id]?.value?.content ?: contentForBackgroundUse(other.id)
         }
     }
 

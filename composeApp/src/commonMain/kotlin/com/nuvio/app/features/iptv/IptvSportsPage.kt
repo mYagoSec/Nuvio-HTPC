@@ -23,6 +23,25 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_sports_live_now
+import nuvio.composeapp.generated.resources.iptv_sports_loading
+import nuvio.composeapp.generated.resources.iptv_sports_loading_more
+import nuvio.composeapp.generated.resources.iptv_sports_match_many
+import nuvio.composeapp.generated.resources.iptv_sports_match_one
+import nuvio.composeapp.generated.resources.iptv_sports_no_competitions_body
+import nuvio.composeapp.generated.resources.iptv_sports_no_competitions_title
+import nuvio.composeapp.generated.resources.iptv_sports_no_matches_day
+import nuvio.composeapp.generated.resources.iptv_sports_no_matches_today
+import nuvio.composeapp.generated.resources.iptv_sports_nothing_on
+import nuvio.composeapp.generated.resources.iptv_sports_results
+import nuvio.composeapp.generated.resources.iptv_sports_title
+import nuvio.composeapp.generated.resources.iptv_sports_today
+import nuvio.composeapp.generated.resources.iptv_sports_tomorrow
+import nuvio.composeapp.generated.resources.iptv_sports_yesterday
+import nuvio.composeapp.generated.resources.iptv_sports_your_teams
+import nuvio.composeapp.generated.resources.iptv_stage_looking_up_fixtures
+import org.jetbrains.compose.resources.stringResource
 
 /*
  * fork:live-tv-sports-hub - the Sports page: a strip of days (yesterday to six days ahead), then the day's matches of
@@ -30,6 +49,26 @@ import kotlinx.coroutines.withTimeoutOrNull
  * included). Drawn by the wall: the days are Action tiles, the matches Match tiles, so the keys and the match page are
  * the wall's own. The rows are pure ([IptvSportsPage.rows], tested by IptvSportsPageTest).
  */
+data class IptvSportsLabels(
+    val title: String = "Sports",
+    val loadingMore: String = "Loading more…",
+    val today: String = "Today",
+    val yesterday: String = "Yesterday",
+    val tomorrow: String = "Tomorrow",
+    val noCompetitionsTitle: String = "No competitions picked",
+    val noCompetitionsBody: String = "Follow competitions under Settings > Live TV > Live scores and their matches appear here, with the channels showing them.",
+    val lookingUpFixtures: String = "Looking up the fixtures…",
+    val loading: String = "Loading",
+    val nothingOn: String = "Nothing on",
+    val noMatchesToday: String = "No matches in your competitions today.",
+    val noMatchesDayTemplate: String = "No matches in your competitions on %1\$s.",
+    val yourTeams: String = "Your teams",
+    val liveNow: String = "Live now",
+    val results: String = "Results",
+    val oneMatch: String = "1 match",
+    val manyMatchesTemplate: String = "%1\$d matches",
+)
+
 object IptvSportsPage {
     /** The sidebar section. Not in [IptvWall.SECTIONS]: its rows come from here, not from the wall model. */
     const val SECTION = "__sports__"
@@ -42,10 +81,10 @@ object IptvSportsPage {
     fun dayOf(actionId: String): LocalDate? =
         if (actionId.startsWith(DAY_PREFIX)) runCatching { LocalDate.parse(actionId.removePrefix(DAY_PREFIX)) }.getOrNull() else null
 
-    fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
-        today.plusDays(1) -> "Tomorrow"
+    fun dayLabel(day: LocalDate, today: LocalDate, labels: IptvSportsLabels = IptvSportsLabels()): String = when (day) {
+        today -> labels.today
+        today.minusDays(1) -> labels.yesterday
+        today.plusDays(1) -> labels.tomorrow
         else -> day.format(SHORT_DAY)
     }
 
@@ -60,7 +99,8 @@ object IptvSportsPage {
     private fun chunked(title: String, note: String?, items: List<IptvWallItem>): List<IptvWallRow> =
         items.chunked(MATCH_COLUMNS).mapIndexed { i, chunk -> IptvWallRow(title.takeIf { i == 0 }, note.takeIf { i == 0 }, MATCH_COLUMNS, chunk) }
 
-    private fun count(n: Int) = if (n == 1) "1 match" else "$n matches"
+    private fun count(n: Int, labels: IptvSportsLabels) =
+        if (n == 1) labels.oneMatch else labels.manyMatchesTemplate.replace("%1\$d", n.toString())
 
     private fun kickoffSlot(match: LiveMatch, zone: ZoneId): String =
         match.startEpochMs?.takeIf { it > 0L }?.let { Instant.ofEpochMilli(it).atZone(zone).format(CLOCK_TIME) } ?: "TBD"
@@ -79,38 +119,44 @@ object IptvSportsPage {
         loading: Boolean,
         noLeagues: Boolean,
         zone: ZoneId = ZoneId.systemDefault(),
+        labels: IptvSportsLabels = IptvSportsLabels(),
     ): List<IptvWallRow> = buildList {
         add(
             IptvWallRow(
-                title = "Sports",
+                title = labels.title,
                 // Some competitions still to answer while others' matches already show.
-                note = if (loading && matches.isNotEmpty() && !noLeagues) "Loading more…" else null,
+                note = if (loading && matches.isNotEmpty() && !noLeagues) labels.loadingMore else null,
                 columns = days.size,
                 items = days.map { d ->
-                    IptvWallItem.Action("$DAY_PREFIX$d", dayLabel(d, today), daySubLabel(d, today), selected = d == day, enabled = true)
+                    IptvWallItem.Action("$DAY_PREFIX$d", dayLabel(d, today, labels), daySubLabel(d, today), selected = d == day, enabled = true)
                 },
             ),
         )
         if (noLeagues) {
-            add(IptvWallRow(null, null, 1, listOf(IptvWallItem.Note("sports:none", "No competitions picked",
-                "Follow competitions under Settings > Live TV > Live scores and their matches appear here, with the channels showing them."))))
+            add(IptvWallRow(null, null, 1, listOf(IptvWallItem.Note("sports:none", labels.noCompetitionsTitle, labels.noCompetitionsBody))))
             return@buildList
         }
         if (matches.isEmpty()) {
-            val text = if (loading) "Looking up the fixtures…" else "No matches in your competitions ${if (day == today) "today" else "on ${dayLabel(day, today)}"}."
-            add(IptvWallRow(null, null, 1, listOf(IptvWallItem.Note("sports:empty", if (loading) "Loading" else "Nothing on", text))))
+            val text = if (loading) {
+                labels.lookingUpFixtures
+            } else if (day == today) {
+                labels.noMatchesToday
+            } else {
+                labels.noMatchesDayTemplate.replace("%1\$s", dayLabel(day, today, labels))
+            }
+            add(IptvWallRow(null, null, 1, listOf(IptvWallItem.Note("sports:empty", if (loading) labels.loading else labels.nothingOn, text))))
             return@buildList
         }
         fun tile(m: LiveMatch) = IptvWallItem.Match(m, channelsFor(m))
         val favourite = matches.filter { teamNameKey(it.home.name) in favouriteKeys || teamNameKey(it.away.name) in favouriteKeys }
         val rest = matches - favourite.toSet()
-        if (favourite.isNotEmpty()) addAll(chunked("Your teams", count(favourite.size), favourite.map(::tile)))
-        rest.filter(::live).takeIf { it.isNotEmpty() }?.let { addAll(chunked("Live now", count(it.size), it.map(::tile))) }
+        if (favourite.isNotEmpty()) addAll(chunked(labels.yourTeams, count(favourite.size, labels), favourite.map(::tile)))
+        rest.filter(::live).takeIf { it.isNotEmpty() }?.let { addAll(chunked(labels.liveNow, count(it.size, labels), it.map(::tile))) }
         val upcoming = rest.filter { it.phase == MatchPhase.Before }.sortedBy { it.startEpochMs ?: Long.MAX_VALUE }
         upcoming.groupBy { kickoffSlot(it, zone) }.forEach { (slot, group) ->
-            addAll(chunked(slot, count(group.size), group.map(::tile)))
+            addAll(chunked(slot, count(group.size, labels), group.map(::tile)))
         }
-        rest.filter(::over).takeIf { it.isNotEmpty() }?.let { addAll(chunked("Results", count(it.size), it.map(::tile))) }
+        rest.filter(::over).takeIf { it.isNotEmpty() }?.let { addAll(chunked(labels.results, count(it.size, labels), it.map(::tile))) }
     }
 }
 
@@ -137,8 +183,27 @@ internal fun rememberIptvSportsRows(
         IptvSportFixtures.prefetch(leagues, IptvSportFixtureRules.days(today), shown, zone)
     }
     val favouriteKeys = remember(liveScores.favourites) { liveScores.favourites.mapTo(HashSet()) { teamNameKey(it.name) } }
+    val labels = IptvSportsLabels(
+        title = stringResource(Res.string.iptv_sports_title),
+        loadingMore = stringResource(Res.string.iptv_sports_loading_more),
+        today = stringResource(Res.string.iptv_sports_today),
+        yesterday = stringResource(Res.string.iptv_sports_yesterday),
+        tomorrow = stringResource(Res.string.iptv_sports_tomorrow),
+        noCompetitionsTitle = stringResource(Res.string.iptv_sports_no_competitions_title),
+        noCompetitionsBody = stringResource(Res.string.iptv_sports_no_competitions_body),
+        lookingUpFixtures = stringResource(Res.string.iptv_stage_looking_up_fixtures),
+        loading = stringResource(Res.string.iptv_sports_loading),
+        nothingOn = stringResource(Res.string.iptv_sports_nothing_on),
+        noMatchesToday = stringResource(Res.string.iptv_sports_no_matches_today),
+        noMatchesDayTemplate = stringResource(Res.string.iptv_sports_no_matches_day, "%1\$s"),
+        yourTeams = stringResource(Res.string.iptv_sports_your_teams),
+        liveNow = stringResource(Res.string.iptv_sports_live_now),
+        results = stringResource(Res.string.iptv_sports_results),
+        oneMatch = stringResource(Res.string.iptv_sports_match_one),
+        manyMatchesTemplate = stringResource(Res.string.iptv_sports_match_many, 0).replace("0", "%1\$d"),
+    )
     val tick = now / 30_000L
-    val computed by produceState<Pair<LocalDate, List<IptvWallRow>>?>(null, playlist.id, merged, leagues, shown, guideVersion, settings.sportLinks, settings.plays.size, favouriteKeys, tick) {
+    val computed by produceState<Pair<LocalDate, List<IptvWallRow>>?>(null, playlist.id, merged, leagues, shown, guideVersion, settings.sportLinks, settings.plays.size, favouriteKeys, labels, tick) {
         // Rebuilt when one of this day's own fetches lands, not on every fetch (the strip's prefetch lands dozens), and
         // each build runs to the end before the next starts: restarting on each answer, as before, meant a build that
         // goes through the whole guide was cancelled over and over and the page said Loading until the fetching stopped.
@@ -184,6 +249,7 @@ internal fun rememberIptvSportsRows(
                     loading = !IptvSportFixtures.settled(leagues, shown),
                     noLeagues = leagues.isEmpty(),
                     zone = zone,
+                    labels = labels,
                 )
             }
         }
@@ -192,10 +258,10 @@ internal fun rememberIptvSportsRows(
     if (done != null && done.first == shown) return done.second
     // A day just picked and not worked out yet: mark it on the strip at once, and say it is loading rather than
     // leave the last day's matches up under it.
-    return remember(shown, today, leagues, done) {
+    return remember(shown, today, leagues, done, labels) {
         val strip = IptvSportsPage.rows(
             days = IptvSportFixtureRules.days(today), day = shown, today = today, matches = emptyList(),
-            channelsFor = { emptyList() }, favouriteKeys = emptySet(), loading = true, noLeagues = leagues.isEmpty(), zone = zone,
+            channelsFor = { emptyList() }, favouriteKeys = emptySet(), loading = true, noLeagues = leagues.isEmpty(), zone = zone, labels = labels,
         )
         // Already held (the strip was fetched ahead): keep the last day's rows for the moment it takes, without a flash.
         if (done != null && IptvSportFixtures.settled(leagues, shown)) strip.take(1) + done.second.drop(1) else strip

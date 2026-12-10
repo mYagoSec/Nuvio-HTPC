@@ -58,9 +58,11 @@ internal actual fun HomePosterHoverTrailerSurface(
     muted: Boolean,
     volume: Int,
     modifier: Modifier,
+    onRefused: suspend (TrailerPlaybackSource) -> TrailerPlaybackSource?,
     onFinished: (failed: Boolean) -> Unit,
 ) {
     val latestOnFinished = rememberUpdatedState(onFinished)
+    val latestOnRefused = rememberUpdatedState(onRefused)
     // Neither over a film playing on in the corner box nor under Showcase's own trailer.
     val browsePip by com.nuvio.app.features.player.PlayerBrowsePip.active.collectAsState()
     val showcase by com.nuvio.app.features.showcase.ShowcaseController.active.collectAsState()
@@ -72,6 +74,7 @@ internal actual fun HomePosterHoverTrailerSurface(
 
     // The source playing now: a failure moves down the resolver's fallback chain (adaptive, HLS, progressive).
     var current by remember(source) { mutableStateOf(source) }
+    var askedForFresh by remember(source) { mutableStateOf(false) }
     val playerId = remember(current) {
         try {
             NativePlayerBridge.swTrailerCreate(
@@ -136,8 +139,17 @@ internal actual fun HomePosterHoverTrailerSurface(
                     }
                     when (NativePlayerBridge.swTrailerState(playerId)) {
                         StateFailed -> {
+                            // Only a direct pair that never played: the fallback is slow to start (see replaceRefused).
+                            val fresh = if (serial == 0L && current.audioUrl != null && !askedForFresh) {
+                                latestOnRefused.value(current).also { askedForFresh = true }
+                            } else {
+                                null
+                            }
                             val fallback = current.fallback
-                            if (fallback != null) {
+                            if (fresh != null) {
+                                hoverTrailerLog.i { "failed; opening it from a fresh lookup" }
+                                current = fresh
+                            } else if (fallback != null) {
                                 hoverTrailerLog.i { "failed; trying the fallback source" }
                                 current = fallback
                             } else {

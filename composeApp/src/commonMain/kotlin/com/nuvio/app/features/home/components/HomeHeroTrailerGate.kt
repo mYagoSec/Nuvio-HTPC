@@ -40,12 +40,23 @@ object HomeHeroTrailerGate {
     private val _homeActive = MutableStateFlow(true)
     val homeActive: StateFlow<Boolean> = _homeActive.asStateFlow()
 
+    private var catalogActive = false
+    private val _hoverCardActive = MutableStateFlow(true)
+
+    /**
+     * Whether a poster's hover card may play its trailer: wherever [homeActive] allows one, and on a row's See more
+     * page. Separate from [homeActive], which would let the hero left composed under that page start its own.
+     */
+    val hoverCardActive: StateFlow<Boolean> = _hoverCardActive.asStateFlow()
+
     fun notifyFocusChanged() {
         _focusNonce.value += 1
     }
 
-    fun setHomeActive(active: Boolean) = synchronized(this) {
+    /** [catalogActive]: a row's See more page is in front instead, with nothing open over it. */
+    fun setHomeActive(active: Boolean, catalogActive: Boolean = false) = synchronized(this) {
         screenActive = active
+        this.catalogActive = catalogActive
         publish()
     }
 
@@ -62,7 +73,9 @@ object HomeHeroTrailerGate {
     }
 
     private fun publish() {
-        _homeActive.value = screenActive && windowVisible && appForeground
+        val appInView = windowVisible && appForeground
+        _homeActive.value = screenActive && appInView
+        _hoverCardActive.value = (screenActive || catalogActive) && appInView
     }
 
     /** Milliseconds the dwell timer must additionally wait out before counting, or 0 once past. */

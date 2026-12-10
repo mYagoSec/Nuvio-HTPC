@@ -19,5 +19,7 @@ internal expect fun HomePosterHoverTrailerSurface(
     muted: Boolean,
     volume: Int,
     modifier: Modifier,
+    /** Asked once when the direct streams won't open, for the same trailer from a fresh lookup; null plays the fallback. */
+    onRefused: suspend (TrailerPlaybackSource) -> TrailerPlaybackSource?,
     onFinished: (failed: Boolean) -> Unit,
 )

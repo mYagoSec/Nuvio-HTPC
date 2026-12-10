@@ -1156,6 +1156,10 @@ private fun PlayerScreenRuntime.BindStreamFailoverWatchdogEffect() {
             errorMessage == null &&
             !failoverInProgress
         ) {
+            if (isIptvPlayback) {
+                handleIptvStartupTimeout(getString(Res.string.player_failover_stream_timed_out))
+                return@LaunchedEffect
+            }
             tryFailoverToNextSource(
                 message = getString(Res.string.player_failover_stream_timed_out),
                 playbackFailedToast = getString(Res.string.player_error_playback_failed),

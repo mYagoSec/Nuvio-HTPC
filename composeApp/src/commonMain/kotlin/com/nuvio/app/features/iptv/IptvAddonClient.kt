@@ -7,7 +7,9 @@ import java.net.URI
 import java.net.URLEncoder
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Base64
@@ -70,6 +72,7 @@ data class IptvAddonCatalogChoice(
 internal object IptvAddonUrls {
     const val REF_PREFIX = "addon-ref:"
     const val EPG_PREFIX = "addon-epg:"
+    const val INLINE_EPG_PREFIX = "addon-inline-epg:"
 
     /** `addonType` and `addonCatalog` of a playlist that holds every channel list of its add-on. */
     const val ALL_LISTS = "*"
@@ -83,8 +86,12 @@ internal object IptvAddonUrls {
     data class EpgSpec(val base: String, val catalogs: List<EpgCatalog>)
 
     fun isRef(url: String?): Boolean = url?.startsWith(REF_PREFIX) == true
-    fun isEpgUrl(url: String?): Boolean = url?.startsWith(EPG_PREFIX) == true
+    fun isEpgUrl(url: String?): Boolean = url?.startsWith(EPG_PREFIX) == true || url?.startsWith(INLINE_EPG_PREFIX) == true
+    fun isInlineEpgUrl(url: String?): Boolean = url?.startsWith(INLINE_EPG_PREFIX) == true
     fun isAllLists(playlist: IptvPlaylist): Boolean = playlist.addonCatalog?.trim() == ALL_LISTS
+
+    fun inlineEpgUrl(playlistId: String, base: String): String =
+        INLINE_EPG_PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString("$playlistId|$base".toByteArray(Charsets.UTF_8))
 
     fun choiceKey(manifestUrl: String?, type: String?, catalog: String?): String = "${manifestUrl.orEmpty()}|${type.orEmpty()}|${catalog.orEmpty()}"
 
@@ -207,15 +214,20 @@ internal object IptvAddonClient {
     private val FILLABLE_EXTRAS = setOf("genre", "skip", "date")
     /** Lists of recordings rather than channels. Movies and series are not here: "Live Movies" is a channel list. */
     private val NOT_CHANNELS = listOf("highlight", "replay", "recap", "catchup", "catch-up", "vod")
-    private val NOT_A_STREAM = Regex("(?i)support us|donat|buy me a coffee|patreon|ko-fi")
+    private val NOT_A_STREAM = Regex("(?i)support us|donat|buy me a coffee|patreon|ko-fi|apoie|ajude o projeto|doa[cç][aã]o|livepix")
+    private val NOT_CHANNEL_LIST = Regex("(?i)\\b(apoie|donate|donation|support\\s+us)\\b")
     private val TRAILING_TYPE = Regex("\\s*\\((tv|channel|channels|live)\\)\\s*$", RegexOption.IGNORE_CASE)
     private val LEADING_SYMBOLS = Regex("^[^\\p{L}\\p{N}]+")
+    // Pictures only: "Canal+", "18+" and a name ending in a vowel sign ("हिंदी") keep their ends.
+    private val TRAILING_SYMBOLS = Regex("[\\s\\p{Sk}\\uFE0F\\u200D[\\p{So}&&[^®©™°]]]+$")
     private val UTC_DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US).withZone(ZoneOffset.UTC)
 
     private val json = Json { ignoreUnknownKeys = true }
 
     private class CachedLinks(val at: Long, val candidates: List<IptvStreamCandidate>)
+    private class CachedInlineGuide(val at: Long, val programmes: Map<String, List<IptvEpgEntry>>)
     private val linkCache = ConcurrentHashMap<String, CachedLinks>()
+    private val inlineGuideCache = ConcurrentHashMap<String, CachedInlineGuide>()
 
     /** Which extras the catalog declares: only those are sent. */
     private data class Paging(val skip: Boolean, val limit: Int?)
@@ -250,13 +262,14 @@ internal object IptvAddonClient {
         if (catalog.type.lowercase(Locale.ROOT) !in TYPES) return false
         if (catalog.extra.any { it.isRequired && it.name.lowercase(Locale.ROOT) !in FILLABLE_EXTRAS }) return false
         val combined = "${catalog.id} ${catalog.name}".lowercase(Locale.ROOT)
+        if (NOT_CHANNEL_LIST.containsMatchIn(combined)) return false
         return NOT_CHANNELS.none { combined.contains(it) }
     }
 
-    fun cleanName(name: String): String = name
-        .replace(TRAILING_TYPE, "")
-        .replace(LEADING_SYMBOLS, "")
-        .trim()
+    fun cleanName(name: String): String = idName(name).replace(TRAILING_SYMBOLS, "").trim()
+
+    /** A list's name as category ids carry it. Hidden groups are kept by id, so this stays as it is when [cleanName] changes. */
+    private fun idName(name: String): String = name.replace(TRAILING_TYPE, "").replace(LEADING_SYMBOLS, "").trim()
 
     /** What one catalog gave: its channels by group (genre option, or "" for the unfiltered list). */
     private class CatalogLoad(
@@ -305,27 +318,34 @@ internal object IptvAddonClient {
         val categoryIds = LinkedHashMap<String, String>()
         val channels = ArrayList<IptvChannel>()
         val kept = HashSet<String>()
+        val inlineGuide = LinkedHashMap<String, List<IptvEpgEntry>>()
         var uid = 0
         val now = System.currentTimeMillis()
         for (load in loads) {
             val catalogType = load.catalog.str("type")
+            val catalogId = load.catalog.str("id")
             // A sports list mixes 24/7 channels with single matches. Matches are kept under their sport and only
             // from shortly before kick-off; the channels go under the playlist's name.
             val sport = IptvAddonEvents.isSportType(catalogType)
-            val catalogName = cleanName(load.catalog.str("name")).ifBlank { load.catalog.str("id") }
+            val catalogName = cleanName(load.catalog.str("name")).ifBlank { catalogId }
+            val catalogEvents = sport || IptvAddonEvents.isEventCatalog(catalogId, catalogName)
             // Single list: by genre, else under the playlist's name. All lists: under the list's name, split by
             // genre only when that list itself mixes genres ("Pluto TV · News"); "Sports – UK" stays one category.
             val singleName = playlist.name.ifBlank { catalogName }
-            val subgroups = load.groups.flatMap { (genre, metas) -> metas.map { genre.ifBlank { it.genre.orEmpty() } } }
-                .filter { it.isNotBlank() }.toSet()
+            val catalogIdName = idName(load.catalog.str("name")).ifBlank { catalogId }
+            val subgroups = load.groups.flatMap { (genre, metas) ->
+                metas.map { cleanName(genre.ifBlank { it.genre.orEmpty() }) }
+            }.filter { it.isNotBlank() }.toSet()
             for ((genre, metas) in load.groups) {
+                val cleanGenre = cleanName(genre)
+                val groupEvents = catalogEvents || IptvAddonEvents.isEventCatalog("", cleanGenre)
                 for (meta in metas) {
-                    val event = sport && IptvAddonEvents.isEvent(meta.name, meta.startMs)
+                    val event = groupEvents && IptvAddonEvents.isEvent(meta.name, meta.startMs)
                     if (event && !IptvAddonEvents.showNow(meta.live, meta.startMs, now)) continue
                     if (!kept.add(meta.id)) continue
-                    val sub = genre.ifBlank { meta.genre.orEmpty() }
+                    val sub = cleanGenre.ifBlank { cleanName(meta.genre.orEmpty()) }
                     val groupName = when {
-                        sport && event -> meta.genre?.takeIf { it.isNotBlank() } ?: catalogName
+                        sport && event -> cleanName(meta.genre.orEmpty()).ifBlank { catalogName }
                         sport -> playlist.name.ifBlank { IptvAddonUrls.host(baseUrl) }
                         !allLists -> sub.ifBlank { singleName }
                         subgroups.size >= 2 && sub.isNotBlank() -> "$catalogName · $sub"
@@ -335,23 +355,38 @@ internal object IptvAddonClient {
                     // failed to load, and hidden groups are kept by id. A sports list's groups get their own
                     // prefixes, which is how its playlist is told apart (it reloads more often, see IptvRepository).
                     val catId = categoryIds.getOrPut(groupName) {
+                        // The add-on's own spelling, not the tidied one shown: see [idName].
+                        val idSub = genre.ifBlank { meta.genre.orEmpty() }
+                        val idGroup = when {
+                            sport && event -> meta.genre?.takeIf { it.isNotBlank() } ?: catalogIdName
+                            sport -> groupName
+                            !allLists -> idSub.ifBlank { playlist.name.ifBlank { catalogIdName } }
+                            subgroups.size >= 2 && sub.isNotBlank() -> "$catalogIdName · $idSub"
+                            else -> catalogIdName
+                        }
                         when {
-                            event -> IptvAddonEvents.CATEGORY_PREFIX + groupName
-                            sport -> IptvAddonEvents.SPORT_CHANNELS_PREFIX + groupName
-                            else -> "addon_cat:$groupName"
+                            // A tv list's matches and channels share a group: one id whichever comes first.
+                            event || (groupEvents && !sport) -> IptvAddonEvents.CATEGORY_PREFIX + idGroup
+                            sport -> IptvAddonEvents.SPORT_CHANNELS_PREFIX + idGroup
+                            else -> "addon_cat:$idGroup"
                         }
                     }
                     uid++
+                    val displayName = if (event) IptvAddonEvents.displayName(meta.name, meta.live, meta.startMs) else meta.name
                     channels += IptvChannel(
                         uid = uid,
                         key = meta.id,
                         num = uid,
-                        name = if (event) IptvAddonEvents.displayName(meta.name, meta.live, meta.startMs) else meta.name,
+                        name = displayName,
                         logo = meta.logo,
                         categoryId = catId,
                         url = IptvAddonUrls.ref(baseUrl, meta.type.ifBlank { catalogType }, meta.id),
                         epgId = meta.id,
                     )
+                    val entries = buildInlineEntries(meta, event, now)
+                    if (entries.isNotEmpty()) {
+                        inlineGuide[meta.id.lowercase(Locale.ROOT)] = entries
+                    }
                 }
             }
         }
@@ -364,8 +399,15 @@ internal object IptvAddonClient {
         } else {
             emptyList()
         }
+        val inlineGuideUrl = inlineGuide.takeIf { it.isNotEmpty() }?.let { entries ->
+            val url = IptvAddonUrls.inlineEpgUrl(playlist.id, baseUrl)
+            if (inlineGuideCache.size > 64) inlineGuideCache.clear()
+            inlineGuideCache[url] = CachedInlineGuide(now, entries)
+            url
+        }
         val guideUrl = playlist.epgUrl?.trim()?.takeIf { it.isNotEmpty() }
             ?: guideCatalogs.takeIf { it.isNotEmpty() }?.let { IptvAddonUrls.epgUrl(baseUrl, it) }
+            ?: inlineGuideUrl
 
         IptvPlaylistContent.build(
             playlist = playlist,
@@ -429,6 +471,7 @@ internal object IptvAddonClient {
         if (type !in TYPES) return false
         if (requiredExtras(catalog).any { it !in FILLABLE_EXTRAS }) return false
         val combined = "${catalog.str("id")} ${catalog.str("name")}".lowercase(Locale.ROOT)
+        if (NOT_CHANNEL_LIST.containsMatchIn(combined)) return false
         if (NOT_CHANNELS.any { combined.contains(it) }) return false
         val manifestTypes = (manifest["types"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.lowercase(Locale.ROOT) }.orEmpty()
         return (manifest["resources"] as? JsonArray).orEmpty().any { resource ->
@@ -523,8 +566,25 @@ internal object IptvAddonClient {
         }
     }
 
-    /** Loads a Stremio native EPG guide (`epgProvider: true` + `date` catalog extra) into [XmltvGuide]. */
+    /** When the inline guide of [url] was read with its playlist; null when that was not in this run of the app. */
+    fun inlineGuideReadAt(url: String): Long? = inlineGuideCache[url]?.at
+
+    /** Loads a Stremio native EPG guide (`epgProvider: true` + `date` catalog extra) or inline add-on guide into [XmltvGuide]. */
     suspend fun loadGuide(url: String, channels: List<IptvChannel>): XmltvGuide = withContext(Dispatchers.IO) {
+        if (IptvAddonUrls.isInlineEpgUrl(url)) {
+            val cached = inlineGuideCache[url]
+            val wantedIds = channels.mapNotNull { it.epgId?.lowercase(Locale.ROOT) }.toSet()
+            val byId = LinkedHashMap<String, List<IptvEpgEntry>>()
+            cached?.programmes?.forEach { (id, list) ->
+                if (wantedIds.isEmpty() || id in wantedIds) byId[id] = list
+            }
+            return@withContext XmltvGuide(
+                url = url,
+                fetchedAt = cached?.at ?: System.currentTimeMillis(),
+                programmes = byId,
+                names = emptyMap(),
+            )
+        }
         val spec = IptvAddonUrls.decodeEpgUrl(url)
             ?: throw IptvSourceException(IptvSourceException.Kind.BadUrl, "Bad add-on EPG URL")
         val host = IptvAddonUrls.host(spec.base)
@@ -614,6 +674,7 @@ internal object IptvAddonClient {
 
     internal fun clearCache() {
         linkCache.clear()
+        inlineGuideCache.clear()
     }
 
     private data class MetaItem(
@@ -622,11 +683,32 @@ internal object IptvAddonClient {
         val name: String,
         val logo: String?,
         val genre: String?,
-        /** The add-on marks it as on now (`releaseInfo` "LIVE", or "LIVE NOW" in the description). */
+        val genres: List<String> = emptyList(),
+        val description: String = "",
+        /** The add-on marks it as on now (`releaseInfo` "LIVE", `isLive: true`, or "LIVE NOW"/"AO VIVO"). */
         val live: Boolean = false,
         /** Kick-off, when the entry gives one: what makes it a match rather than a channel. */
         val startMs: Long? = null,
     )
+
+    private fun buildInlineEntries(meta: MetaItem, event: Boolean, now: Long): List<IptvEpgEntry> {
+        val kind = meta.genres.firstNotNullOfOrNull(IptvProgrammeKind::of)
+            ?: meta.genre?.let(IptvProgrammeKind::of)
+        val parsed = IptvAddonInlineGuide.parseDescription(meta.description, kind = kind, now = now)
+        if (parsed.isNotEmpty()) return parsed
+        if (!event) return emptyList()
+        val start = meta.startMs ?: (now - 5 * 60_000L)
+        val end = start + 2 * 60 * 60_000L
+        return listOf(
+            IptvEpgEntry(
+                title = IptvAddonEvents.cleanEventTitle(meta.name),
+                startMs = start,
+                endMs = if (end <= now) now + 60 * 60_000L else end,
+                kind = IptvProgrammeKind.SPORT,
+                desc = meta.description.trim().ifBlank { null },
+            ),
+        )
+    }
 
     private suspend fun readAllPages(
         baseUrl: String,
@@ -673,12 +755,23 @@ internal object IptvAddonClient {
                 added++
                 val logo = m.str("logo").ifBlank { m.str("poster") }.trim()
                     .takeIf { it.startsWith("http://") || it.startsWith("https://") }
-                val ownGenre = (m["genres"] as? JsonArray)?.firstOrNull()?.let { it as? JsonPrimitive }?.contentOrNull?.trim()?.ifBlank { null }
+                val genres = (m["genres"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.ifBlank { null } }
+                    .orEmpty()
+                val ownGenre = genres.firstOrNull()
                 val releaseInfo = m.str("releaseInfo")
+                val description = m.str("description")
+                val isLiveFlag = (m["isLive"] as? JsonPrimitive)?.booleanOrNull == true
                 list += MetaItem(
-                    id, m.str("type").trim(), name, logo, ownGenre,
-                    live = IptvAddonEvents.isLive(releaseInfo, m.str("description")),
-                    startMs = IptvAddonEvents.startMs(releaseInfo, m.str("released")),
+                    id = id,
+                    type = m.str("type").trim(),
+                    name = name,
+                    logo = logo,
+                    genre = ownGenre,
+                    genres = genres,
+                    description = description,
+                    live = IptvAddonEvents.isLive(releaseInfo, description, name = name, genres = genres, isLiveFlag = isLiveFlag),
+                    startMs = IptvAddonEvents.startMs(releaseInfo, m.str("released"), name = name),
                 )
             }
             // Without a declared skip there is no next page to ask for.
@@ -863,11 +956,19 @@ internal object IptvAddonEvents {
 
     // "07 Dec 2026 · 17:30 UTC", the form Sports Streams gives in `releaseInfo`.
     private val DAY_TIME = Regex("""(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{4})\D{1,6}?(\d{1,2}):(\d{2})""")
-    private val VERSUS = Regex("""(?i)\s(vs?\.?|@)\s""")
+    // Local kick-off in event titles: "[LIVE - 14:45] A vs B", "[AO VIVO - 14:45] A x B", "14:45 - A x B".
+    private val TITLE_TIME = Regex("""^(?:\[\s*[^\]]*?(\d{1,2}):(\d{2})\s*]|(\d{1,2}):(\d{2})\s*[-–·|])\s*""")
+    private val EVENT_BADGE = Regex("""^\[[^\]]+]\s*""")
+    private val EVENT_CATALOG_HINT = Regex("""(?i)\b(agenda|fixtures?|matches?|jogos|partidas|events?|eventos)\b""")
+    private val LIVE_HINT = Regex("""(?i)\b(live\s+now|ao\s+vivo|en\s+vivo)\b""")
+    private val VERSUS = Regex("""(?i)\s(?:vs?\.?|@|x)\s""")
     private val MONTHS = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
     private val CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
     fun isSportType(type: String): Boolean = type.trim().lowercase(Locale.ROOT) in SPORT_TYPES
+
+    /** Whether a catalog or genre holds scheduled live matches even under `tv`/`channel` types. */
+    fun isEventCatalog(id: String, name: String): Boolean = EVENT_CATALOG_HINT.containsMatchIn("$id $name")
 
     /** A playlist read from a sports list, whose matches come and go (whether or not any is on just now). */
     fun hasEvents(content: IptvPlaylistContent): Boolean =
@@ -876,11 +977,28 @@ internal object IptvAddonEvents {
                 content.categories.any { it.id.startsWith(CATEGORY_PREFIX) || it.id.startsWith(SPORT_CHANNELS_PREFIX) }
             )
 
-    fun isLive(releaseInfo: String, description: String): Boolean =
-        releaseInfo.trim().equals("live", ignoreCase = true) || description.contains("LIVE NOW", ignoreCase = true)
+    fun isLive(
+        releaseInfo: String,
+        description: String,
+        name: String = "",
+        genres: List<String> = emptyList(),
+        isLiveFlag: Boolean = false,
+    ): Boolean =
+        isLiveFlag ||
+            releaseInfo.trim().equals("live", ignoreCase = true) ||
+            LIVE_HINT.containsMatchIn(releaseInfo) ||
+            LIVE_HINT.containsMatchIn(description) ||
+            LIVE_HINT.containsMatchIn(name) ||
+            genres.any { LIVE_HINT.containsMatchIn(it) }
 
-    /** Kick-off from `releaseInfo` ("07 Dec 2026 · 17:30 UTC", read as UTC) or an ISO `released`. */
-    fun startMs(releaseInfo: String, released: String): Long? {
+    /** Kick-off from `releaseInfo` ("07 Dec 2026 · 17:30 UTC", read as UTC), ISO `released`, or a title time ("14:45 - A x B"). */
+    fun startMs(
+        releaseInfo: String,
+        released: String,
+        name: String = "",
+        now: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Long? {
         DAY_TIME.find(releaseInfo)?.destructured?.let { (day, mon, year, hour, minute) ->
             val month = MONTHS.indexOf(mon.lowercase(Locale.ROOT)) + 1
             if (month > 0) {
@@ -890,12 +1008,29 @@ internal object IptvAddonEvents {
                 }
             }
         }
-        val iso = released.trim().takeIf { it.isNotEmpty() } ?: return null
-        return runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()
-            ?: runCatching { Instant.parse(iso).toEpochMilli() }.getOrNull()
+        val iso = released.trim().takeIf { it.isNotEmpty() }
+        if (iso != null) {
+            runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()?.let { return it }
+            runCatching { Instant.parse(iso).toEpochMilli() }.getOrNull()?.let { return it }
+        }
+        TITLE_TIME.find(name.trim())?.let { match ->
+            val h = (match.groupValues[1].ifEmpty { match.groupValues[3] }).toIntOrNull() ?: return null
+            val m = (match.groupValues[2].ifEmpty { match.groupValues[4] }).toIntOrNull() ?: return null
+            if (h in 0..23 && m in 0..59) {
+                return resolveLocalClockMs(h, m, now, zone)
+            }
+        }
+        return null
     }
 
-    /** A match ("A vs B", or with a kick-off time), not a channel. */
+    /** Strips leading status/time badges ("[AO VIVO - 14:45] ", "14:45 - ") for cleaner EPG & match titles. */
+    fun cleanEventTitle(name: String): String = name.trim()
+        .replace(TITLE_TIME, "")
+        .replace(EVENT_BADGE, "")
+        .trim()
+        .ifBlank { name.trim() }
+
+    /** A match ("A vs B", "A x B", or with a kick-off time), not a channel. */
     fun isEvent(name: String, startMs: Long?): Boolean = startMs != null || VERSUS.containsMatchIn(name)
 
     /** Live, about to start, or (with no kick-off given and not marked live) of unknown timing and so kept. */
@@ -906,6 +1041,91 @@ internal object IptvAddonEvents {
     }
 
     /** A match not yet live carries its kick-off in local time ("17:30 · A vs B"). */
-    fun displayName(name: String, live: Boolean, startMs: Long?, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String =
-        if (live || startMs == null) name else "${CLOCK.format(Instant.ofEpochMilli(startMs).atZone(zone))} · $name"
+    fun displayName(name: String, live: Boolean, startMs: Long?, zone: ZoneId = ZoneId.systemDefault()): String {
+        val clean = if (TITLE_TIME.containsMatchIn(name.trim())) cleanEventTitle(name) else name
+        return if (live || startMs == null) clean else "${CLOCK.format(Instant.ofEpochMilli(startMs).atZone(zone))} · $clean"
+    }
+
+    /** Resolves an `HH:mm` clock time to the nearest timestamp within ±12h of [now] in [zone]. */
+    internal fun resolveLocalClockMs(hour: Int, minute: Int, now: Long, zone: ZoneId): Long {
+        val zonedNow = Instant.ofEpochMilli(now).atZone(zone)
+        val today = zonedNow.toLocalDate()
+        val time = LocalTime.of(hour, minute)
+        val candidates = listOf(today.minusDays(1), today, today.plusDays(1))
+            .map { it.atTime(time).atZone(zone).toInstant().toEpochMilli() }
+        return candidates.minBy { kotlin.math.abs(it - now) }
+    }
+}
+
+/**
+ * Parses generic "Now / Next" programme lines embedded in an add-on channel's `description`
+ * (e.g. "Now: Heat (14:50–17:05)\nNext: Collateral (17:05)" or localized equivalents) into [IptvEpgEntry] items.
+ */
+internal object IptvAddonInlineGuide {
+    /** How old a playlist with such a guide may be before opening Live TV reads it again. */
+    const val REFRESH_MS = 30 * 60_000L
+
+    private const val DEFAULT_DURATION_MS = 60 * 60_000L
+    private const val DAY_MS = 24 * 60 * 60_000L
+
+    private val NOW_RANGE = Regex(
+        """(?i)^[^\p{L}\p{N}]*(?:now|now\s+playing|on\s+now|agora|en\s+vivo|ahora)\s*:\s*(.+?)\s*\((\d{1,2}):(\d{2})\s*[–—\-]\s*(\d{1,2}):(\d{2})\)\s*$""",
+    )
+    private val NEXT_AT = Regex(
+        """(?i)^[^\p{L}\p{N}]*(?:next|up\s+next|a\s+seguir|pr[oó]ximo|siguiente)\s*:\s*(.+?)\s*\((\d{1,2}):(\d{2})(?:\s*[–—\-]\s*(\d{1,2}):(\d{2}))?\)\s*$""",
+    )
+
+    fun parseDescription(
+        description: String,
+        kind: String? = null,
+        now: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): List<IptvEpgEntry> {
+        if (description.isBlank()) return emptyList()
+        val entries = ArrayList<IptvEpgEntry>(2)
+        var current: IptvEpgEntry? = null
+        for (rawLine in description.lines()) {
+            val line = rawLine.trim()
+            if (line.isEmpty()) continue
+            NOW_RANGE.matchEntire(line)?.let { m ->
+                val title = m.groupValues[1].trim()
+                val sh = m.groupValues[2].toIntOrNull() ?: return@let
+                val sm = m.groupValues[3].toIntOrNull() ?: return@let
+                val eh = m.groupValues[4].toIntOrNull() ?: return@let
+                val em = m.groupValues[5].toIntOrNull() ?: return@let
+                if (title.isEmpty() || sh !in 0..23 || sm !in 0..59 || eh !in 0..23 || em !in 0..59) return@let
+                val startMs = IptvAddonEvents.resolveLocalClockMs(sh, sm, now, zone)
+                var endMs = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
+                    .atTime(LocalTime.of(eh, em)).atZone(zone).toInstant().toEpochMilli()
+                if (endMs <= startMs) endMs += DAY_MS
+                val entry = IptvEpgEntry(title = title, startMs = startMs, endMs = endMs, kind = kind)
+                current = entry
+                entries += entry
+                return@let
+            }
+            NEXT_AT.matchEntire(line)?.let { m ->
+                val title = m.groupValues[1].trim()
+                val sh = m.groupValues[2].toIntOrNull() ?: return@let
+                val sm = m.groupValues[3].toIntOrNull() ?: return@let
+                if (title.isEmpty() || sh !in 0..23 || sm !in 0..59) return@let
+                val playing = current
+                var startMs = IptvAddonEvents.resolveLocalClockMs(sh, sm, playing?.endMs ?: now, zone)
+                if (playing != null && startMs <= playing.startMs) startMs += DAY_MS
+                val eh = m.groupValues[4].toIntOrNull()
+                val em = m.groupValues[5].toIntOrNull()
+                val endMs = if (eh != null && em != null && eh in 0..23 && em in 0..59) {
+                    var computed = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
+                        .atTime(LocalTime.of(eh, em)).atZone(zone).toInstant().toEpochMilli()
+                    if (computed <= startMs) computed += DAY_MS
+                    computed
+                } else {
+                    startMs + DEFAULT_DURATION_MS
+                }
+                // Guides often overlap by a few minutes ("until 22:05", next at 22:00): the next one starts when this ends.
+                if (playing != null && startMs < playing.endMs) startMs = playing.endMs
+                if (endMs > startMs) entries += IptvEpgEntry(title = title, startMs = startMs, endMs = endMs, kind = kind)
+            }
+        }
+        return entries.sortedBy { it.startMs }.withoutOverlaps()
+    }
 }
